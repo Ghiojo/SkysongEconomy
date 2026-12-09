@@ -1,6 +1,7 @@
 package org.skysongdev.skysongEconomy.integration.skysongcrafting;
 
 import org.bukkit.plugin.Plugin;
+import org.skysongdev.skysongCrafting.api.SkysongCraftingApi;
 import org.skysongdev.skysongCrafting.api.WorkstationInfo;
 import org.skysongdev.skysongCrafting.api.Workstations;
 import org.skysongdev.skysongEconomy.business.BlockPosition;
@@ -40,6 +41,15 @@ public final class SkysongCraftingBenches implements BenchLookup {
     @Override
     public Optional<String> typeAt(BlockPosition block) {
         return workstations.at(block.world(), block.x(), block.y(), block.z()).map(WorkstationInfo::typeId);
+    }
+
+    /**
+     * @return the installed SkysongCrafting's API version, such as {@code 1.2.0}
+     * @throws IllegalStateException when SkysongCrafting is not enabled
+     * @throws LinkageError          when it is older than 1.1.0, which had no {@link SkysongCraftingApi}
+     */
+    public static String apiVersion() {
+        return SkysongCraftingApi.get().apiVersion();
     }
 
     /** @return the plugin's block position for a workstation */
