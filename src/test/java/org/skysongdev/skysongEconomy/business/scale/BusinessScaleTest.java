@@ -7,6 +7,7 @@ import org.skysongdev.skysongEconomy.business.SkillPick;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -30,6 +31,17 @@ class BusinessScaleTest {
 
         assertEquals(2, scale.value(Basis.LEVEL));
         assertEquals(4, scale.value(Basis.TIER));
+    }
+
+    @Test
+    void basisAcceptsItsKeyAndItsAliasIgnoringCase() {
+        assertEquals(Optional.of(Basis.LEVEL), Basis.fromKey("level"));
+        assertEquals(Optional.of(Basis.LEVEL), Basis.fromKey(" Skill-Tier "));
+        assertEquals(Optional.of(Basis.TIER), Basis.fromKey("TIER"));
+        assertEquals(Optional.of(Basis.TIER), Basis.fromKey("business-tier"));
+        assertEquals(Optional.empty(), Basis.fromKey("picks"));
+        assertEquals("skill-tier", Basis.LEVEL.alias());
+        assertEquals("business-tier", Basis.TIER.alias());
     }
 
     @Test

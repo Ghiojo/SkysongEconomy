@@ -11,7 +11,7 @@ import java.util.function.BiFunction;
 /**
  * Reads a {@link Steps} table from a config section:
  * <pre>
- * by: level        # or tier; level when left out
+ * by: level        # or tier; level when left out (skill-tier and business-tier also work)
  * 1: proficient
  * 4: adept
  * </pre>
@@ -29,7 +29,7 @@ public final class StepsParser {
      * @param value reads one row's value from the section, given the row's key
      * @param <T>   what each row holds
      * @return the table
-     * @throws ConfigException when {@code by} isn't level or tier, a row's key isn't a number
+     * @throws ConfigException when {@code by} isn't level, tier or one of their aliases, a row's key isn't a number
      *                         from 1 to 5, there is no row, or a value can't be read
      */
     public static <T> Steps<T> parse(ConfigSection table, BiFunction<ConfigSection, String, T> value) {
@@ -49,7 +49,7 @@ public final class StepsParser {
 
     private static Basis basis(ConfigSection table) {
         String written = table.string(BY, Basis.LEVEL.key());
-        return Basis.fromKey(written).orElseThrow(() -> table.error(BY, "must be level or tier, not '" + written + "'"));
+        return Basis.fromKey(written).orElseThrow(() -> table.error(BY, "must be level (skill-tier) or tier (business-tier), not '" + written + "'"));
     }
 
     private static int rowNumber(ConfigSection table, String key) {

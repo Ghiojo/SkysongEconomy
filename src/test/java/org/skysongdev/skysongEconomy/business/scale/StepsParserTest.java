@@ -50,6 +50,12 @@ class StepsParserTest {
     }
 
     @Test
+    void skillTierAndBusinessTierAreAliasesOfLevelAndTier() {
+        assertEquals(Basis.LEVEL, tiers("max-tier: {by: skill-tier, 1: a}").basis());
+        assertEquals(Basis.TIER, tiers("max-tier: {by: Business-Tier, 1: a}").basis());
+    }
+
+    @Test
     void reachedListsEveryRowUpToTheScale() {
         Steps<String> steps = tiers("max-tier: {1: a, 3: b, 5: c}");
 
@@ -61,7 +67,7 @@ class StepsParserTest {
 
     @Test
     void explainsWhatIsWrong() {
-        assertEquals("npcs.yml: max-tier.by must be level or tier, not 'picks'", error("max-tier: {by: picks, 1: a}"));
+        assertEquals("npcs.yml: max-tier.by must be level (skill-tier) or tier (business-tier), not 'picks'", error("max-tier: {by: picks, 1: a}"));
         assertEquals("npcs.yml: max-tier.six isn't a row: rows are numbers from 1 to 5", error("max-tier: {six: a}"));
         assertEquals("npcs.yml: max-tier.6 isn't a row: rows are numbers from 1 to 5", error("max-tier: {6: a}"));
         assertEquals("npcs.yml: max-tier.0 isn't a row: rows are numbers from 1 to 5", error("max-tier: {0: a}"));

@@ -110,9 +110,12 @@ public final class AmountParser {
         }));
     }
 
-    /** The placeholders an amount may use: {@code {level}} and {@code {tier}}. */
+    /**
+     * The placeholders an amount may use: {@code {level}} and {@code {tier}}, or their aliases
+     * {@code {skill-tier}} and {@code {business-tier}}, kept under the short name.
+     */
     private static String placeholder(String written) {
         return Basis.fromKey(written).map(Basis::key).orElseThrow(() ->
-                new Placeholders.Unknown("has {" + written + "}: use {level} or {tier}"));
+                new Placeholders.Unknown("has {" + written + "}: use {level} or {tier} ({skill-tier} or {business-tier})"));
     }
 }

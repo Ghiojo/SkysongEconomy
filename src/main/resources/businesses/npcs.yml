@@ -37,6 +37,7 @@ default-access:
 #             table. In a formula {level} is how many picks the business has of this skill and
 #             {tier} is the business's tier. A table is written {by: level, 1: 1, 3: 2, 5: 3}
 #             (or by: tier): the business gets the value of the highest step it has reached.
+#             {skill-tier} and {business-tier} are clearer names for {level} and {tier}.
 #   template  the SkysongNPCs template new NPCs are made from (a file in SkysongNPCs'
 #             templates folder): entity, name, skin, base stats, ancestries.
 #   progression  optional: what each NPC of the skill receives. Amounts are written like slots,
