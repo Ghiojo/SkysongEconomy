@@ -205,6 +205,7 @@ Effects (see [Module effects](05-businesses.md#module-effects)). In an [amount](
 | --- | --- |
 | `worker-slots` | `amount`: required, an amount. That many more workers can be hired |
 | `npc-slots` | `amount`: required, an amount. `template`: required, the SkysongNPCs template of the module's own NPCs. `progression`: optional, what each of those NPCs receives, written like a skill's `progression` in `npcs.yml`. At most one `npc-slots` effect per module |
+| `craft-yield` | The keys of a [`craft-yields.yml` rule](#businessescraft-yieldsyml-businesscraftyieldcraftyieldsettingsparser) except `skill`, which is an error here: it follows the skill the module was picked for, and `{skill-tier}` is the business's tier in that skill. Each pick of the module adds the rule once |
 | `npc-benefit` | `benefit`: required, a benefit block (`stat-points`, `stats`, `proficiency-picks`, `proficiencies`, `abilities`, `ability-picks`, as in `npcs.yml`). `target`: `all` (default) or how many NPCs the owner chooses, 1 or more. `from`: optional, a skill id (only that skill's NPCs count) or `module` (only this module's own NPCs, which needs an `npc-slots` effect in the same file) |
 
 An unknown `type`, a second `npc-slots`, or a wrong `target` or `from` skips the whole module file with a warning.
@@ -248,6 +249,48 @@ The text is `business.nameplate` in `messages.yml`.
 | Key | Meaning |
 | --- | --- |
 | `business-staff-can-use` | `true` (default) lets a business's owner and workers open its private SkysongCrafting benches while playing that character, without being bench members. A broken file turns it off |
+
+## `businesses/craft-yields.yml` (`business/craftyield/CraftYieldSettingsParser`)
+
+[Craft yield bonuses](05-businesses.md#craft-yield-bonuses) on benches tied to businesses. Read at start and by
+`/se business bench reloadyields`; only used with SkysongCrafting 1.2.0 or newer. A broken rule is skipped with a
+warning naming it; a broken file (a wrong `enabled` or `label`) turns the bonuses off.
+
+| Key | Meaning |
+| --- | --- |
+| `enabled` | `false` turns every craft yield bonus off, module effects included. Default `true` |
+| `label` | What players see on the craft button next to each change, MiniMessage. `<business>` (its name), `<skill>` (the rule's skill) and `<skill-tier>` (the business's tier in it). Default `<gold><business></gold> <gray>(<skill> T<skill-tier>)` |
+| `rules.<id>.skill` | Required. The SkysongStats skill whose business tier counts |
+| `rules.<id>.recipe-tags` | The recipe needs at least one of these SkysongCrafting recipe tags (groups count) |
+| `rules.<id>.output-tags` | Only the results, or random entries, with at least one of these output tags change. A rule needs `recipe-tags`, `output-tags` or both (then both must match) |
+| `rules.<id>.table-types` | Optional: only on these SkysongCrafting bench types (`workstations.yml` keys) |
+| `rules.<id>.yield-percent` | This % more of each result; negative for less |
+| `rules.<id>.yield-flat` | This many items more of each result; negative for fewer |
+| `rules.<id>.yield-multiply` | Each result times this factor, 0 or more |
+| `rules.<id>.weight-factor` | Random outputs: the chance of entries with the rule's `output-tags` times this, 0 or more. Needs `output-tags` |
+| `rules.<id>.rolls` | Random outputs: this many rolls more (or fewer), added to the fewest and the most; decimals are cut off |
+
+A rule needs at least one of the last five. Each is a **craft yield value**: a number (decimals allowed), a formula
+with `{skill-tier}` (the business's tier in the rule's skill, the main one), `{business-tier}` (its overall tier) and
+`{player-skill}` (the crafter's level in the skill, 0 for the lowest; 0 when it can't be read), or a table that follows
+`skill-tier` unless it says `by: business-tier` or `by: player-skill`. Table rows are whole numbers from 0; below the
+first row the rule gives nothing. The older names `{level}` / `{tier}` work too. A formula that divides by zero at
+some tier or level is refused on load. A value that changes nothing (0, or 1 for factors) asks SkysongCrafting for
+nothing; a formula's factor below 0 counts as 0.
+
+```yaml
+rules:
+  bulk-smithing:
+    skill: metalworking
+    recipe-tags: [bulk_goods]
+    table-types: [smithy]
+    yield-percent: "10 * ({skill-tier} - 1)"
+  less-flax-waste:
+    skill: farming
+    output-tags: [undesirable]
+    weight-factor: {by: skill-tier, 2: 0.8, 3: 0.6, 5: 0.4}
+    rolls: {by: skill-tier, 5: 1}
+```
 
 ## `nodes/settings.yml` (`nodes/NodeSettingsParser`)
 

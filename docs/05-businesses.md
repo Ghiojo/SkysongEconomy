@@ -408,6 +408,7 @@ every amount can follow the level of the skill the module was picked for, or the
 | `worker-slots` | `amount` more workers than the tier allows | nothing |
 | `npc-slots` | `amount` NPC slots of the module's **own** kind of NPC: its `template`, and its `progression` (the same block a skill has in `npcs.yml`). These NPCs use no skill's NPC settings | SkysongNPCs |
 | `npc-benefit` | A `benefit` block for the NPCs `target` and `from` choose | SkysongNPCs |
+| `craft-yield` | A [craft yield bonus](#craft-yield-bonuses), written like a rule of `craft-yields.yml` without `skill`: it follows the skill the module was picked for, once per pick | SkysongCrafting 1.2.0 |
 
 Without SkysongNPCs the two NPC effects do nothing, the console says so once per file, and the rest of the module
 still works.
@@ -452,6 +453,34 @@ Staff (`skysongeconomy.business.bench`) look at a bench and use `/se business be
   Switch: `business-staff-can-use` in `businesses/benches.yml`.
 - **Links go away** when the business is deleted, when SkysongCrafting removes the bench (`/sc workbench delete`,
   breaking it, or creating another bench on its block), and on startup for benches removed while the plugin was off.
+
+## Craft yield bonuses
+
+A business that invests in one crafting skill crafts some things better than one that went wide: more nails per
+craft at a smithy with five metalworking picks, less flax waste at a farm deep in farming. Going wide still pays off,
+since a wide business can craft more kinds of things (players are only gated by their own skill level). Needs
+SkysongCrafting 1.2.0 or newer; the rules are in [`businesses/craft-yields.yml`](09-configuration-reference.md#businessescraft-yieldsyml-businesscraftyieldcraftyieldsettingsparser).
+
+- **Main metric: the business's tier in the rule's skill** (`skill-tier`): how many of its skill picks are that skill,
+  0 to 5. `{business-tier}` and `{player-skill}` (the crafter's own level, counted from 0) are options for the odd
+  rule that needs them. A value is a number, a formula (`"10 * ({skill-tier} - 1)"`: +10% per tier after the first)
+  or a table (`{by: skill-tier, 3: 50}`: +50% from tier 3 on).
+- **Only tagged crafts.** A rule names SkysongCrafting recipe tags (`recipe_tags:` on recipes and in SkysongCrafting's
+  `recipe_tags.yml`), output tags (`output_tags:` on output entries), or both. A rule that names neither is refused,
+  so untagged recipes, like swords, never change. `table-types` can limit a rule to some bench types.
+- **What a rule changes:** `yield-percent`, `yield-flat` and `yield-multiply` change how many items each result gives;
+  `weight-factor` changes the chance of random output entries with the rule's output tags (0.6 = 40% less likely
+  before chances are scaled back to 100%); `rolls` rolls a random output more or fewer times.
+- **Who gets them:** the business's owner and workers, while playing the character who owns or works there, at any
+  time. Anyone else crafting on the bench gets the plain recipe.
+- **SkysongCrafting does the maths.** SkysongEconomy only adds modifiers to SkysongCrafting's `CraftYieldEvent` and
+  `CraftRollEvent`, with the business as their label. SkysongCrafting adds every plugin's percentages and amounts
+  together, rounds the result (by chance by default: 1.5 gives 1 or 2), keeps it within its own limits (`yield` in
+  its `config.yml`), ignores amount changes on recipes whose yield is locked (by default `random_id` and composite
+  outputs), and shows the changes on the craft button.
+- **Modules** can carry a `craft-yield` effect too; see [Module effects](#module-effects).
+- **Staff:** `/se business bench info` on a tied bench lists its business's rules and what each gives right now;
+  `/se business bench reloadyields` reads the file again. A rule tag SkysongCrafting doesn't know yet only warns.
 
 ## Deleting a business
 
