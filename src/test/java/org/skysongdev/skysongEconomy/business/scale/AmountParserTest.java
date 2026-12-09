@@ -52,6 +52,14 @@ class AmountParserTest {
     }
 
     @Test
+    void aFormulaMayUseTheClearerNamesSkillTierAndBusinessTier() {
+        Amount amount = amount("amount: \"{skill-tier} * 10 + {business-tier}\"");
+
+        assertEquals(23, amount.at(scale(2, 3)));
+        assertEquals(amount("amount: \"{level} * 10 + {tier}\"").at(scale(4, 5)), amount.at(scale(4, 5)));
+    }
+
+    @Test
     void aFormulaIsTruncatedAndNeverNegative() {
         assertEquals(1, amount("amount: \"{level} / 2\"").at(scale(3, 1)));
         assertEquals(0, amount("amount: \"{level} / 2\"").at(scale(1, 1)));
@@ -100,7 +108,7 @@ class AmountParserTest {
     void explainsWhatIsWrongNamingTheKey() {
         assertEquals("npcs.yml: amount must be 0 or more", error("amount: -1"));
         assertEquals("npcs.yml: amount isn't a valid amount: '3 +' ends too early", error("amount: \"3 +\""));
-        assertEquals("npcs.yml: amount isn't a valid amount: '{base} * 2' has {base}: use {level} or {tier}",
+        assertEquals("npcs.yml: amount isn't a valid amount: '{base} * 2' has {base}: use {level} or {tier} ({skill-tier} or {business-tier})",
                 error("amount: \"{base} * 2\""));
         assertEquals("npcs.yml: amount isn't a valid amount: '6 / ({level} - 2)' divides by zero at level 2, tier 1",
                 error("amount: \"6 / ({level} - 2)\""));

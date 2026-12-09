@@ -301,6 +301,9 @@ Some values follow how far a business has come (`business/scale`). They can use 
   same count Economy and Logistics calls its level);
 - `{tier}`: the business's overall tier, 1 to 5.
 
+Each also has a clearer name that means exactly the same and works everywhere these do: `{skill-tier}` for
+`{level}` and `{business-tier}` for `{tier}`, in formulas and as `by: skill-tier` / `by: business-tier` in tables.
+
 An amount (`business/scale/AmountParser`) is written in one of three ways:
 
 ```yaml
