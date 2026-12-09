@@ -18,6 +18,7 @@ import org.skysongdev.skysongEconomy.bootstrap.NpcFeature;
 import org.skysongdev.skysongEconomy.bootstrap.PierFeature;
 import org.skysongdev.skysongEconomy.bootstrap.UpkeepFeature;
 import org.skysongdev.skysongEconomy.bootstrap.TradeInputs;
+import org.skysongdev.skysongEconomy.business.module.ModuleCraftYields;
 import org.skysongdev.skysongEconomy.calendar.CalendarClock;
 import org.skysongdev.skysongEconomy.commands.SkysongEconomyCommand;
 import org.skysongdev.skysongEconomy.config.ConfigException;
@@ -125,6 +126,9 @@ public final class SkysongEconomy extends JavaPlugin {
         Optional<NpcFeature.Gateways> npcGateways = NpcFeature.connect(this, businessFeature.system(), skysongStats);
         moduleFeature = ModuleFeature.start(this, getFile(), paths, configFiles, databaseSettings(),
                 businessFeature.system(), skysongStats, messenger, npcGateways.map(NpcFeature.Gateways::sheets));
+        // Modules' craft-yield effects add to the businesses' craft yield bonuses.
+        benchFeature.craftYields().ifPresent(yields -> moduleFeature.modules()
+                .ifPresent(modules -> yields.addRuleSource(new ModuleCraftYields(modules))));
         npcFeature = NpcFeature.start(this, configFiles, databaseSettings(), businessFeature.system(), skysongStats,
                 messenger, npcGateways, moduleFeature);
         // Any SkysongNPC can have an upkeep, business or not.

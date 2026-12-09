@@ -14,8 +14,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.TreeSet;
+import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * Which craft yield bonuses a craft on a bench gets: the bench's business's rules, if the crafter's
@@ -28,6 +29,7 @@ public final class CraftYieldService {
     private final CharacterDirectory characters;
     private final SkillCatalog skills;
     private final SkillLevels levels;
+    private final List<Function<Business, List<CraftYieldRule>>> ruleSources = new ArrayList<>();
     private volatile CraftYieldSettings settings;
 
     /**
@@ -51,6 +53,16 @@ public final class CraftYieldService {
     /** @return the rules in use */
     public CraftYieldSettings settings() {
         return settings;
+    }
+
+    /**
+     * Adds rules a business has besides the file's, such as from its modules' {@code craft-yield}
+     * effects. They apply after the file's rules, and only while bonuses are enabled.
+     *
+     * @param source the extra rules of a business; asked on every craft, so keep it a lookup
+     */
+    public void addRuleSource(Function<Business, List<CraftYieldRule>> source) {
+        ruleSources.add(Objects.requireNonNull(source, "source"));
     }
 
     /** Puts new rules in use, such as after the file was read again. */
@@ -103,7 +115,7 @@ public final class CraftYieldService {
 
     private Optional<Bonuses> bonuses(Craft craft, boolean rolls) {
         CraftYieldSettings current = settings;
-        if (!current.enabled() || current.rules().isEmpty()) {
+        if (!current.enabled()) {
             return Optional.empty();
         }
         Optional<Business> found = benches.at(craft.bench()).flatMap(link -> businesses.find(link.businessId()));
@@ -112,12 +124,27 @@ public final class CraftYieldService {
             return Optional.empty();
         }
         Business business = found.get();
+        List<CraftYieldRule> rules = rulesOf(business, current);
         CraftYieldCalculator.Craft input = new CraftYieldCalculator.Craft(craft.recipeTags(), craft.benchType(),
                 skill -> scale(business, crafter.get(), skill));
         List<YieldRequest> requests = rolls
-                ? CraftYieldCalculator.rolls(current.rules(), input)
-                : CraftYieldCalculator.yields(current.rules(), input);
+                ? CraftYieldCalculator.rolls(rules, input)
+                : CraftYieldCalculator.yields(rules, input);
         return requests.isEmpty() ? Optional.empty() : Optional.of(new Bonuses(business, requests));
+    }
+
+    /** @return the file's rules, then the business's own (from its modules), in that order */
+    public List<CraftYieldRule> rulesOf(Business business) {
+        return rulesOf(business, settings);
+    }
+
+    private List<CraftYieldRule> rulesOf(Business business, CraftYieldSettings current) {
+        if (ruleSources.isEmpty()) {
+            return current.rules();
+        }
+        List<CraftYieldRule> rules = new ArrayList<>(current.rules());
+        ruleSources.forEach(source -> rules.addAll(source.apply(business)));
+        return rules;
     }
 
     private CraftScale scale(Business business, CharacterRef crafter, String skill) {
