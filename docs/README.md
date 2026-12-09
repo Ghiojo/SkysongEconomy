@@ -22,7 +22,7 @@ If you are new to the code, read these in order:
 | --- | --- |
 | [Currency and money](03-currency-and-money.md) | Architite coins, Gringotts, how money is paid and taken |
 | [Prices](04-prices.md) | The price database (`/se ledger`), price expressions, good types (`/se good`), price modifiers (`/se modifier`) |
-| [Businesses](05-businesses.md) | Business types, tiers, owners (including `#server`), workers, skill picks, access groups, the vault, shifts, training, Gathering Tokens, the business menu, business NPCs (slots, what an NPC receives, who may use them), modules and their effects |
+| [Businesses](05-businesses.md) | Business types, tiers, owners (including `#server`), workers, skill picks, access groups, the vault, shifts, training, Gathering Tokens, the business menu, business NPCs (slots, what an NPC receives, who may use them), modules and their effects, crafting benches and craft yield bonuses |
 | [Economy and Logistics](06-economy-and-logistics.md) | Trade ledgers, imports and deliveries, exports, slots |
 | [Import piers](16-import-piers.md) | Receiving piers, choosing one per import, loss chance and loss modifiers, tags, the Piers API and shipment events, `/se pier` |
 | [Nodes](07-nodes.md) | Random nodes, farm nodes, loot groups, primers, harvest costs, boosters, calendar modifiers (seasons, dates, festival), `/se node` |

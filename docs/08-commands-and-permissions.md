@@ -74,8 +74,9 @@ child may add a stricter one.
 | `info <id>` | anyone with the group permission | Type, tier, owner, workers, picks, block, number of crafting benches |
 | `bench assign <id>` | `skysongeconomy.business.bench` | Ties the looked-at SkysongCrafting bench to the business; a bench of another business moves. Only with SkysongCrafting |
 | `bench unassign` | `skysongeconomy.business.bench` | Unties the looked-at bench from its business |
-| `bench info` | `skysongeconomy.business.bench` | The looked-at bench's type, business, who tied it and when |
+| `bench info` | `skysongeconomy.business.bench` | The looked-at bench's type, business, who tied it and when, and the business's craft yield bonuses as they stand (SkysongCrafting 1.2.0+) |
 | `bench list <id>` | `skysongeconomy.business.bench` | The business's benches: type, block, who and when (also from the console) |
+| `bench reloadyields` | `skysongeconomy.business.bench` | Reads `businesses/craft-yields.yml` again; warnings go to the console (also from the console; SkysongCrafting 1.2.0+) |
 
 ## `/se tokens`: Gathering Tokens
 

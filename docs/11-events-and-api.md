@@ -242,6 +242,15 @@ SkysongCrafting is optional. `bootstrap/BenchFeature` checks that it is enabled 
 `business/bench/BenchLookup` (`typeAt(block)`). `WorkstationRemovalListener` unties a bench on `WorkstationRemoveEvent`.
 Without it, or with one older than 1.0.0 (no `Workstations` service), the lookup is `BenchLookup.NONE`.
 
+With SkysongCrafting API 1.2.0 or newer (`SkysongCraftingBenches.apiVersion()`, compared with `ApiVersion`),
+`CraftYieldListener` gives businesses their craft yield bonuses: on `CraftYieldEvent` it adds `percent`, `flat` and
+`multiply` modifiers (filtered to the rule's output tags when it has some; skipped when the recipe's yield is locked or
+the craft was cancelled), on `CraftRollEvent` `weight` and `rolls` modifiers, each with
+`YieldSource("SkysongEconomy", label)`. The rules and checks are in `business/craftyield/CraftYieldService`
+(Bukkit-free, tested). The listener only looks things up, so SkysongCrafting's craft button previews are safe. On
+`RecipesReloadEvent` it warns again about rule tags SkysongCrafting doesn't know. SkysongEconomy keeps no record of
+bonuses: `CraftFinishedEvent.getYield()` already announces them, with SkysongEconomy as their source.
+
 ### SkysongCalendar: `integration/skysongcalendar/SkysongCalendarAdapter`
 
 SkysongCalendar is optional. `bootstrap/CalendarConnection` checks that the plugin is enabled before anything loads the
