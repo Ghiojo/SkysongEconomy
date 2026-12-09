@@ -11,7 +11,13 @@ import org.skysongdev.skysongEconomy.business.bench.BenchRegistry;
 import org.skysongdev.skysongEconomy.business.bench.BenchService;
 import org.skysongdev.skysongEconomy.business.bench.BenchSettings;
 import org.skysongdev.skysongEconomy.business.bench.BenchSettingsParser;
+import org.skysongdev.skysongEconomy.business.craftyield.CraftYieldService;
+import org.skysongdev.skysongEconomy.business.craftyield.CraftYieldSettings;
+import org.skysongdev.skysongEconomy.business.craftyield.CraftYieldSettingsParser;
+import org.skysongdev.skysongEconomy.business.craftyield.YieldValueParser;
 import org.skysongdev.skysongEconomy.character.CharacterDirectory;
+import org.skysongdev.skysongEconomy.character.SkillCatalog;
+import org.skysongdev.skysongEconomy.character.SkillLevels;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.YamlFiles;
 import org.skysongdev.skysongEconomy.data.database.AsyncBenchRepository;
@@ -21,6 +27,8 @@ import org.skysongdev.skysongEconomy.data.database.DatabaseSettings;
 import org.skysongdev.skysongEconomy.data.database.SqlBenchRepository;
 import org.skysongdev.skysongEconomy.data.database.StorageException;
 import org.skysongdev.skysongEconomy.events.BukkitBenchEvents;
+import org.skysongdev.skysongEconomy.integration.ApiVersion;
+import org.skysongdev.skysongEconomy.integration.skysongcrafting.CraftYieldListener;
 import org.skysongdev.skysongEconomy.integration.skysongcrafting.SkysongCraftingBenches;
 import org.skysongdev.skysongEconomy.integration.skysongcrafting.WorkstationAccessListener;
 import org.skysongdev.skysongEconomy.integration.skysongcrafting.WorkstationRemovalListener;
@@ -39,18 +47,25 @@ import java.util.logging.Logger;
  * <p>
  * SkysongCrafting is optional. Without it, saved links stay and can be read and untied, but nothing
  * new can be tied. No SkysongCrafting class is loaded until it is known to be enabled.
+ * <p>
+ * With SkysongCrafting {@value #CRAFT_YIELDS_API} or newer, it also gives businesses their craft yield
+ * bonuses ({@code businesses/craft-yields.yml}) on crafts made on their benches.
  */
 public final class BenchFeature implements AutoCloseable {
     /** The SkysongCrafting plugin's name, as plugin.yml's {@code softdepend} lists it. */
     public static final String SKYSONG_CRAFTING = "SkysongCrafting";
+    /** The oldest SkysongCrafting API with the yield and roll events craft yield bonuses use. */
+    public static final String CRAFT_YIELDS_API = "1.2.0";
 
     private final BenchRegistry benches;
+    private final CraftYieldService craftYields;
     /** Closed in reverse order on shutdown. */
     private final List<AutoCloseable> resources;
     private final Logger logger;
 
-    private BenchFeature(BenchRegistry benches, List<AutoCloseable> resources, Logger logger) {
+    private BenchFeature(BenchRegistry benches, CraftYieldService craftYields, List<AutoCloseable> resources, Logger logger) {
         this.benches = benches;
+        this.craftYields = craftYields;
         this.resources = List.copyOf(resources);
         this.logger = logger;
     }
@@ -60,12 +75,16 @@ public final class BenchFeature implements AutoCloseable {
      *
      * @param database   the database to keep links in; the feature opens its own connection
      * @param characters whose character a player is playing, for business staff's access to benches
+     *                   and craft yield bonuses
+     * @param skills     the SkysongStats skills, to check craft yield rules and name them on labels
+     * @param levels     the SkysongStats skill levels, for craft yield rules that follow the crafter's level
      */
     public static BenchFeature start(JavaPlugin plugin, YamlFiles configFiles, DatabaseSettings database,
-                                     Optional<BusinessSystem> businesses, CharacterDirectory characters) {
+                                     Optional<BusinessSystem> businesses, CharacterDirectory characters,
+                                     SkillCatalog skills, SkillLevels levels) {
         Logger logger = plugin.getLogger();
         if (businesses.isEmpty()) {
-            return new BenchFeature(null, List.of(), logger);
+            return new BenchFeature(null, null, List.of(), logger);
         }
         BusinessSystem system = businesses.get();
         List<AutoCloseable> resources = new ArrayList<>();
@@ -86,6 +105,7 @@ public final class BenchFeature implements AutoCloseable {
         PluginManager events = plugin.getServer().getPluginManager();
         benches.addListener(new BukkitBenchEvents(events, service));
         system.businesses().addListener(benches);
+        CraftYieldService craftYields = null;
         if (lookup.installed()) {
             events.registerEvents(new WorkstationRemovalListener(benches), plugin);
             events.registerEvents(new WorkstationAccessListener(new BenchAccess(settings(configFiles, logger), benches,
@@ -95,11 +115,53 @@ public final class BenchFeature implements AutoCloseable {
             plugin.getServer().getScheduler().runTask(plugin, () -> benches.removeMissing(link -> logger.info(
                     "Untied the bench at " + link.bench() + " from " + link.businessId() + ": it is no longer a "
                             + SKYSONG_CRAFTING + " bench")));
+            if (supportsCraftYields(plugin)) {
+                craftYields = new CraftYieldService(craftYieldSettings(configFiles, skills, levels, logger), benches,
+                        system.businesses(), characters, skills, levels);
+                CraftYieldListener listener = new CraftYieldListener(craftYields, logger::warning);
+                events.registerEvents(listener, plugin);
+                CraftYieldListener.warnUnknownTags(craftYields, logger::warning);
+            }
         }
         system.command().enableBenches(benches);
         plugin.getServer().getServicesManager().register(BusinessBenches.class, service, plugin, ServicePriority.Normal);
         resources.add(() -> plugin.getServer().getServicesManager().unregister(BusinessBenches.class, service));
-        return new BenchFeature(benches, resources, logger);
+        return new BenchFeature(benches, craftYields, resources, logger);
+    }
+
+    /** @return whether the installed SkysongCrafting has the events craft yield bonuses need; logs why not */
+    private static boolean supportsCraftYields(JavaPlugin plugin) {
+        String installed;
+        try {
+            installed = SkysongCraftingBenches.apiVersion();
+        } catch (RuntimeException | LinkageError e) {
+            installed = "older than 1.1.0";
+        }
+        if (ApiVersion.parse(installed).isAtLeast(ApiVersion.parse(CRAFT_YIELDS_API))) {
+            return true;
+        }
+        plugin.getLogger().info("Craft yield bonuses are off: they need " + SKYSONG_CRAFTING + " API " + CRAFT_YIELDS_API
+                + " or newer, and the installed one is " + installed);
+        return false;
+    }
+
+    /**
+     * Reads {@code businesses/craft-yields.yml}. A broken rule is skipped with a warning; a broken file
+     * turns craft yield bonuses off until it is fixed.
+     */
+    public static CraftYieldSettings craftYieldSettings(YamlFiles configFiles, SkillCatalog skills, SkillLevels levels,
+                                                        Logger logger) {
+        try {
+            CraftYieldSettings settings = new CraftYieldSettingsParser(skills,
+                    new YieldValueParser(levels.levelIds().size() - 1), logger::warning)
+                    .parse(configFiles.load(CraftYieldSettingsParser.FILE));
+            logger.info("Loaded " + settings.rules().size() + " craft yield rule(s)"
+                    + (settings.enabled() ? "" : ", but craft yield bonuses are turned off"));
+            return settings;
+        } catch (ConfigException e) {
+            logger.warning("Craft yield bonuses are off until this is fixed: " + e.getMessage());
+            return CraftYieldSettings.OFF;
+        }
     }
 
     /** A broken benches.yml only turns business staff's access off. */
@@ -128,6 +190,14 @@ public final class BenchFeature implements AutoCloseable {
             logger.log(Level.SEVERE, "Benches can't be tied to businesses: " + SKYSONG_CRAFTING + " could not be used", e);
             return BenchLookup.NONE;
         }
+    }
+
+    /**
+     * @return the craft yield bonuses; empty when businesses are disabled or SkysongCrafting is missing
+     *         or older than {@value #CRAFT_YIELDS_API}
+     */
+    public Optional<CraftYieldService> craftYields() {
+        return Optional.ofNullable(craftYields);
     }
 
     /** @return which benches belong to which business; empty when businesses are disabled */
