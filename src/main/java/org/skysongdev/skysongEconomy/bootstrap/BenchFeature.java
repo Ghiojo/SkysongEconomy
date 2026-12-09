@@ -18,6 +18,7 @@ import org.skysongdev.skysongEconomy.business.craftyield.YieldValueParser;
 import org.skysongdev.skysongEconomy.character.CharacterDirectory;
 import org.skysongdev.skysongEconomy.character.SkillCatalog;
 import org.skysongdev.skysongEconomy.character.SkillLevels;
+import org.skysongdev.skysongEconomy.commands.business.BusinessCommand;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.YamlFiles;
 import org.skysongdev.skysongEconomy.data.database.AsyncBenchRepository;
@@ -37,6 +38,7 @@ import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -116,14 +118,18 @@ public final class BenchFeature implements AutoCloseable {
                     "Untied the bench at " + link.bench() + " from " + link.businessId() + ": it is no longer a "
                             + SKYSONG_CRAFTING + " bench")));
             if (supportsCraftYields(plugin)) {
-                craftYields = new CraftYieldService(craftYieldSettings(configFiles, skills, levels, logger), benches,
-                        system.businesses(), characters, skills, levels);
+                craftYields = new CraftYieldService(craftYieldSettings(configFiles, skills, levels, logger::warning),
+                        benches, system.businesses(), characters, skills, levels);
                 CraftYieldListener listener = new CraftYieldListener(craftYields, logger::warning);
                 events.registerEvents(listener, plugin);
                 CraftYieldListener.warnUnknownTags(craftYields, logger::warning);
+                logger.info("Loaded " + craftYields.settings().rules().size() + " craft yield rule(s)"
+                        + (craftYields.settings().enabled() ? "" : ", but craft yield bonuses are turned off"));
             }
         }
-        system.command().enableBenches(benches);
+        CraftYieldService yields = craftYields;
+        system.command().enableBenches(benches, Optional.ofNullable(yields).map(found -> new BusinessCommand.CraftYields(
+                found, skills, () -> reloadCraftYields(found, configFiles, skills, levels, logger))));
         plugin.getServer().getServicesManager().register(BusinessBenches.class, service, plugin, ServicePriority.Normal);
         resources.add(() -> plugin.getServer().getServicesManager().unregister(BusinessBenches.class, service));
         return new BenchFeature(benches, craftYields, resources, logger);
@@ -148,20 +154,29 @@ public final class BenchFeature implements AutoCloseable {
     /**
      * Reads {@code businesses/craft-yields.yml}. A broken rule is skipped with a warning; a broken file
      * turns craft yield bonuses off until it is fixed.
+     *
+     * @param warnings told about every skipped rule, and a broken file
      */
-    public static CraftYieldSettings craftYieldSettings(YamlFiles configFiles, SkillCatalog skills, SkillLevels levels,
-                                                        Logger logger) {
+    private static CraftYieldSettings craftYieldSettings(YamlFiles configFiles, SkillCatalog skills, SkillLevels levels,
+                                                         Consumer<String> warnings) {
         try {
-            CraftYieldSettings settings = new CraftYieldSettingsParser(skills,
-                    new YieldValueParser(levels.levelIds().size() - 1), logger::warning)
+            return new CraftYieldSettingsParser(skills, new YieldValueParser(levels.levelIds().size() - 1), warnings)
                     .parse(configFiles.load(CraftYieldSettingsParser.FILE));
-            logger.info("Loaded " + settings.rules().size() + " craft yield rule(s)"
-                    + (settings.enabled() ? "" : ", but craft yield bonuses are turned off"));
-            return settings;
         } catch (ConfigException e) {
-            logger.warning("Craft yield bonuses are off until this is fixed: " + e.getMessage());
+            warnings.accept("Craft yield bonuses are off until this is fixed: " + e.getMessage());
             return CraftYieldSettings.OFF;
         }
+    }
+
+    /** {@code /se business bench reloadyields}: reads the file again, puts it in use and logs every warning. */
+    private static BusinessCommand.CraftYieldReload reloadCraftYields(CraftYieldService yields, YamlFiles configFiles,
+                                                                      SkillCatalog skills, SkillLevels levels, Logger logger) {
+        List<String> warnings = new ArrayList<>();
+        yields.replace(craftYieldSettings(configFiles, skills, levels, warnings::add));
+        CraftYieldListener.warnUnknownTags(yields, warnings::add);
+        warnings.forEach(logger::warning);
+        logger.info("Read " + CraftYieldSettingsParser.FILE + " again: " + yields.settings().rules().size() + " rule(s)");
+        return new BusinessCommand.CraftYieldReload(yields.settings().rules().size(), warnings.size());
     }
 
     /** A broken benches.yml only turns business staff's access off. */

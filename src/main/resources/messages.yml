@@ -521,6 +521,22 @@ business:
     list-entry: "<gray>- <white><type></white> at <white><position></white> <dark_gray>(tied by <by> on <when>)"
     list-empty: "<gray><business> has no crafting benches."
     type-unknown: "unknown"
+    yields:
+      disabled: "<gray>Craft yield bonuses: <white>off</white> (businesses/craft-yields.yml)."
+      none: "<gray>Craft yield bonuses: none for <business>."
+      header: "<gray>Craft yield bonuses of <yellow><business></yellow>, for its owner and workers:"
+      rule: "<gray>- <white><rule></white> <dark_gray>(<skill> T<skill-tier>, <tags>)</dark_gray>: <effects><crafter>"
+      rule-nothing-yet: "<gray>- <white><rule></white> <dark_gray>(<skill> T<skill-tier>, <tags>)</dark_gray>: nothing yet<crafter>"
+      follows-crafter: " <dark_gray>(also follows the crafter's level)"
+      separator: "<gray>, "
+      effect:
+        yield-percent: "<white><value>%</white> yield"
+        yield-flat: "<white><value></white> item(s)"
+        yield-multiply: "<white>×<value></white> yield"
+        weight-factor: "<white>×<value></white> chance of tagged entries"
+        rolls: "<white><value></white> roll(s)"
+      reloaded: "<green>Read craft-yields.yml again: <white><count></white> rule(s)."
+      reload-warnings: "<yellow>It gave <white><count></white> warning(s): see the console."
   npcs:
     no-such-source: "<red>This business has no NPC slots for <yellow><source></yellow>."
     no-free-slot: "<red>Every NPC slot of that kind is filled."

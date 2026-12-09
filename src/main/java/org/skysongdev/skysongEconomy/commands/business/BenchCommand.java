@@ -16,26 +16,35 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business bench &lt;assign|unassign|info|list&gt;: staff tie SkysongCrafting benches to
- * businesses. Every command but {@code list} acts on the bench the staff member looks at.
+ * /se business bench &lt;assign|unassign|info|list|reloadyields&gt;: staff tie SkysongCrafting benches
+ * to businesses. Every command but {@code list} and {@code reloadyields} acts on the bench the staff
+ * member looks at. {@code info} also shows the business's craft yield bonuses, and
+ * {@code reloadyields} reads {@code craft-yields.yml} again, when craft yield bonuses are available.
  */
 final class BenchCommand extends CommandGroup {
     /** Needed for every bench command. */
     static final String PERMISSION = "skysongeconomy.business.bench";
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'").withZone(ZoneOffset.UTC);
 
-    BenchCommand(BusinessCommandSupport support, BenchRegistry benches) {
+    /**
+     * @param yields the craft yield bonuses and how to read their file again; empty when they aren't
+     *               available (SkysongCrafting missing or older than 1.2.0)
+     */
+    BenchCommand(BusinessCommandSupport support, BenchRegistry benches, Optional<BusinessCommand.CraftYields> yields) {
         super("bench", PERMISSION, support.messenger);
         BenchText text = new BenchText(support, benches);
         register(new Assign(text));
         register(new Unassign(text));
-        register(new Info(text));
+        register(new Info(text, yields.map(found -> new BenchYieldText(support.messenger, found.service(), found.skills()))));
         register(new ListBenches(text));
+        yields.ifPresent(found -> register(new ReloadYields(text, found.reload())));
     }
+
 
     /** What the bench commands share: the services, and how a bench and a business are named. */
     record BenchText(BusinessCommandSupport support, BenchRegistry benches) {
@@ -154,10 +163,16 @@ final class BenchCommand extends CommandGroup {
         }
     }
 
-    /** {@code info}: the bench's type, its business, who tied it and when. */
+    /**
+     * {@code info}: the bench's type, its business, who tied it and when, and the business's craft
+     * yield bonuses.
+     */
     private static final class Info extends BenchSubCommand {
-        Info(BenchText text) {
+        private final Optional<BenchYieldText> yields;
+
+        Info(BenchText text, Optional<BenchYieldText> yields) {
             super(text, "info", "", 0);
+            this.yields = yields;
         }
 
         @Override
@@ -166,6 +181,8 @@ final class BenchCommand extends CommandGroup {
                 Optional<BusinessBench> link = text.benches().at(bench);
                 if (link.isPresent()) {
                     text.support().messenger.send(sender, "business.bench.info", text.describe(link.get()));
+                    yields.ifPresent(lines -> text.support().businesses.find(link.get().businessId())
+                            .ifPresent(business -> lines.send(sender, business)));
                 } else if (text.benches().benchType(bench).isPresent()) {
                     text.support().messenger.send(sender, "business.bench.info-free",
                             unparsed("type", text.type(bench)), unparsed("position", bench.toString()));
@@ -173,6 +190,27 @@ final class BenchCommand extends CommandGroup {
                     text.support().messenger.send(sender, "business.bench.not-a-bench", unparsed("block", bench.toString()));
                 }
             });
+        }
+    }
+
+    /** {@code reloadyields}: reads {@code craft-yields.yml} again. Works from the console too. */
+    private static final class ReloadYields extends BenchSubCommand {
+        private final Supplier<BusinessCommand.CraftYieldReload> reload;
+
+        ReloadYields(BenchText text, Supplier<BusinessCommand.CraftYieldReload> reload) {
+            super(text, "reloadyields", "", 0);
+            this.reload = reload;
+        }
+
+        @Override
+        void run(CommandSender sender, String[] args) {
+            BusinessCommand.CraftYieldReload result = reload.get();
+            text.support().messenger.send(sender, "business.bench.yields.reloaded",
+                    unparsed("count", String.valueOf(result.rules())));
+            if (result.warnings() > 0) {
+                text.support().messenger.send(sender, "business.bench.yields.reload-warnings",
+                        unparsed("count", String.valueOf(result.warnings())));
+            }
         }
     }
 

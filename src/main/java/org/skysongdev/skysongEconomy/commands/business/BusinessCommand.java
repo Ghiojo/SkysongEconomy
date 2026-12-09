@@ -5,6 +5,7 @@ import org.skysongdev.skysongEconomy.business.bench.BenchRegistry;
 import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongEconomy.business.BusinessService;
 import org.skysongdev.skysongEconomy.business.access.AccessService;
+import org.skysongdev.skysongEconomy.business.craftyield.CraftYieldService;
 import org.skysongdev.skysongEconomy.business.module.BusinessModules;
 import org.skysongdev.skysongEconomy.business.module.effect.ModuleWorkerSlots;
 import org.skysongdev.skysongEconomy.business.module.npc.ModuleTargets;
@@ -25,6 +26,7 @@ import org.skysongdev.skysongEconomy.messaging.Messenger;
  * {@code skysongeconomy.business.admin}; owner commands check ownership themselves.
  */
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.Optional;
 
 public final class BusinessCommand extends CommandGroup {
@@ -106,12 +108,32 @@ public final class BusinessCommand extends CommandGroup {
     /**
      * Adds {@code bench}: tying SkysongCrafting benches to businesses, and the bench count in
      * {@code info}. Call it once.
+     *
+     * @param yields the craft yield bonuses, their skill names and how to read their file again;
+     *               empty when they aren't available
      */
-    public void enableBenches(BenchRegistry benches) {
-        register(new BenchCommand(support, benches));
+    public void enableBenches(BenchRegistry benches, Optional<CraftYields> yields) {
+        register(new BenchCommand(support, benches, yields));
         support.addInfoReport((sender, business) -> support.messenger.send(sender, "business.bench.info-count",
                 Placeholder.unparsed("count",
                         String.valueOf(benches.of(business.id()).size()))));
+    }
+
+    /**
+     * Craft yield bonuses, as {@code /se business bench} shows and reloads them.
+     *
+     * @param service the bonuses
+     * @param skills  skill names
+     * @param reload  reads {@code craft-yields.yml} again and puts it in use
+     */
+    public record CraftYields(CraftYieldService service, SkillCatalog skills, Supplier<CraftYieldReload> reload) {
+    }
+
+    /**
+     * @param rules    how many rules loaded
+     * @param warnings how many warnings reading them gave (each one is in the console)
+     */
+    public record CraftYieldReload(int rules, int warnings) {
     }
 
     /**
