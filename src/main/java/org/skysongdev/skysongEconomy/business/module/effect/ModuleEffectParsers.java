@@ -1,5 +1,7 @@
 package org.skysongdev.skysongEconomy.business.module.effect;
 
+import org.skysongdev.skysongEconomy.business.craftyield.CraftYieldRule;
+import org.skysongdev.skysongEconomy.business.craftyield.CraftYieldSettingsParser;
 import org.skysongdev.skysongEconomy.business.npc.SlotSource;
 import org.skysongdev.skysongEconomy.business.npc.benefit.BenefitParser;
 import org.skysongdev.skysongEconomy.business.npc.benefit.BenefitSources;
@@ -31,6 +33,9 @@ import java.util.Map;
  *     benefit: {stat-points: {amount: 2}}
  *   - type: worker-slots
  *     amount: 1
+ *   - type: craft-yield
+ *     recipe-tags: [nails]
+ *     yield-percent: 15
  * </pre>
  */
 public final class ModuleEffectParsers {
@@ -38,6 +43,8 @@ public final class ModuleEffectParsers {
     public static final String FROM_MODULE = "module";
     /** What {@code target:} says for every NPC that counts. */
     public static final String TARGET_ALL = "all";
+    /** Stands for the skill a module is picked for while its craft-yield effect is checked. */
+    private static final String MODULE_SKILL = "picked-skill";
 
     private final Map<String, ModuleEffectParser> byType = new LinkedHashMap<>();
 
@@ -58,6 +65,24 @@ public final class ModuleEffectParsers {
     public ModuleEffectParsers withNpcEffects(BenefitParser benefits, SkillCatalog skills) {
         register(ModuleEffect.NpcSlots.TYPE, (moduleId, section) -> npcSlots(moduleId, section, benefits));
         register(ModuleEffect.NpcBenefit.TYPE, (moduleId, section) -> npcBenefit(moduleId, section, benefits, skills));
+        return this;
+    }
+
+    /**
+     * Adds {@code craft-yield}: a craft yield bonus written like a rule of {@code craft-yields.yml},
+     * without {@code skill}, since it follows the skill the module was picked for.
+     *
+     * @param rules reads and checks the rule's keys
+     */
+    public ModuleEffectParsers withCraftYields(CraftYieldSettingsParser rules) {
+        register(ModuleEffect.CraftYield.TYPE, (moduleId, section) -> {
+            if (section.contains("skill")) {
+                throw section.error("skill", "can't be set here: a module's craft-yield follows the skill the module"
+                        + " was picked for");
+            }
+            CraftYieldRule rule = rules.rule(ModuleEffect.CraftYield.RULE_PREFIX + moduleId, MODULE_SKILL, section);
+            return new ModuleEffect.CraftYield(rule.recipeTags(), rule.outputTags(), rule.tableTypes(), rule.effects());
+        });
         return this;
     }
 

@@ -30,6 +30,11 @@
 #         benefit:               what they get, written as in npcs.yml
 #           stat-points: {amount: 2}
 #
+#       - type: craft-yield      a craft yield bonus on the business's SkysongCrafting benches, written
+#         recipe-tags: [nails]   like a rule of businesses/craft-yields.yml but without skill: it
+#         yield-percent: 15      follows the skill the module was picked for ({skill-tier} is the
+#                                business's tier in it). Once per pick.
+#
 #   This example has no effects: it is its description only.
 name: "<white>Sworn Oath"
 icon: PAPER

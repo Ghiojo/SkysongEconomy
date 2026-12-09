@@ -1,10 +1,15 @@
 package org.skysongdev.skysongEconomy.business.module.effect;
 
+import org.skysongdev.skysongEconomy.business.craftyield.CraftYieldRule;
+import org.skysongdev.skysongEconomy.business.craftyield.YieldEffect;
+import org.skysongdev.skysongEconomy.business.craftyield.YieldValue;
 import org.skysongdev.skysongEconomy.business.npc.benefit.Benefit;
 import org.skysongdev.skysongEconomy.business.npc.benefit.Progression;
 import org.skysongdev.skysongEconomy.business.scale.Amount;
 
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * One thing a picked module does. A module can have several, and all of them apply together.
@@ -71,6 +76,45 @@ public sealed interface ModuleEffect {
 
         public WorkerSlots {
             Objects.requireNonNull(amount, "amount");
+        }
+
+        @Override
+        public String type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * {@code craft-yield}: a craft yield bonus, written like a rule of {@code craft-yields.yml} but
+     * without {@code skill}: it follows the skill the module was picked for. It adds to the file's
+     * rules for the business that picked it, once per pick.
+     *
+     * @param recipeTags the recipe needs at least one of these; empty for any recipe
+     * @param outputTags only results with at least one of these change; empty for every result
+     * @param tableTypes only on these SkysongCrafting bench types; empty for any bench
+     * @param effects    what it changes; not empty
+     */
+    record CraftYield(Set<String> recipeTags, Set<String> outputTags, Set<String> tableTypes,
+                      Map<YieldEffect, YieldValue> effects) implements ModuleEffect {
+        /** The {@code type} in a module file. */
+        public static final String TYPE = "craft-yield";
+        /** What the ids of the rules made from module effects start with. */
+        public static final String RULE_PREFIX = "module:";
+
+        public CraftYield {
+            recipeTags = Set.copyOf(recipeTags);
+            outputTags = Set.copyOf(outputTags);
+            tableTypes = Set.copyOf(tableTypes);
+            effects = Map.copyOf(effects);
+        }
+
+        /**
+         * @param moduleId the module's id, which names the rule {@code module:<id>}
+         * @param skill    the skill the module was picked for
+         * @return the rule this effect gives a business that picked the module for that skill
+         */
+        public CraftYieldRule rule(String moduleId, String skill) {
+            return new CraftYieldRule(RULE_PREFIX + moduleId, skill, recipeTags, outputTags, tableTypes, effects);
         }
 
         @Override

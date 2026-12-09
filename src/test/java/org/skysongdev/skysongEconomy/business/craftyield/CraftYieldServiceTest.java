@@ -180,6 +180,19 @@ class CraftYieldServiceTest {
     }
 
     @Test
+    void rulesFromOtherSourcesAddToTheFilesAndFollowTheSameChecks() {
+        CraftYieldRule module = new CraftYieldRule("module:nailsmith", "metalworking", Set.of("nails"), Set.of(), Set.of(),
+                Map.of(YieldEffect.YIELD_FLAT, new YieldValue.Fixed(1)));
+        service.addRuleSource(business -> business == smithy ? List.of(module) : List.of());
+
+        assertEquals(List.of("module:nailsmith"), service.yields(craft(ANVIL, workerPlayer, Set.of("nails"))).orElseThrow()
+                .requests().stream().map(request -> request.rule().id()).toList());
+        assertEquals(List.of("bulk", "waste", "module:nailsmith"),
+                service.rulesOf(smithy).stream().map(CraftYieldRule::id).toList());
+        assertEquals(Optional.empty(), service.yields(craft(ANVIL, stranger, Set.of("nails"))));
+    }
+
+    @Test
     void turnedOffMeansNoBonuses() {
         service.replace(new CraftYieldSettings(false, CraftYieldSettings.DEFAULT_LABEL, List.of(PER_TIER)));
 

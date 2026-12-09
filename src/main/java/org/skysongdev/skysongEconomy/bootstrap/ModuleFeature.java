@@ -2,6 +2,8 @@ package org.skysongdev.skysongEconomy.bootstrap;
 
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.Nullable;
+import org.skysongdev.skysongEconomy.business.craftyield.CraftYieldSettingsParser;
+import org.skysongdev.skysongEconomy.business.craftyield.YieldValueParser;
 import org.skysongdev.skysongEconomy.business.module.BusinessModules;
 import org.skysongdev.skysongEconomy.business.module.Module;
 import org.skysongdev.skysongEconomy.business.module.ModuleParser;
@@ -85,7 +87,8 @@ public final class ModuleFeature implements AutoCloseable {
             return new ModuleFeature(null, null, List.of(), logger);
         }
         BusinessSystem system = businesses.get();
-        ModuleEffectParsers effects = ModuleEffectParsers.basic();
+        ModuleEffectParsers effects = ModuleEffectParsers.basic().withCraftYields(new CraftYieldSettingsParser(skysongStats,
+                new YieldValueParser(skysongStats.levelIds().size() - 1), logger::warning));
         if (npcSheets.isPresent()) {
             effects.withNpcEffects(new BenefitParser(skysongStats, npcSheets.get()), skysongStats);
         } else {
