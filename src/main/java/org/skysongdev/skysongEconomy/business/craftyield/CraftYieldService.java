@@ -10,9 +10,13 @@ import org.skysongdev.skysongEconomy.character.SkillCatalog;
 import org.skysongdev.skysongEconomy.character.SkillLevels;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -131,6 +135,44 @@ public final class CraftYieldService {
                 ? CraftYieldCalculator.rolls(rules, input)
                 : CraftYieldCalculator.yields(rules, input);
         return requests.isEmpty() ? Optional.empty() : Optional.of(new Bonuses(business, requests));
+    }
+
+    /**
+     * What one rule gives a business right now, for staff to read.
+     *
+     * @param rule           the rule
+     * @param skillTier      the business's tier in the rule's skill
+     * @param values         each effect's value now, leaving out those that change nothing (below a
+     *                       table's first row, or neutral); a value that follows the crafter is shown at
+     *                       the lowest level
+     * @param followsCrafter whether some value also depends on the crafting character's own level
+     */
+    public record RuleNow(CraftYieldRule rule, int skillTier, Map<YieldEffect, Double> values, boolean followsCrafter) {
+        public RuleNow {
+            Objects.requireNonNull(rule, "rule");
+            EnumMap<YieldEffect, Double> copy = new EnumMap<>(YieldEffect.class);
+            copy.putAll(values);
+            values = Collections.unmodifiableMap(copy);
+        }
+    }
+
+    /** @return every rule of the business (the file's, then its modules') with what it gives now, in that order */
+    public List<RuleNow> now(Business business) {
+        List<RuleNow> rules = new ArrayList<>();
+        for (CraftYieldRule rule : rulesOf(business)) {
+            CraftScale scale = new CraftScale(business.pickCount(rule.skill()), business.tier(), 0);
+            Map<YieldEffect, Double> values = new EnumMap<>(YieldEffect.class);
+            boolean followsCrafter = false;
+            for (Map.Entry<YieldEffect, YieldValue> entry : rule.effects().entrySet()) {
+                followsCrafter |= entry.getValue().followsCrafter();
+                OptionalDouble value = entry.getValue().at(scale);
+                if (value.isPresent() && value.getAsDouble() != entry.getKey().neutral()) {
+                    values.put(entry.getKey(), value.getAsDouble());
+                }
+            }
+            rules.add(new RuleNow(rule, scale.skillTier(), values, followsCrafter));
+        }
+        return rules;
     }
 
     /** @return the file's rules, then the business's own (from its modules), in that order */

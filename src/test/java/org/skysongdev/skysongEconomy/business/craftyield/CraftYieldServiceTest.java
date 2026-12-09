@@ -193,6 +193,23 @@ class CraftYieldServiceTest {
     }
 
     @Test
+    void nowShowsWhatEachRuleGivesTheBusiness() {
+        CraftYieldRule byLevel = new CraftYieldRule("by-level", "tailoring", Set.of("linen"), Set.of(), Set.of(),
+                Map.of(YieldEffect.YIELD_FLAT, new YieldValue.Table(YieldBasis.PLAYER_SKILL, new TreeMap<>(Map.of(3, 1.0)))));
+        service.replace(new CraftYieldSettings(true, CraftYieldSettings.DEFAULT_LABEL, List.of(PER_TIER, LESS_WASTE, byLevel)));
+
+        List<CraftYieldService.RuleNow> now = service.now(smithy);
+
+        assertEquals(List.of("bulk", "waste", "by-level"), now.stream().map(rule -> rule.rule().id()).toList());
+        assertEquals(Map.of(YieldEffect.YIELD_PERCENT, 20.0), now.get(0).values());
+        assertEquals(3, now.get(0).skillTier());
+        assertEquals(Map.of(YieldEffect.WEIGHT_FACTOR, 0.5), now.get(1).values());
+        assertEquals(Map.of(), now.get(2).values(), "nothing at the lowest crafter level");
+        assertTrue(now.get(2).followsCrafter());
+        assertEquals(1, now.get(2).skillTier());
+    }
+
+    @Test
     void turnedOffMeansNoBonuses() {
         service.replace(new CraftYieldSettings(false, CraftYieldSettings.DEFAULT_LABEL, List.of(PER_TIER)));
 

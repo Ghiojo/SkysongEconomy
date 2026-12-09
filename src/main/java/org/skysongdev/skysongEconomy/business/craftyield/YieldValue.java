@@ -26,6 +26,9 @@ public sealed interface YieldValue permits YieldValue.Fixed, YieldValue.Computed
      */
     OptionalDouble at(CraftScale scale);
 
+    /** @return whether the value depends on the crafting character's own level ({@code player-skill}) */
+    boolean followsCrafter();
+
     /** The same number whatever the scale. */
     record Fixed(double value) implements YieldValue {
         /** @throws IllegalArgumentException when the value isn't a finite number */
@@ -38,6 +41,11 @@ public sealed interface YieldValue permits YieldValue.Fixed, YieldValue.Computed
         @Override
         public OptionalDouble at(CraftScale scale) {
             return OptionalDouble.of(value);
+        }
+
+        @Override
+        public boolean followsCrafter() {
+            return false;
         }
     }
 
@@ -57,6 +65,11 @@ public sealed interface YieldValue permits YieldValue.Fixed, YieldValue.Computed
             BigDecimal exact = formula.evaluate(placeholder ->
                     BigDecimal.valueOf(scale.value(YieldBasis.fromKey(placeholder).orElseThrow())));
             return OptionalDouble.of(exact.doubleValue());
+        }
+
+        @Override
+        public boolean followsCrafter() {
+            return formula.placeholders().contains(YieldBasis.PLAYER_SKILL.key());
         }
     }
 
@@ -90,6 +103,11 @@ public sealed interface YieldValue permits YieldValue.Fixed, YieldValue.Computed
         public OptionalDouble at(CraftScale scale) {
             Map.Entry<Integer, Double> row = rows.floorEntry(scale.value(basis));
             return row == null ? OptionalDouble.empty() : OptionalDouble.of(row.getValue());
+        }
+
+        @Override
+        public boolean followsCrafter() {
+            return basis == YieldBasis.PLAYER_SKILL;
         }
     }
 }
