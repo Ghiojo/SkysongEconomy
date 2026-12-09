@@ -1,0 +1,59 @@
+# Craft yield bonuses at SkysongCrafting benches tied to businesses (/se business bench assign).
+#
+# They reward a business for investing in one crafting skill instead of going wide. Each rule follows
+# the business's tier in its skill: how many of the business's skill picks are that skill (0 to 5).
+# Only the business's owner and workers get them, while playing the character who owns or works there.
+# A rule only touches recipes or output entries that carry the tags it names (SkysongCrafting's
+# recipe_tags and output_tags), so untagged recipes, like swords, never change.
+#
+# enabled   false turns every craft yield bonus off.
+# label     what players see on the craft button next to each change, in MiniMessage.
+#           <business> is the business's name, <skill> the rule's skill and <skill-tier> the
+#           business's tier in it.
+#
+# rules: one entry per rule; its key is the rule's id.
+#   skill          required: the SkysongStats skill whose business tier counts.
+#   recipe-tags    the recipe needs at least one of these recipe tags (groups count).
+#   output-tags    only the results (or random entries) with at least one of these output tags change.
+#                  A rule needs recipe-tags, output-tags or both (then both must match).
+#   table-types    optional: only on these SkysongCrafting bench types (keys of workstations.yml).
+#
+#   What it changes (at least one):
+#   yield-percent  this % more of each result (negative for less)
+#   yield-flat     this many items more of each result (negative for fewer)
+#   yield-multiply each result times this factor (0 or more)
+#   weight-factor  random outputs: the chance of the entries with output-tags times this (0 or more);
+#                  needs output-tags. 0.6 makes them 40% less likely before chances are scaled to 100%.
+#   rolls          random outputs: this many rolls more (or fewer), added to the fewest and the most
+#
+#   Each of them is a number, a formula or a table:
+#     yield-percent: 25                            # always +25%
+#     yield-percent: "10 * ({skill-tier} - 1)"     # +10% per skill tier after the first
+#     yield-percent: {by: skill-tier, 3: 50}       # +50% from skill tier 3 on
+#   In a formula, {skill-tier} is the business's tier in the rule's skill. Two options exist for the odd
+#   rule that needs them: {business-tier}, the business's overall tier, and {player-skill}, the crafting
+#   character's level in the skill counted from 0 (unskilled 0, novice 1, ...). A table follows skill-tier
+#   unless it says by: business-tier or by: player-skill; a row applies from its number upward, and below
+#   the first row the rule gives nothing.
+#
+# Several matching rules all apply: SkysongCrafting adds their percentages and flat amounts together,
+# rounds the result and keeps it within its own limits (yield in SkysongCrafting's config.yml).
+enabled: true
+label: "<gold><business></gold> <gray>(<skill> T<skill-tier>)"
+
+rules:
+  bulk-smithing:
+    skill: metalworking
+    recipe-tags: [bulk_goods]
+    yield-percent: "10 * ({skill-tier} - 1)"
+
+  fine-linen:
+    skill: tailoring
+    recipe-tags: [linen]
+    yield-flat: {by: skill-tier, 3: 1, 5: 2}
+
+  less-flax-waste:
+    skill: farming
+    output-tags: [undesirable]
+    weight-factor: {by: skill-tier, 2: 0.8, 3: 0.6, 5: 0.4}
+    rolls: {by: skill-tier, 5: 1}
