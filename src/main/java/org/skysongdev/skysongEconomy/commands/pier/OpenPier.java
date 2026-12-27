@@ -4,7 +4,7 @@ import org.bukkit.command.CommandSender;
 import org.skysongdev.skysongEconomy.api.piers.Pier;
 
 /**
- * /se pier open|close &lt;pier&gt;: lets new orders pick the pier, or stops them. Shipments already
+ * /skyeco pier open|close &lt;pier&gt;: lets new orders pick the pier, or stops them. Shipments already
  * on their way to a closed pier still arrive.
  */
 final class OpenPier extends PierSubCommand {

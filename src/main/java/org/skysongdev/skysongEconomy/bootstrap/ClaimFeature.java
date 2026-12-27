@@ -58,7 +58,7 @@ import java.util.logging.Logger;
  * Connects SkysongEconomy to SkysongClaims, which is optional, and sells its Claims: asking prices
  * (kept in {@code claim_prices}), Claim modifiers ({@code claim-type:} and {@code claim:} targets,
  * {@code on:claims}), server sales, putting abandoned Claims back on sale, the price on line 4 of
- * Claim signs, buying Claims, owners reselling them, and the {@code /se claim} commands. Without SkysongClaims, or with one too old, everything about Claims
+ * Claim signs, buying Claims, owners reselling them, and the {@code /skyeco claim} commands. Without SkysongClaims, or with one too old, everything about Claims
  * stays off and the rest of the plugin works as before.
  * <p>
  * No SkysongClaims class is loaded until SkysongClaims is known to be enabled, so the plugin starts
@@ -258,7 +258,7 @@ public final class ClaimFeature implements AutoCloseable {
         return Optional.ofNullable(pricing);
     }
 
-    /** @return the {@code /se claim} command, or none when Claim sales are off */
+    /** @return the {@code /skyeco claim} command, or none when Claim sales are off */
     public List<SubCommand> commands() {
         return commands;
     }

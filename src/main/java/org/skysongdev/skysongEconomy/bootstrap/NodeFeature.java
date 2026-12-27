@@ -68,7 +68,7 @@ import java.util.logging.Logger;
 /**
  * Builds the nodes system and connects it to the server: settings, the node files (loot groups,
  * random tables, farm resources and farm types), storage, block protection, nameplates, the
- * random and farm node menus, calendar modifiers, giving primers back, the node item tags and the {@code /se node}
+ * random and farm node menus, calendar modifiers, giving primers back, the node item tags and the {@code /skyeco node}
  * commands. Nodes need businesses, so the
  * system stays off when businesses are off or {@code nodes/settings.yml} can't be read.
  */
@@ -94,7 +94,7 @@ public final class NodeFeature implements AutoCloseable {
      * @param businesses   the running business system, empty when businesses are disabled
      * @param skysongStats skills and skill levels, which tables name
      * @param wallet       money, for public costs and how amounts are written
-     * @param trade        items, which loot names, and the price database, for {@code /se node odds}
+     * @param trade        items, which loot names, and the price database, for {@code /skyeco node odds}
      * @param calendar     the IC calendar, which calendar modifiers follow; {@link CalendarClock#NONE}
      *                     without SkysongCalendar
      */
@@ -226,7 +226,7 @@ public final class NodeFeature implements AutoCloseable {
         return new NodeFeature(Optional.empty(), List.of(), List.of(), logger);
     }
 
-    /** @return the {@code /se node} command, none when nodes are disabled */
+    /** @return the {@code /skyeco node} command, none when nodes are disabled */
     public List<SubCommand> commands() {
         return commands;
     }

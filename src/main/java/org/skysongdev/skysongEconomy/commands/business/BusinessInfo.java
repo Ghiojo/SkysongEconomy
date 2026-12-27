@@ -13,7 +13,7 @@ import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.comp
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.parsed;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se business info &lt;id&gt;: shows a business's type, tier, owner, workers and block. */
+/** /skyeco business info &lt;id&gt;: shows a business's type, tier, owner, workers and block. */
 final class BusinessInfo extends BusinessSubCommand {
     private final BusinessTypeRegistry types;
 

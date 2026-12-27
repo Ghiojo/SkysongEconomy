@@ -11,7 +11,7 @@ import java.util.Set;
 
 /**
  * Every item's good types, kept in memory so prices can be worked out without a database query,
- * and written through to the {@link GoodTypeRepository}. {@code /se good} changes them through
+ * and written through to the {@link GoodTypeRepository}. {@code /skyeco good} changes them through
  * this class so the copy stays current.
  */
 public final class CachedGoodTypes implements GoodTypeIndex {

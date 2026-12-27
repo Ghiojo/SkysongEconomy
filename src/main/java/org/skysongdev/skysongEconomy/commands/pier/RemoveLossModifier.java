@@ -8,7 +8,7 @@ import org.skysongdev.skysongEconomy.api.piers.Pier;
 import java.util.List;
 import java.util.Locale;
 
-/** /se pier modifier remove &lt;pier&gt; &lt;modifier&gt;: removes a loss modifier set through the API or a command. */
+/** /skyeco pier modifier remove &lt;pier&gt; &lt;modifier&gt;: removes a loss modifier set through the API or a command. */
 final class RemoveLossModifier extends PierSubCommand {
     RemoveLossModifier(PierCommandSupport support) {
         super(support, "pier modifier", "remove", "<pier> <modifier>", 2);

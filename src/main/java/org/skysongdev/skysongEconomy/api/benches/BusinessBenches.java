@@ -27,7 +27,7 @@ public interface BusinessBenches {
      * Ties the bench to the business. When it belongs to another business it moves to this one,
      * with a single {@link BenchAssignEvent} whose {@link BenchAssignEvent#getPrevious()} is the old link.
      *
-     * @param by who did it, shown by {@code /se business bench info}: a player's name or a plugin's name
+     * @param by who did it, shown by {@code /skyeco business bench info}: a player's name or a plugin's name
      * @return the new link
      * @throws BenchException {@code business.not-found}, {@code business.bench.no-crafting}
      *                        (SkysongCrafting isn't installed), {@code business.bench.not-a-bench} or

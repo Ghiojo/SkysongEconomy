@@ -17,7 +17,7 @@ public interface BusinessNpcEvents {
 
     /** Why a business no longer has an NPC. */
     enum RemovalCause {
-        /** Staff dismissed it with {@code /se business dismissnpc}. */
+        /** Staff dismissed it with {@code /skyeco business dismissnpc}. */
         DISMISSED,
         /** The business lost the slot it filled: a lower tier, a cleared skill pick, or changed config. */
         SLOT_LOST,

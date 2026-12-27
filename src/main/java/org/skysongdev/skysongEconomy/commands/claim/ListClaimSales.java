@@ -10,7 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-/** /se claim list: every Claim SkysongEconomy has on sale, with what a buyer pays for it now. */
+/** /skyeco claim list: every Claim SkysongEconomy has on sale, with what a buyer pays for it now. */
 final class ListClaimSales extends ClaimSubCommand {
     ListClaimSales(ClaimCommandSupport support) {
         super(support, "claim", "list", "", 0, ClaimCommand.ADMIN);

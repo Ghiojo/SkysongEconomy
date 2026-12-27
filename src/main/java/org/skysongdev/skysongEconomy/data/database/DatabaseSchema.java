@@ -261,7 +261,7 @@ public final class DatabaseSchema {
                     + "data TEXT NOT NULL, "
                     + "loss_chance DECIMAL(7, 4) NULL, "
                     + "created_at BIGINT NOT NULL) ENGINE=InnoDB",
-            // Loss modifiers set through the API or /se pier modifier; tag NULL counts for every shipment.
+            // Loss modifiers set through the API or /skyeco pier modifier; tag NULL counts for every shipment.
             "CREATE TABLE IF NOT EXISTS pier_loss_modifiers ("
                     + "pier_id VARCHAR(64) NOT NULL, "
                     + "modifier_id VARCHAR(64) NOT NULL, "

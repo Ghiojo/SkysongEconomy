@@ -5,7 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A time of the IC year that staff ask about, such as {@code /se node odds mine 2 Rana 10}: one
+ * A time of the IC year that staff ask about, such as {@code /skyeco node odds mine 2 Rana 10}: one
  * day, or a whole season. It is sealed, so a {@code switch} over it covers every case.
  */
 public sealed interface CalendarMoment {

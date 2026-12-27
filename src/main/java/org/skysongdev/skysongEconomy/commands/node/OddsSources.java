@@ -11,13 +11,13 @@ import org.skysongdev.skysongEconomy.prices.PriceSettings;
 import java.util.Objects;
 
 /**
- * What {@code /se node odds} reads to describe a table's tier.
+ * What {@code /skyeco node odds} reads to describe a table's tier.
  *
  * @param tables        the loaded random tables
  * @param settings      the skill level each tier needs
  * @param skills        skill names
  * @param levels        skill level names
- * @param prices        each item's base value, from {@code /se ledger}
+ * @param prices        each item's base value, from {@code /skyeco ledger}
  * @param priceSettings how many decimals values keep
  * @param wallet        how money amounts are written
  */

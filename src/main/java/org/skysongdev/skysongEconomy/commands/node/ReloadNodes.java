@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se node reload: reads the loot groups, random tables, farm resources and farm types again, so
+ * /skyeco node reload: reads the loot groups, random tables, farm resources and farm types again, so
  * staff can balance without a restart. Broken files are skipped with a console warning and the rest still load.
  * {@code nodes/settings.yml} is only read on start-up.
  */

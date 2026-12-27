@@ -8,7 +8,7 @@ import java.util.Map;
 
 /**
  * Gathering Tokens: a whole-number balance per character, earned by working at Gathering
- * businesses and changed by staff with {@code /se tokens}.
+ * businesses and changed by staff with {@code /skyeco tokens}.
  * <p>
  * Refused changes throw a {@link BusinessException} naming the {@code tokens.*} message to show.
  * Not thread-safe: use it on the main thread.

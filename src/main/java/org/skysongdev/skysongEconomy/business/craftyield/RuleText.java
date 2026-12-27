@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
-/** How a rule's tags and values are written for staff, in {@code /se business bench info}. */
+/** How a rule's tags and values are written for staff, in {@code /skyeco business bench info}. */
 public final class RuleText {
     private RuleText() {
     }

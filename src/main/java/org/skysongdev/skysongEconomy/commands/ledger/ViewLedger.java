@@ -8,7 +8,7 @@ import java.util.Optional;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se ledger view [materialId]: shows an item's base value and how it is worked out. */
+/** /skyeco ledger view [materialId]: shows an item's base value and how it is worked out. */
 final class ViewLedger implements SubCommand {
     private final LedgerSupport support;
 

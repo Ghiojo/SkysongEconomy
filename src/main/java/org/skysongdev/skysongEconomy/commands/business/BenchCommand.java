@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business bench &lt;assign|unassign|info|list|reloadyields&gt;: staff tie SkysongCrafting benches
+ * /skyeco business bench &lt;assign|unassign|info|list|reloadyields&gt;: staff tie SkysongCrafting benches
  * to businesses. Every command but {@code list} and {@code reloadyields} acts on the bench the staff
  * member looks at. {@code info} also shows the business's craft yield bonuses, and
  * {@code reloadyields} reads {@code craft-yields.yml} again, when craft yield bonuses are available.
@@ -106,7 +106,7 @@ final class BenchCommand extends CommandGroup {
         public final void execute(CommandSender sender, String[] args) {
             if (args.length < requiredArgs) {
                 text.support().messenger.send(sender, "command.usage",
-                        Placeholder.unparsed("usage", "/se business bench " + name + " " + usage));
+                        Placeholder.unparsed("usage", "/skyeco business bench " + name + " " + usage));
                 return;
             }
             try {

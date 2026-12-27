@@ -258,9 +258,9 @@ public final class SkysongEconomy extends JavaPlugin {
     }
 
     private void registerCommands(Messenger messenger, MaterialIdResolver materialIds) {
-        PluginCommand command = getCommand("se");
+        PluginCommand command = getCommand("skyeco");
         if (command == null) {
-            throw new IllegalStateException("The 'se' command is missing from plugin.yml");
+            throw new IllegalStateException("The 'skyeco' command is missing from plugin.yml");
         }
         SkysongEconomyCommand executor = new SkysongEconomyCommand(prices, priceSettings, goodTypes, materialIds, messenger,
                 getLogger());

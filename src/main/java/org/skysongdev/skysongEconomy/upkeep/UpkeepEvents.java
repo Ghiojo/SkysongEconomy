@@ -17,7 +17,7 @@ public interface UpkeepEvents {
         CYCLE,
         /** The {@code unmaintained} trait was taken off the NPC's item, such as by a SkysongCrafting recipe. */
         REPAIR,
-        /** Staff marked it with {@code /se upkeep mark}. */
+        /** Staff marked it with {@code /skyeco upkeep mark}. */
         STAFF
     }
 

@@ -13,7 +13,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Shared argument handling for {@code /se good add|remove [materialId] <goodType>}.
+ * Shared argument handling for {@code /skyeco good add|remove [materialId] <goodType>}.
  * Subclasses only say what to do with the resolved material ID and good type.
  */
 abstract class GoodAssociationCommand implements SubCommand {
@@ -51,7 +51,7 @@ abstract class GoodAssociationCommand implements SubCommand {
     @Override
     public final void execute(CommandSender sender, String[] args) {
         if (args.length == 0) {
-            messenger.error(sender, "Usage: /se good <name> <usage> (hold the item to leave out the material ID)",
+            messenger.error(sender, "Usage: /skyeco good <name> <usage> (hold the item to leave out the material ID)",
                     Placeholder.unparsed("name", name()), Placeholder.unparsed("usage", usage()));
             return;
         }

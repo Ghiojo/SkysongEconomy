@@ -17,7 +17,7 @@ public interface BusinessModuleEvents {
 
     /** Why a business no longer has a module. */
     enum RemovalCause {
-        /** Staff freed the pick with {@code /se business clearmodule}. */
+        /** Staff freed the pick with {@code /skyeco business clearmodule}. */
         CLEARED,
         /** The skill gives fewer module picks now: a lower tier, a cleared skill pick, or changed config. */
         PICK_LOST,

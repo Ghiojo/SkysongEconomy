@@ -13,7 +13,7 @@ import java.util.UUID;
 import java.util.function.Function;
 
 /**
- * What {@code /se history [business <id> | pier <id> | player <name> | kind <kind>] [page]} asks for:
+ * What {@code /skyeco history [business <id> | pier <id> | player <name> | kind <kind>] [page]} asks for:
  * one optional filter and a page of {@link #PAGE_SIZE} records, newest first.
  *
  * @param filter how the filter reads in the header, such as {@code business tavern}; {@code all} without one
@@ -78,7 +78,7 @@ public record HistoryRequest(String filter, int page, JournalQuery query) {
     }
 
     private static RefusedException usageRefusal() {
-        return new RefusedException("command.usage", Map.of("usage", "/se history " + usage()));
+        return new RefusedException("command.usage", Map.of("usage", "/skyeco history " + usage()));
     }
 
     private static RecordKind kind(String text) {

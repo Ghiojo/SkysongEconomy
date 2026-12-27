@@ -8,7 +8,7 @@ import org.skysongdev.skysongEconomy.api.piers.PierException;
 import java.math.BigDecimal;
 import java.util.Map;
 
-/** /se pier chance &lt;pier&gt; &lt;percent&gt;: sets a pier's base loss chance, 0 to 100. */
+/** /skyeco pier chance &lt;pier&gt; &lt;percent&gt;: sets a pier's base loss chance, 0 to 100. */
 final class SetLossChance extends PierSubCommand {
     SetLossChance(PierCommandSupport support) {
         super(support, "pier", "chance", "<pier> <percent>", 2);

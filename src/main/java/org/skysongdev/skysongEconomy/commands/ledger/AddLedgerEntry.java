@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se ledger add [materialId] &lt;expression&gt;: sets an item's base value, e.g.
- * {@code /se ledger add steel_sword {item:steel_ingot} * 2 + 1}. Without a material id, the held
+ * /skyeco ledger add [materialId] &lt;expression&gt;: sets an item's base value, e.g.
+ * {@code /skyeco ledger add steel_sword {item:steel_ingot} * 2 + 1}. Without a material id, the held
  * item's is used. The first word is taken as the id when it looks like one: letters first, and
  * no expression characters.
  */
@@ -45,7 +45,7 @@ final class AddLedgerEntry implements SubCommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (args.length == 0) {
-            support.messenger.send(sender, "command.usage", unparsed("usage", "/se ledger add " + usage()));
+            support.messenger.send(sender, "command.usage", unparsed("usage", "/skyeco ledger add " + usage()));
             return;
         }
         boolean idTyped = args.length > 1 && MATERIAL_ID.matcher(args[0]).matches();

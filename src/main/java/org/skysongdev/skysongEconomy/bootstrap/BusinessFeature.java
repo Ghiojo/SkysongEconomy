@@ -346,7 +346,7 @@ public final class BusinessFeature implements AutoCloseable {
         }
     }
 
-    /** @return the {@code /se business} and {@code /se tokens} commands, none when businesses are disabled */
+    /** @return the {@code /skyeco business} and {@code /skyeco tokens} commands, none when businesses are disabled */
     public List<SubCommand> commands() {
         return commands;
     }

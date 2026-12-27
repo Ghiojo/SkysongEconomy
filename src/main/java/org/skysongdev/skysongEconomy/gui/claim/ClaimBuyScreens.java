@@ -29,7 +29,7 @@ import java.util.Optional;
 
 /**
  * Buying a Claim from a player's side: the confirmation that shows what they pay and why, and the
- * Buy button's icon in a Claim sign's menu. Both {@code /se claim buy} and the button open
+ * Buy button's icon in a Claim sign's menu. Both {@code /skyeco claim buy} and the button open
  * {@link #open}. Main thread only.
  */
 public final class ClaimBuyScreens {

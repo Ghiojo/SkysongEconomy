@@ -34,12 +34,12 @@ before deploying.
 
 These are known and deliberate to leave for later, or worth fixing when you are nearby:
 
-- **Main-thread writes.** The price database (`/se ledger add|remove`) and good types (`/se good`) write to MySQL on
+- **Main-thread writes.** The price database (`/skyeco ledger add|remove`) and good types (`/skyeco good`) write to MySQL on
   the main thread, unlike everything else. A slow database briefly freezes the server on those commands. Moving
   `PriceLedgerRepository` and `GoodTypeRepository` behind a `BackgroundWriter` would fix it.
 - **Default database name.** The bundled `config.yml` has `database_name: "book_descriptions"`, a leftover. Set the
   real name on each server.
-- **`/se good`** has no `list` command and still uses hard-coded texts instead of `messages.yml`.
+- **`/skyeco good`** has no `list` command and still uses hard-coded texts instead of `messages.yml`.
 - **No reload** for business config, `economy-and-logistics.yml` or ledgers; they need a restart. Only node files
   reload.
 - **Ledger file removed while selected**: the selection is ignored and takes no slot, but its row stays in the
@@ -74,14 +74,14 @@ Add its template to `src/main/resources/architite_coins/`, add a `Denomination` 
 
 1. Write the loot groups it rolls on in `nodes/groups/`.
 2. Write `nodes/random/<id>.yml` (see [Nodes](07-nodes.md#random-tables-nodesrandomidyml)).
-3. `/se node reload`, check the console for warnings, then `/se node odds <id> <tier>` to check the balance.
-4. Look at a block: `/se node create <node id> random <id>`, `/se node settier ...`, `/se node setowner ...`.
+3. `/skyeco node reload`, check the console for warnings, then `/skyeco node odds <id> <tier>` to check the balance.
+4. Look at a block: `/skyeco node create <node id> random <id>`, `/skyeco node settier ...`, `/skyeco node setowner ...`.
 
 ### Add a farm node
 
 1. Make sure the primer items have templates in `items/` (and, if you want, the `node_primer` tag).
 2. Write each resource in `nodes/farm/resources/` and the type in `nodes/farm/types/`.
-3. `/se node reload`, then `/se node create <node id> farm <type>` and `/se node setowner <node id> <business>`.
+3. `/skyeco node reload`, then `/skyeco node create <node id> farm <type>` and `/skyeco node setowner <node id> <business>`.
 
 ### Add a new feature
 
@@ -91,7 +91,7 @@ Follow the existing shape (see [Architecture](01-architecture.md#patterns-every-
    in it, so it can be tested.
 2. A repository interface, a `Sql...Repository`, an `Async...Repository` and its table in `DatabaseSchema`.
 3. A config file with a parser returning an immutable record, and its default in `src/main/resources`.
-4. Texts in `messages.yml`; commands under `/se`; a `MainMenuEntry` if it belongs in the business menu.
+4. Texts in `messages.yml`; commands under `/skyeco`; a `MainMenuEntry` if it belongs in the business menu.
 5. Wire it in a bootstrap class (or a new `...Feature` next to `BusinessFeature`), registering listeners in the order
    cleanup must happen.
 6. Unit tests for the service and parser, and a section in these docs.

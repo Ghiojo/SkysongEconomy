@@ -25,7 +25,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
- * Reads the node files that {@code /se node reload} reloads, in the order they depend on each
+ * Reads the node files that {@code /skyeco node reload} reloads, in the order they depend on each
  * other: the loot groups in {@code nodes/groups}, the random tables in {@code nodes/random} and
  * the farm resources in {@code nodes/farm/resources}, which roll on the groups, then the farm
  * types in {@code nodes/farm/types}, which bundle the resources, and last the calendar modifiers in

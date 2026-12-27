@@ -5,7 +5,7 @@ import org.bukkit.command.CommandSender;
 import java.util.List;
 import java.util.Locale;
 
-/** /se claim price clear &lt;claim&gt;: staff remove a Claim's asking price, which also takes it off the server's sale. */
+/** /skyeco claim price clear &lt;claim&gt;: staff remove a Claim's asking price, which also takes it off the server's sale. */
 final class ClearClaimPrice extends ClaimSubCommand {
     ClearClaimPrice(ClaimCommandSupport support) {
         super(support, "claim price", "clear", "<claim>", 1, null);

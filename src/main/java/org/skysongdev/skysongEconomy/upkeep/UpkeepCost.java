@@ -25,7 +25,7 @@ public record UpkeepCost(Match match, int amount) {
             }
         }
 
-        /** Any item of an item category, a good type set with {@code /se good}: {@code good-type: food}. */
+        /** Any item of an item category, a good type set with {@code /skyeco good}: {@code good-type: food}. */
         record GoodType(String goodType) implements Match {
             public GoodType {
                 Objects.requireNonNull(goodType, "goodType");

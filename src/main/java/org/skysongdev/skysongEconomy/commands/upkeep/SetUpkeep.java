@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * /se upkeep set &lt;profile|none|template&gt;: staff give the NPC they look at an upkeep profile by
+ * /skyeco upkeep set &lt;profile|none|template&gt;: staff give the NPC they look at an upkeep profile by
  * hand, take its upkeep away ({@code none}), or let its template decide again ({@code template}).
  * A profile set by hand wins over the template's.
  */

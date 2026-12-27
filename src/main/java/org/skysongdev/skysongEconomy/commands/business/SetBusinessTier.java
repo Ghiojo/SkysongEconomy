@@ -13,7 +13,7 @@ import java.util.stream.IntStream;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se business settier &lt;id&gt; &lt;tier&gt;: staff upgrade or downgrade a business. */
+/** /skyeco business settier &lt;id&gt; &lt;tier&gt;: staff upgrade or downgrade a business. */
 final class SetBusinessTier extends BusinessSubCommand {
     SetBusinessTier(BusinessCommandSupport support) {
         super(support, "settier", "<id> <tier>", 2, BusinessCommandSupport.ADMIN_PERMISSION);

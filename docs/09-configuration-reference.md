@@ -88,7 +88,7 @@ Amounts are a number or `"min-max"`.
 
 ## `piers.yml` (`trade/pier/PierSettingsParser`)
 
-Read on start and by `/se pier reload`. A broken pier or loss modifier is skipped with a warning. See
+Read on start and by `/skyeco pier reload`. A broken pier or loss modifier is skipped with a warning. See
 [Import piers](16-import-piers.md).
 
 | Key | Meaning |
@@ -266,7 +266,7 @@ The text is `business.nameplate` in `messages.yml`.
 ## `businesses/craft-yields.yml` (`business/craftyield/CraftYieldSettingsParser`)
 
 [Craft yield bonuses](05-businesses.md#craft-yield-bonuses) on benches tied to businesses. Read at start and by
-`/se business bench reloadyields`; only used with SkysongCrafting 1.2.0 or newer. A broken rule is skipped with a
+`/skyeco business bench reloadyields`; only used with SkysongCrafting 1.2.0 or newer. A broken rule is skipped with a
 warning naming it; a broken file (a wrong `enabled` or `label`) turns the bonuses off.
 
 | Key | Meaning |

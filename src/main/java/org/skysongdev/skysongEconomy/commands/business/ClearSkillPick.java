@@ -12,7 +12,7 @@ import java.util.stream.IntStream;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business clearpick &lt;id&gt; &lt;number&gt;: staff free one of a business's skill picks, so
+ * /skyeco business clearpick &lt;id&gt; &lt;number&gt;: staff free one of a business's skill picks, so
  * the owner can choose again. Picks are numbered from 1, oldest first, as the picks menu shows.
  */
 final class ClearSkillPick extends BusinessSubCommand {

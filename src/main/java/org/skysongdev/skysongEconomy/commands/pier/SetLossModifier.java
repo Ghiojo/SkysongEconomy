@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * /se pier modifier set &lt;pier&gt; &lt;modifier&gt; &lt;amount&gt; [tag]: adds a loss modifier, or
+ * /skyeco pier modifier set &lt;pier&gt; &lt;modifier&gt; &lt;amount&gt; [tag]: adds a loss modifier, or
  * replaces the pier's one with that id. {@code +5} adds 5 points, {@code +10%} a tenth of the chance;
  * with a tag it only counts for shipments carrying it.
  */

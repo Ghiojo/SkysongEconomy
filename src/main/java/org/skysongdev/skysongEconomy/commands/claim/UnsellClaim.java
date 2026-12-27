@@ -8,7 +8,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * /se claim unsell &lt;claim&gt;: takes a Claim SkysongEconomy is selling off sale. Any owner can,
+ * /skyeco claim unsell &lt;claim&gt;: takes a Claim SkysongEconomy is selling off sale. Any owner can,
  * whoever put it on sale; staff can for any Claim. Its price stays saved.
  */
 final class UnsellClaim extends ClaimSubCommand {

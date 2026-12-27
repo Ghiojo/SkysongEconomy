@@ -5,7 +5,7 @@ import org.skysongdev.skysongEconomy.commands.SubCommand;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se ledger remove [materialId]: removes an item's base value, unless another item's uses it. */
+/** /skyeco ledger remove [materialId]: removes an item's base value, unless another item's uses it. */
 final class RemoveLedgerEntry implements SubCommand {
     private final LedgerSupport support;
 

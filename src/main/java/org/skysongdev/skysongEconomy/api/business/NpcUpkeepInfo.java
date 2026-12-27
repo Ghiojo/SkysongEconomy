@@ -10,7 +10,7 @@ import java.util.UUID;
  *
  * @param npc        its Citizens UUID
  * @param profile    the upkeep profile it follows; empty when staff took its upkeep away
- * @param setByHand  whether staff chose it with {@code /se upkeep set}, which wins over the template
+ * @param setByHand  whether staff chose it with {@code /skyeco upkeep set}, which wins over the template
  * @param maintained whether it is maintained; unmaintained is only a marker other plugins may act on
  * @param nextDue    when its next cycle comes; only counts while it is maintained
  * @param changed    when its state last changed, or it got this upkeep

@@ -6,7 +6,7 @@ import org.bukkit.command.CommandSender;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** /se claim price set &lt;claim&gt; &lt;price&gt;: staff set a Claim's asking price. A Claim on sale stays on sale at it. */
+/** /skyeco claim price set &lt;claim&gt; &lt;price&gt;: staff set a Claim's asking price. A Claim on sale stays on sale at it. */
 final class SetClaimPrice extends ClaimSubCommand {
     SetClaimPrice(ClaimCommandSupport support) {
         super(support, "claim price", "set", "<claim> <price>", 2, null);

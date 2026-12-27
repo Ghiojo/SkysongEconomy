@@ -6,7 +6,7 @@ import java.util.Set;
 
 /**
  * A parsed price formula from {@link PriceFormulas#parse}. Values are worked out from the price
- * database on every call, so they follow {@code /se ledger} changes at once. Immutable; call
+ * database on every call, so they follow {@code /skyeco ledger} changes at once. Immutable; call
  * {@link #value} on the main thread.
  */
 public interface PriceFormula {

@@ -12,7 +12,7 @@ import java.util.Optional;
  * keeps all its data without a block until it is moved.
  */
 public final class NodeBlockGuard implements BlockGuard {
-    /** Lets staff break node blocks; the same permission as every /se node command. */
+    /** Lets staff break node blocks; the same permission as every /skyeco node command. */
     public static final String BREAK_PERMISSION = "skysongeconomy.nodes";
 
     private final NodeService nodes;

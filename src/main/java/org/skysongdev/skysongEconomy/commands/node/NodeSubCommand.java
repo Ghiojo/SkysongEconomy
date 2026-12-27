@@ -6,7 +6,7 @@ import org.skysongdev.skysongEconomy.commands.SubCommand;
 import org.skysongdev.skysongEconomy.messaging.RefusedException;
 
 /**
- * Base of the /se node commands: checks the argument count and turns refused actions into their
+ * Base of the /skyeco node commands: checks the argument count and turns refused actions into their
  * message, so each command only holds its own steps. Every node command is for staff, so the
  * permission is the group's.
  */
@@ -37,7 +37,7 @@ abstract class NodeSubCommand implements SubCommand {
     @Override
     public final void execute(CommandSender sender, String[] args) {
         if (args.length < requiredArgs) {
-            support.messenger.send(sender, "command.usage", Placeholder.unparsed("usage", "/se node " + name + " " + usage));
+            support.messenger.send(sender, "command.usage", Placeholder.unparsed("usage", "/skyeco node " + name + " " + usage));
             return;
         }
         try {

@@ -33,12 +33,12 @@ Nodes need the business system: if businesses are disabled, so are nodes.
 ## Setting up a node
 
 1. Create the files the node will use (a random table, or a farm type with its resources) and any loot groups they
-   roll on, then `/se node reload`.
-2. Look at a block and run `/se node create <id> <random|farm> <table or type>`. The node starts at tier 1. A random
+   roll on, then `/skyeco node reload`.
+2. Look at a block and run `/skyeco node create <id> <random|farm> <table or type>`. The node starts at tier 1. A random
    node starts **public**; a farm node starts **unowned**.
-3. `/se node settier <id> <1-5>` sets the highest tier players can gather at. A tier 3 node offers the table's
+3. `/skyeco node settier <id> <1-5>` sets the highest tier players can gather at. A tier 3 node offers the table's
    tiers 1, 2 and 3 (only those the file lists).
-4. `/se node setowner <id> <business>` gives it to a business, or `/se node setowner <id> #public` makes a random
+4. `/skyeco node setowner <id> <business>` gives it to a business, or `/skyeco node setowner <id> #public` makes a random
    node public. Only business types listed in `owner-business-types` (`gathering` by default) can own nodes. Farm
    nodes can't be public.
 
@@ -118,7 +118,7 @@ rolls:
 ```
 
 `loot/LootRoller` rolls it and adds up amounts per item. `loot/LootOdds` works out the exact chance of getting each
-item at least once and its average amount, which `/se node odds` shows.
+item at least once and its average amount, which `/skyeco node odds` shows.
 
 ## Random tables: `nodes/random/<id>.yml`
 
@@ -145,7 +145,7 @@ tiers:                         # only the tiers listed exist, 1 to 5
 
 The nameplate above the node reads like "Mine, Tier 3" (`node.nameplate` in `messages.yml`).
 
-Use `/se node odds <table> <tier>` while balancing: it shows the tier's cost and level, each item's chance per
+Use `/skyeco node odds <table> <tier>` while balancing: it shows the tier's cost and level, each item's chance per
 harvest and average amount, and what one harvest is worth on average by the price database (items without a base
 value are listed separately).
 
@@ -215,7 +215,7 @@ The farm nameplate has a second line showing what is planted, or "Empty" (`node.
 
 ## Reloading
 
-`/se node reload` reads the loot groups, random tables, farm resources, farm types and calendar modifiers again, in that order, and
+`/skyeco node reload` reads the loot groups, random tables, farm resources, farm types and calendar modifiers again, in that order, and
 swaps them in (`NodeTables.replace`). Broken files are skipped with a console warning and the reply says how many
 warnings there were. Nodes look their table up on every use, so they pick up the new files at once. A node whose
 table or type no longer loads shows `node.nameplate-unavailable` and can't be used until it loads again.
@@ -272,7 +272,7 @@ is boosted and uses it once: one charge when the item has SkysongItems charges, 
 - An item without the tags is refused, and so is a booster of another type or one with no charges left; each has
   its own message under `node.booster` in `messages.yml`.
 - An effect that can't be read is refused and the console names the item.
-- `/se node odds` does not count boosters. It can count [calendar modifiers](#calendar-modifiers-nodesmodifiersidyml).
+- `/skyeco node odds` does not count boosters. It can count [calendar modifiers](#calendar-modifiers-nodesmodifiersidyml).
 
 ## Calendar modifiers: `nodes/modifiers/<id>.yml`
 
@@ -318,11 +318,11 @@ lists the valid ones. SkysongCalendar's seasons go Florescia (spring), Su'untah 
 end, a tier outside 1 to 5, an effect that can't be read) is skipped with a warning. Tables, types and resources in
 `applies-to` that didn't load only warn, so a modifier can name a file added later. Node ids aren't checked.
 
-**When it applies.** The modifiers and today's date are read on every harvest, so `/se node reload` and a new IC
+**When it applies.** The modifiers and today's date are read on every harvest, so `/skyeco node reload` and a new IC
 day take effect at once.
 
-**Opting a node out.** `/se node setmodifiers <id> off` makes one node (a greenhouse, say) ignore every modifier;
-`on` puts it back. It is saved on the node (`nodes.modifiers_enabled`) and shown in `/se node info`.
+**Opting a node out.** `/skyeco node setmodifiers <id> off` makes one node (a greenhouse, say) ignore every modifier;
+`on` puts it back. It is saved on the node (`nodes.modifiers_enabled`) and shown in `/skyeco node info`.
 
 **What players see.**
 
@@ -335,8 +335,8 @@ day take effect at once.
 
 **Staff commands.**
 
-- `/se node modifiers [id]`: today's IC date and every modifier on, or the ones hitting one node.
-- `/se node odds <table> <tier> [when]`: with `when` (`today`, a season, a day like `Rana 10`, or `festival`), the
+- `/skyeco node modifiers [id]`: today's IC date and every modifier on, or the ones hitting one node.
+- `/skyeco node odds <table> <tier> [when]`: with `when` (`today`, a season, a day like `Rana 10`, or `festival`), the
   modifiers on then are listed and counted in the odds. For a whole season only modifiers that list that season
   count, and modifiers naming single nodes never do.
 

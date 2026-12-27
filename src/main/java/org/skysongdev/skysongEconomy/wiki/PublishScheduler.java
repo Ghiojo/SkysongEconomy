@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 /**
- * Decides when prices are published: a while after the last change, so many {@code /se ledger}
+ * Decides when prices are published: a while after the last change, so many {@code /skyeco ledger}
  * commands in a row make one publish, or at once when staff ask.
  * <p>
  * The snapshot is taken on the main thread, because the price database lives there. Working the

@@ -7,7 +7,7 @@ import org.skysongdev.skysongEconomy.prices.modifier.PriceModifiers;
 import java.time.Clock;
 
 /**
- * /se modifier: staff list, add, set and remove price modifiers. Listing needs
+ * /skyeco modifier: staff list, add, set and remove price modifiers. Listing needs
  * {@link #VIEW_PERMISSION} and changing needs {@link #EDIT_PERMISSION}, so a group can be given
  * either one later.
  */

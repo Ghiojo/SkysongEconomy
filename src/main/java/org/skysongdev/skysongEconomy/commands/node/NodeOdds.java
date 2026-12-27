@@ -27,7 +27,7 @@ import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.pars
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se node odds &lt;table&gt; &lt;tier&gt; [when]: for balancing, shows what a tier costs and needs,
+ * /skyeco node odds &lt;table&gt; &lt;tier&gt; [when]: for balancing, shows what a tier costs and needs,
  * each item's chance per harvest and average amount, and what one harvest is worth on average by
  * the price database. Boosters aren't counted.
  * <p>

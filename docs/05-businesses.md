@@ -29,12 +29,12 @@ Code map:
 
 ## Creating and managing a business
 
-Staff look at a block and run `/se business create <id> <type> <owner|#server> [profile]`. The block becomes a
+Staff look at a block and run `/skyeco business create <id> <type> <owner|#server> [profile]`. The block becomes a
 tier 1 business named after its id, with no workers and no picks.
 
 - The **id** is permanent and is what every command uses: lower-case letters, digits, `_` and `-`, up to 64
   characters, unique. Players see the **display name** instead, which the owner or staff change with
-  `/se business rename <id> <name...>` or by clicking the top item of the business menu (it asks in chat; type
+  `/skyeco business rename <id> <name...>` or by clicking the top item of the business menu (it asks in chat; type
   `cancel` to keep the name, and the question expires after a minute). Up to 48 characters, shown as typed
   (MiniMessage tags in it are not parsed).
 - The **owner** is a character: `<player> [profile]`, where leaving out the profile means the character the player
@@ -43,25 +43,25 @@ tier 1 business named after its id, with no workers and no picks.
 
 | Action | Command | Who |
 | --- | --- | --- |
-| Create | `/se business create <id> <type> <owner\|#server> [profile]` | Staff |
-| Delete | `/se business delete <id> confirm` (without `confirm` it explains what will happen) | Staff |
-| Change tier | `/se business settier <id> <tier>` | Staff |
-| Change owner | `/se business setowner <id> <player\|#server> [profile]` | Staff |
-| Clear a skill pick | `/se business clearpick <id> <number>` | Staff |
-| Dismiss an NPC | `/se business dismissnpc <id> <npc>` | Staff |
-| List all | `/se business list` | Staff |
-| Move to the block you look at | `/se business move <id>` | Owner or staff |
-| Rename | `/se business rename <id> <name...>` | Owner or staff |
-| Shift message | `/se business shiftmessage <id> <message...\|reset>` | Owner or staff |
-| Hire / fire | `/se business hire\|fire <id> <player> [profile]` | Owner or staff |
-| Access groups | `/se business group <id> ...` | Owner or staff |
-| Vault | `/se business vault <id> [collect]` | Owner or staff |
-| NPC slots and NPCs | `/se business npcs <id>` | Owner or staff |
-| Bring NPCs in line | `/se business npcsync <id>` | Staff |
-| NPC permissions | `/se business npcaccess <id> [list\|group] [allow\|deny <action>]` | Owner, staff, groups with `edit-npc-access` |
-| Modules | `/se business modules <id>` | Owner or staff |
-| Free a module pick | `/se business clearmodule <id> <skill> <number>` | Staff |
-| Info | `/se business info <id>` | Anyone with `skysongeconomy.business` |
+| Create | `/skyeco business create <id> <type> <owner\|#server> [profile]` | Staff |
+| Delete | `/skyeco business delete <id> confirm` (without `confirm` it explains what will happen) | Staff |
+| Change tier | `/skyeco business settier <id> <tier>` | Staff |
+| Change owner | `/skyeco business setowner <id> <player\|#server> [profile]` | Staff |
+| Clear a skill pick | `/skyeco business clearpick <id> <number>` | Staff |
+| Dismiss an NPC | `/skyeco business dismissnpc <id> <npc>` | Staff |
+| List all | `/skyeco business list` | Staff |
+| Move to the block you look at | `/skyeco business move <id>` | Owner or staff |
+| Rename | `/skyeco business rename <id> <name...>` | Owner or staff |
+| Shift message | `/skyeco business shiftmessage <id> <message...\|reset>` | Owner or staff |
+| Hire / fire | `/skyeco business hire\|fire <id> <player> [profile]` | Owner or staff |
+| Access groups | `/skyeco business group <id> ...` | Owner or staff |
+| Vault | `/skyeco business vault <id> [collect]` | Owner or staff |
+| NPC slots and NPCs | `/skyeco business npcs <id>` | Owner or staff |
+| Bring NPCs in line | `/skyeco business npcsync <id>` | Staff |
+| NPC permissions | `/skyeco business npcaccess <id> [list\|group] [allow\|deny <action>]` | Owner, staff, groups with `edit-npc-access` |
+| Modules | `/skyeco business modules <id>` | Owner or staff |
+| Free a module pick | `/skyeco business clearmodule <id> <skill> <number>` | Staff |
+| Info | `/skyeco business info <id>` | Anyone with `skysongeconomy.business` |
 
 "Staff" means `skysongeconomy.business.admin`. "Owner" means the sender's **active** character owns the business.
 The checks are in `commands/business/BusinessCommandSupport.requireManager`.
@@ -79,7 +79,7 @@ anyone's character on them (`Business.isServerOwned()`, owner is empty). Then:
   (`business.vault.server-owned`), since there is no one to pay;
 - when it is deleted, what is left in its vault leaves the economy.
 
-`/se business setowner <id> #server` gives an existing business to the server (its workers stay); `setowner` with a
+`/skyeco business setowner <id> #server` gives an existing business to the server (its workers stay); `setowner` with a
 player gives it back to a character. A character who becomes owner stops being a worker there.
 
 ## The block
@@ -88,7 +88,7 @@ player gives it back to a character. A character who becomes owner stops being a
   cancelled.
 - Nobody can break it, and neither can explosions, fire, pistons or mobs. Staff with
   `skysongeconomy.business.break` can break it: the business keeps all its data but has no block until someone
-  runs `/se business move <id>` while looking at a new block.
+  runs `/skyeco business move <id>` while looking at a new block.
 - A **nameplate** (the display name, from `business.nameplate` in `messages.yml`) floats above the block, set up
   in `businesses/block.yml`. It is a text display that is never saved with the world and is shown again whenever
   the chunk loads.
@@ -133,7 +133,7 @@ selections that no longer fit are dropped too; deliveries already ordered stay.
 
 ## Workers
 
-`/se business hire <id> <player> [profile]` hires a character; `fire` removes one. The owner can't be hired, a
+`/skyeco business hire <id> <player> [profile]` hires a character; `fire` removes one. The owner can't be hired, a
 character can't be hired twice, and the tier caps the count (`business.hire.full`). A character may work at several
 businesses. Workers are kept oldest hire first.
 
@@ -142,7 +142,7 @@ businesses. Workers are kept oldest hire first.
 A business gets one skill pick per tier (so a tier 3 business has 3). The owner picks from the business type's
 skills in the **Skill picks** menu: click a free slot, choose a skill, confirm. The same skill can be picked more
 than once, and each pick counts. Picks are permanent: only staff can free one, with
-`/se business clearpick <id> <number>` (numbered from 1, oldest first, as the menu shows).
+`/skyeco business clearpick <id> <number>` (numbered from 1, oldest first, as the menu shows).
 
 Picks drive two things: what Train/Learn trains, and Economy and Logistics (each pick of an E&L skill, `economical`
 by default, is one E&L level). Shift pay ignores picks.
@@ -178,14 +178,14 @@ changes them. The first change saves all of that business's groups to the databa
 longer affects it. A new custom group allows nothing and starts with the `everyone` default price.
 
 ```
-/se business group <id> list
-/se business group <id> create <group>          # lower-case letters, digits, _ and -, up to 32
-/se business group <id> delete <group>          # not the built-in ones
-/se business group <id> allow <group> <permission>
-/se business group <id> deny <group> <permission>
-/se business group <id> price <group> <amount>  # 0 or more
-/se business group <id> add <group> <player> [profile]      # custom groups only
-/se business group <id> remove <group> <player> [profile]
+/skyeco business group <id> list
+/skyeco business group <id> create <group>          # lower-case letters, digits, _ and -, up to 32
+/skyeco business group <id> delete <group>          # not the built-in ones
+/skyeco business group <id> allow <group> <permission>
+/skyeco business group <id> deny <group> <permission>
+/skyeco business group <id> price <group> <amount>  # 0 or more
+/skyeco business group <id> add <group> <player> [profile]      # custom groups only
+/skyeco business group <id> remove <group> <player> [profile]
 ```
 
 ## The vault
@@ -196,7 +196,7 @@ The vault (`business/vault/BusinessVaults`) holds money the business earned for 
 - every paid **training fee** goes in.
 
 It stays there until collected into the owner's own balance: the owner clicks the **Vault** button in the menu (only
-the owner sees it, or staff on a server-owned business), or uses `/se business vault <id> collect`. Staff collecting
+the owner sees it, or staff on a server-owned business), or uses `/skyeco business vault <id> collect`. Staff collecting
 a character-owned vault still pays the owner. If paying fails, the vault keeps the money. When a business is deleted,
 its vault is paid to the owner first.
 
@@ -219,7 +219,7 @@ The owner and workers start a shift with the **Work a Shift** button (`business/
 6. The pay waits until the character clicks **Retrieve Pay**, which pays every finished shift at that business at
    once. Everyone sees that button, so a fired worker still collects what they are owed.
 
-The shift message is set per business with `/se business shiftmessage <id> <message...>` (up to 200 characters, or
+The shift message is set per business with `/skyeco business shiftmessage <id> <message...>` (up to 200 characters, or
 `reset` for the default in `shifts.yml`). It may use `{character}`, `{player}` and `{business}`. It isn't shown in
 game: it is `ShiftStartEvent.getMessage()`, for a Discord bridge or similar.
 
@@ -258,9 +258,9 @@ called Harvest Tokens.
 
 | Command | Permission |
 | --- | --- |
-| `/se tokens balance` | `skysongeconomy.tokens` (your active character) |
-| `/se tokens balance <player> [profile]` | `skysongeconomy.tokens.admin` |
-| `/se tokens add\|remove\|set <player> <amount> [profile]` | `skysongeconomy.tokens.admin` |
+| `/skyeco tokens balance` | `skysongeconomy.tokens` (your active character) |
+| `/skyeco tokens balance <player> [profile]` | `skysongeconomy.tokens.admin` |
+| `/skyeco tokens add\|remove\|set <player> <amount> [profile]` | `skysongeconomy.tokens.admin` |
 
 With PlaceholderAPI installed: `%skysongeconomy_tokens%` (the viewer's active character) and
 `%skysongeconomy_tokens_<player>%` (that player's active character). A player without a character shows 0.
@@ -301,11 +301,11 @@ until you add one.
   `npc-place` region flag for that player all count; with no spot nothing is created and the player is told why.
   The new NPC opens its first setup at once.
 - **Owner.** Every NPC belongs to the business owner's character, or to the server for a server-owned business,
-  and follows the business on `/se business setowner`.
+  and follows the business on `/skyeco business setowner`.
 - **A filled slot** opens `NpcDetailsMenu`: the NPC's own SkysongNPCs menu (which shows each viewer only what
   their access allows) and, for whoever acts as the owner, its setup and pending choices and "bring it here".
-- **Dismissing.** Owners can't. Staff use `/se business dismissnpc <id> <npc>`, where `<npc>` is the number
-  `/se business npcs <id>` shows (oldest first) or the NPC's id. The slot is free again.
+- **Dismissing.** Owners can't. Staff use `/skyeco business dismissnpc <id> <npc>`, where `<npc>` is the number
+  `/skyeco business npcs <id>` shows (oldest first) or the NPC's id. The slot is free again.
 - **Fewer slots.** When a source gives fewer slots than it has NPCs (`settier` down, `clearpick`, a lower number
   in the file after a restart), the **newest** NPCs over the limit are removed, and `settier` and `clearpick`
   name them. A skill removed from the file entirely removes nobody: its NPCs stay until staff dismiss them, so a
@@ -329,7 +329,7 @@ with SkysongNPCs' own actions: `info`, `stats-view`, `abilities-view`, `wardrobe
   `workers` and `everyone`. Custom groups start with nothing.
 - **Changing it.** The owner, staff, and any group with `edit-npc-access` use **NPCs > NPC permissions** in the
   business menu (`NpcAccessGroupsMenu`, then `NpcAccessActionsMenu`: green is allowed, click to flip) or
-  `/se business npcaccess`. The command also takes SkysongNPCs presets such as `customer`, which stand for several
+  `/skyeco business npcaccess`. The command also takes SkysongNPCs presets such as `customer`, which stand for several
   actions.
 - **Kept in line.** A deleted group loses its grants, so a new group of the same name starts empty. A deleted
   business's policy is deleted. On start every business NPC is put back on its policy and grants of groups that no
@@ -353,7 +353,7 @@ skill's level or the business's tier (see the [configuration reference](09-confi
 `business/npc/benefit/NpcProgression` keeps every NPC in line with this, through `NpcReconciler`, which compares
 what the NPC is owed with what it was given and applies only the difference. It runs when an NPC is created, when
 the business changes (tier, skill picks), on start (so an edited file applies), after a respec in SkysongNPCs, and
-on `/se business npcsync <id>`.
+on `/skyeco business npcsync <id>`.
 
 - **The business grows:** every NPC of the skill gets the difference at once; choices already made stay. The
   owner, if online on the owning character, is told.
@@ -382,15 +382,15 @@ lists no skill, so nothing changes until you add one. Modules need no other plug
 
 - **A module** is one file in `modules/`: `name`, `icon`, `description`, and optionally `max-picks` and `requires`
   (see the [configuration reference](09-configuration-reference.md)). Without `effects` a module is its
-  description: it is for the tabletop side, and shows in the Modules menu, `/se business modules` and
-  `/se business info`. With `effects` it also changes the business; see [Module effects](#module-effects).
+  description: it is for the tabletop side, and shows in the Modules menu, `/skyeco business modules` and
+  `/skyeco business info`. With `effects` it also changes the business; see [Module effects](#module-effects).
 - **Picking.** The **Modules** button opens `ModulesMenu`: every picked module, then the free picks, skill by skill.
   The owner (staff on a server-owned business) clicks a free pick, chooses from that skill's pool in
   `ModulePoolMenu`, and confirms. A module the business can't pick is shown with the reason: already picked
   (`max-picks`, counted across all skills of the business), or a `requires` that is not met.
 - **Permanent.** A pick can't be undone by the owner. Staff free one with
-  `/se business clearmodule <id> <skill> <number>`, where `<number>` counts the skill's modules from 1, oldest
-  first, as `/se business modules <id>` shows.
+  `/skyeco business clearmodule <id> <skill> <number>`, where `<number>` counts the skill's modules from 1, oldest
+  first, as `/skyeco business modules <id>` shows.
 - **Fewer picks.** When a skill gives fewer picks than it has modules (`settier` down, `clearpick`, a lower number
   in the file after a restart), the **newest** modules of that skill are removed, and `settier` and `clearpick`
   name them. A skill removed from the file removes nothing, and neither does a deleted module file: the pick is
@@ -416,7 +416,7 @@ still works.
 - **Worker slots** (`business/module/effect/ModuleWorkerSlots`) add to `BusinessService.maxWorkers`. When the
   module is removed and the business has more workers than room, the **newest** hires are removed, and the command
   that caused it names them.
-- **The module's own NPCs.** The slots show in the NPCs menu and `/se business npcs` under the module's name, and
+- **The module's own NPCs.** The slots show in the NPCs menu and `/skyeco business npcs` under the module's name, and
   are created, dismissed and counted like a skill's. Their slot source is `module:<id>`. `ModuleNpcRules` is the
   `NpcSlotRules` that adds them next to the ones `npcs.yml` gives. When the module is removed, its NPCs are
   removed with its slots.
@@ -427,12 +427,12 @@ still works.
 - **Choosing NPCs.** Right after picking a module with a numbered target the owner is asked which NPCs get it
   (`ModuleAssignMenu`), and confirms each one. With fewer eligible NPCs than the number, the rest waits: the
   Modules menu shows "NPCs still to choose" on the module and a click opens the choice again, and
-  `/se business modules` shows the count. A choice is **permanent** for that NPC; only when the NPC is removed does
+  `/skyeco business modules` shows the count. A choice is **permanent** for that NPC; only when the NPC is removed does
   its share open again. `business/module/npc/ModuleTargets` keeps the choices.
 - **How it reaches the NPC.** Module benefits go through the same `NpcProgression` and `NpcReconciler` as a
   skill's progression, each module under its own source (`economy:module:<id>`), so removing a module takes back
   exactly what that module gave and nothing else: points and picks spent from it are given back first.
-  `/se business npcsync <id>` covers modules too.
+  `/skyeco business npcsync <id>` covers modules too.
 - **In the NPC's own menu.** A business NPC has a card in the menu SkysongNPCs opens on it (button
   `skysongeconomy:business`): the business it works for, where its slot comes from, and the modules that give it
   something.
@@ -444,8 +444,8 @@ can have any number. Tying a bench that belongs to another business moves it. Ot
 through [`BusinessBenches`](11-events-and-api.md#crafting-benches-tied-to-businesses-apibenchesbusinessbenches) and
 the bench events. Needs SkysongCrafting 1.0.0 or newer.
 
-Staff (`skysongeconomy.business.bench`) look at a bench and use `/se business bench assign <id>`, `unassign` or `info`;
-`/se business bench list <id>` lists a business's benches, and `/se business info` shows how many it has.
+Staff (`skysongeconomy.business.bench`) look at a bench and use `/skyeco business bench assign <id>`, `unassign` or `info`;
+`/skyeco business bench list <id>` lists a business's benches, and `/skyeco business info` shows how many it has.
 
 - **Business staff can use their benches.** When SkysongCrafting would refuse a player on a private bench, and the
   bench belongs to a business whose owner or worker is the player's active character, they are let in. It is checked
@@ -479,12 +479,12 @@ SkysongCrafting 1.2.0 or newer; the rules are in [`businesses/craft-yields.yml`]
   its `config.yml`), ignores amount changes on recipes whose yield is locked (by default `random_id` and composite
   outputs), and shows the changes on the craft button.
 - **Modules** can carry a `craft-yield` effect too; see [Module effects](#module-effects).
-- **Staff:** `/se business bench info` on a tied bench lists its business's rules and what each gives right now;
-  `/se business bench reloadyields` reads the file again. A rule tag SkysongCrafting doesn't know yet only warns.
+- **Staff:** `/skyeco business bench info` on a tied bench lists its business's rules and what each gives right now;
+  `/skyeco business bench reloadyields` reads the file again. A rule tag SkysongCrafting doesn't know yet only warns.
 
 ## Deleting a business
 
-`/se business delete <id> confirm` removes it for good. Each listener cleans up its part, in this order:
+`/skyeco business delete <id> confirm` removes it for good. Each listener cleans up its part, in this order:
 
 1. price modifiers on `business:<id>` are removed;
 2. its access groups go;

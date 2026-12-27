@@ -23,13 +23,13 @@ reads the same way.
 6. `NodeFeature.start(...)` builds the nodes system. Nodes need businesses, so they are off when businesses
    are off, or when `nodes/settings.yml` is broken.
 7. `ModuleFeature.start(...)` reads the module files in `modules/` and `businesses/modules.yml` and starts the
-   businesses' module picks (the Modules button, `/se business modules` and `clearmodule`) and the
+   businesses' module picks (the Modules button, `/skyeco business modules` and `clearmodule`) and the
    `worker-slots` effect. It needs businesses only; `NpcFeature.connect(...)` runs just before it so the module
    files' NPC effects can be checked when SkysongNPCs is installed.
 8. `NpcFeature.start(...)` connects to SkysongNPCs when that plugin is installed, registers the business
    access groups with it, and starts the businesses' NPC slots (`businesses/npcs.yml`, the NPCs button and
-   `/se business npcs` and `dismissnpc`). Without SkysongNPCs it logs one line and has no gateways.
-9. `registerCommands()` builds the `/se` command tree: `ledger` and `good` always, plus whatever commands
+   `/skyeco business npcs` and `dismissnpc`). Without SkysongNPCs it logs one line and has no gateways.
+9. `registerCommands()` builds the `/skyeco` command tree: `ledger` and `good` always, plus whatever commands
    each feature returns (`business`, `tokens`, `modifier`, `node`).
 
 ### Feature bootstraps
@@ -43,7 +43,7 @@ created and wired together. Reading one top to bottom tells you everything the f
 - registers listeners between services (see "Change listeners" below),
 - calls `loadAll()` on every service,
 - registers Bukkit listeners, menus and the activity timer,
-- returns the `/se` sub-commands and a list of `AutoCloseable` resources.
+- returns the `/skyeco` sub-commands and a list of `AutoCloseable` resources.
 
 `BusinessFeature.system()` returns a `BusinessSystem` record holding every running business service. The
 nodes feature and other plugins use it to reach businesses.
@@ -104,7 +104,7 @@ nodes feature and other plugins use it to reach businesses.
 | `config` | `ConfigSection`, `YamlFiles`, `YamlFolder`, `FileRegistry`, `PluginPaths`, `ConfigException`. |
 | `messaging` | `MessageCatalog`, `Messenger`, `RefusedException`, `NumberText`. |
 | `data.database` | MySQL: schema, connection, every `Sql...` and `Async...` repository, `BackgroundWriter`. |
-| `commands` (+ sub-packages) | The `/se` command tree. |
+| `commands` (+ sub-packages) | The `/skyeco` command tree. |
 | `gui` (+ `layout`, `business`, `node`) | The chest-menu framework and every menu. |
 | `listeners` | Bukkit listeners: block protection, interaction, nameplates, timers, item tags, primer returns. |
 | `events` | Bukkit events other plugins can listen to. |

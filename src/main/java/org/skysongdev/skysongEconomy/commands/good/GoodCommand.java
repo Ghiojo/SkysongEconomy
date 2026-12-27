@@ -7,7 +7,7 @@ import org.skysongdev.skysongEconomy.messaging.Messenger;
 
 import java.util.logging.Logger;
 
-/** /se good: tag Skysong items with good types. */
+/** /skyeco good: tag Skysong items with good types. */
 public final class GoodCommand extends CommandGroup {
     public GoodCommand(CachedGoodTypes goodTypes, MaterialIdResolver materialIds, Messenger messenger, Logger logger) {
         super("good", "skysongeconomy.good", messenger);

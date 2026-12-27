@@ -7,7 +7,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * /se node rename &lt;id&gt; &lt;name...|#reset&gt;: staff give a node its own name, or go back to its
+ * /skyeco node rename &lt;id&gt; &lt;name...|#reset&gt;: staff give a node its own name, or go back to its
  * table's or type's name with {@code #reset}.
  */
 final class RenameNode extends NodeSubCommand {

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * /se node setmodifiers &lt;id&gt; &lt;on|off&gt;: staff turn calendar modifiers on or off for one
+ * /skyeco node setmodifiers &lt;id&gt; &lt;on|off&gt;: staff turn calendar modifiers on or off for one
  * node, for example off for a greenhouse that grows the same all year.
  */
 final class SetNodeModifiers extends NodeSubCommand {

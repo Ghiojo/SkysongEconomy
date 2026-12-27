@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * /se claim buy [claim]: shows what buying the Claim costs (the one named, or the one the player
+ * /skyeco claim buy [claim]: shows what buying the Claim costs (the one named, or the one the player
  * stands in) and buys it when they confirm. The same as the Buy button on a Claim sign.
  */
 final class BuyClaim extends ClaimSubCommand {

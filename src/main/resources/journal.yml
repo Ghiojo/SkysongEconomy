@@ -4,7 +4,7 @@
 # and, with SkysongCalendar installed, the IC date and IC week.
 #
 # Other plugins read it through the EconomyJournal service and EconomyRecordedEvent; staff read it
-# with /se history.
+# with /skyeco history.
 
 # Off, nothing is recorded and EconomyRecordedEvent never fires.
 enabled: true

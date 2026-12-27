@@ -7,7 +7,7 @@ import java.util.Collection;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se business list: staff see every business. */
+/** /skyeco business list: staff see every business. */
 final class ListBusinesses extends BusinessSubCommand {
     ListBusinesses(BusinessCommandSupport support) {
         super(support, "list", "", 0, BusinessCommandSupport.ADMIN_PERMISSION);

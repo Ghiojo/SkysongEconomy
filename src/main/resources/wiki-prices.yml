@@ -1,4 +1,4 @@
-# Publishes every item's base value (/se ledger) as JSON files to a GitHub repository, which the
+# Publishes every item's base value (/skyeco ledger) as JSON files to a GitHub repository, which the
 # Skysong wiki reads. One file per first character of the material id: prices/a.json, prices/c.json,
 # prices/0.json, prices/_.json and so on. Only files that changed are sent.
 

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** What the /se pier commands share: the piers, and turning piers into message placeholders. */
+/** What the /skyeco pier commands share: the piers, and turning piers into message placeholders. */
 final class PierCommandSupport {
     final PierService piers;
     final Messenger messenger;

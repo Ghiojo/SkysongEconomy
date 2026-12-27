@@ -5,7 +5,7 @@ import org.bukkit.command.CommandSender;
 import org.skysongdev.skysongEconomy.api.piers.LossModifier;
 import org.skysongdev.skysongEconomy.api.piers.Pier;
 
-/** /se pier info &lt;pier&gt;: everything about one pier: state, source, loss chance, modifiers and data. */
+/** /skyeco pier info &lt;pier&gt;: everything about one pier: state, source, loss chance, modifiers and data. */
 final class PierInfo extends PierSubCommand {
     PierInfo(PierCommandSupport support) {
         super(support, "pier", "info", "<pier>", 1);

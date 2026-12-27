@@ -13,7 +13,7 @@ package org.skysongdev.skysongEconomy.api.items;
  *
  * A formula allows numbers, {@code + - * /}, parentheses, a leading minus, {@code {base}} (a value
  * the caller supplies) and {@code {item:<material_id>}} (that item's base value in the price
- * database, {@code /se ledger}).
+ * database, {@code /skyeco ledger}).
  * <p>
  * Call it on the main thread. Methods are only ever added, never removed or changed, within a
  * major version.

@@ -7,7 +7,7 @@ import org.skysongdev.skysongEconomy.messaging.Messenger;
 import java.sql.SQLException;
 import java.util.logging.Logger;
 
-/** /se good remove [materialId] &lt;goodType&gt;: removes a good type tag from an item. */
+/** /skyeco good remove [materialId] &lt;goodType&gt;: removes a good type tag from an item. */
 final class RemoveGoodAssociation extends GoodAssociationCommand {
     RemoveGoodAssociation(CachedGoodTypes goodTypes, MaterialIdResolver materialIds, Messenger messenger, Logger logger) {
         super(goodTypes, materialIds, messenger, logger);

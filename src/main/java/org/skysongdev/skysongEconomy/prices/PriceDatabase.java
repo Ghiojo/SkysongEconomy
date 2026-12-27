@@ -16,7 +16,7 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 
 /**
- * The {@code /se ledger} price database: each item's base value, the {@code {base}} of the
+ * The {@code /skyeco ledger} price database: each item's base value, the {@code {base}} of the
  * prices that sell or buy it.
  * <p>
  * A base value is an expression too, so a sword can follow the price of its steel:

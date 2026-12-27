@@ -8,7 +8,7 @@ import java.util.List;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business setowner &lt;id&gt; &lt;player|#server&gt; [profile]: staff give a business to another
+ * /skyeco business setowner &lt;id&gt; &lt;player|#server&gt; [profile]: staff give a business to another
  * character, or to the server with {@code #server}.
  */
 final class SetBusinessOwner extends BusinessSubCommand {

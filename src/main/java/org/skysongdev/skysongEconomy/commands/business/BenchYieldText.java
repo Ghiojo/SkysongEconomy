@@ -19,7 +19,7 @@ import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.pars
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * Shows staff a business's craft yield bonuses as they stand now: under {@code /se business bench
+ * Shows staff a business's craft yield bonuses as they stand now: under {@code /skyeco business bench
  * info}, one line per rule with its skill tier and what it gives.
  *
  * @param messenger sends the lines from {@code messages.yml}

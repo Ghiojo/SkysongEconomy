@@ -7,7 +7,7 @@ import java.util.Objects;
  * One modifier that raised or lowered a Claim's price at the moment it was bought, and how much of the price
  * it was. Its share was worked out from the asking price alone, so shares never depend on each other.
  *
- * @param id          the modifier's id, as {@code /se modifier list} shows it, such as {@code m12}
+ * @param id          the modifier's id, as {@code /skyeco modifier list} shows it, such as {@code m12}
  * @param key         its type key, such as {@code district_tax}; the same key on several Claim types
  *                    is the same mechanic
  * @param target      what it was set on, such as {@code claim-type:house}, {@code claim:rose_house} or {@code global}

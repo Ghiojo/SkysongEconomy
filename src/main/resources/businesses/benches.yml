@@ -1,4 +1,4 @@
-# SkysongCrafting benches tied to businesses (/se business bench).
+# SkysongCrafting benches tied to businesses (/skyeco business bench).
 #
 # business-staff-can-use: true lets a business's owner and workers open its private benches
 #   while they play the character who owns or works there, without being added as bench members.

@@ -1,4 +1,4 @@
-# Craft yield bonuses at SkysongCrafting benches tied to businesses (/se business bench assign).
+# Craft yield bonuses at SkysongCrafting benches tied to businesses (/skyeco business bench assign).
 #
 # They reward a business for investing in one crafting skill instead of going wide. Each rule follows
 # the business's tier in its skill: how many of the business's skill picks are that skill (0 to 5).

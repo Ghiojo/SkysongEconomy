@@ -10,7 +10,7 @@ import java.util.stream.IntStream;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se node settier &lt;id&gt; &lt;tier&gt;: staff raise or lower the highest tier players can gather at. */
+/** /skyeco node settier &lt;id&gt; &lt;tier&gt;: staff raise or lower the highest tier players can gather at. */
 final class SetNodeTier extends NodeSubCommand {
     SetNodeTier(NodeCommandSupport support) {
         super(support, "settier", "<id> <tier>", 2);

@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business npcaccess &lt;id&gt; [list|group] [allow|deny &lt;action&gt;]: what each access group
+ * /skyeco business npcaccess &lt;id&gt; [list|group] [allow|deny &lt;action&gt;]: what each access group
  * may do with the business's NPCs. Without a group, or with {@code list}, it lists every group; with one, what that
  * group may do; {@code allow} and {@code deny} change it. An action is a SkysongNPCs action such
  * as {@code inventory-view}, or one of its presets such as {@code customer}, which stands for
@@ -53,7 +53,7 @@ final class NpcAccessCommand extends BusinessSubCommand {
         }
         String change = args[2].toLowerCase(Locale.ROOT);
         if (!CHANGES.contains(change) || args.length < 4) {
-            support.messenger.send(sender, "command.usage", unparsed("usage", "/se business npcaccess " + usage()));
+            support.messenger.send(sender, "command.usage", unparsed("usage", "/skyeco business npcaccess " + usage()));
             return;
         }
         boolean allow = change.equals("allow");

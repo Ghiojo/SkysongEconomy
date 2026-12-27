@@ -9,7 +9,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * What {@code /se node modifiers} and {@code /se node odds} read about calendar modifiers.
+ * What {@code /skyeco node modifiers} and {@code /skyeco node odds} read about calendar modifiers.
  *
  * @param modifiers the loaded calendar modifiers
  * @param calendar  the IC calendar; {@link CalendarClock#NONE} without SkysongCalendar

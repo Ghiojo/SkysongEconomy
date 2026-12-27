@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * A command whose first argument selects one of its children, e.g. {@code /se ledger <view|add|remove>}.
+ * A command whose first argument selects one of its children, e.g. {@code /skyeco ledger <view|add|remove>}.
  * It checks the child's permission and handles usage, unknown subcommands and tab completion,
  * so the child commands only contain their own logic.
  */

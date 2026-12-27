@@ -1,6 +1,6 @@
 # Wiki prices
 
-The Skysong wiki shows every item's base value from the price database (`/se ledger`). It never touches the
+The Skysong wiki shows every item's base value from the price database (`/skyeco ledger`). It never touches the
 database: SkysongEconomy publishes the values as small JSON files to a public GitHub repository, and the wiki reads
 those.
 
@@ -39,10 +39,10 @@ Built by `wiki/PriceFiles`.
 
 ## When it publishes
 
-- **About a minute after the last price change.** Every `/se ledger add` or `remove` (any `PriceDatabase`
+- **About a minute after the last price change.** Every `/skyeco ledger add` or `remove` (any `PriceDatabase`
   listener call) restarts the wait (`publish-delay-seconds`), so twenty commands in a row make one publish.
 - **Once after start-up**, after the same wait, to catch up on changes made while the plugin was off.
-- **At once** with `/se wiki publish`.
+- **At once** with `/skyeco wiki publish`.
 - **Only changed files are sent.** GitHub lists each file's git blob sha; `wiki/GitBlobSha` works out the same for
   our content, so nothing has to be downloaded to compare.
 - **Never when there are no prices.** If the database couldn't be read at start-up, the price database is empty;
@@ -70,8 +70,8 @@ Built by `wiki/PriceFiles`.
 | 401 | "the token is wrong or has expired"; fine-grained tokens expire |
 | Anything else, or no answer | One console warning with the status and GitHub's `message` |
 
-A failed publish is tried again at the next price change (or `/se wiki publish`). It never stops the plugin or a
-`/se ledger` command, which has finished long before. The token and request headers are never logged or shown.
+A failed publish is tried again at the next price change (or `/skyeco wiki publish`). It never stops the plugin or a
+`/skyeco ledger` command, which has finished long before. The token and request headers are never logged or shown.
 Requests time out after 10 seconds connecting and 30 seconds in all.
 
 On shutdown the wait is cancelled and a publish in flight gets at most 3 seconds; what wasn't published goes out
@@ -111,7 +111,7 @@ GitHub > Settings > Developer settings > Personal access tokens > **Fine-grained
 Keep it only on the server: in `wiki-prices.yml`, or better in `SKYSONG_WIKI_TOKEN` so it isn't in a config file that
 gets shared or backed up.
 
-## `/se wiki publish`
+## `/skyeco wiki publish`
 
 Permission `skysongeconomy.wiki.publish` (op). Publishes now and replies with how many files were sent and how many
 were already up to date, that there are no prices, or what GitHub answered. A publish already running finishes
@@ -120,6 +120,6 @@ first. With publishing off it says so. Texts are under `wiki` in `messages.yml`.
 ## Checking it on the server
 
 1. Set the token and `enabled: true`, restart. The console says where prices are published.
-2. `/se ledger add copper_ore 4`, wait a minute: the console logs `Wiki prices published`, and `prices/c.json` on
+2. `/skyeco ledger add copper_ore 4`, wait a minute: the console logs `Wiki prices published`, and `prices/c.json` on
    GitHub has `"copper_ore":4`. The wiki follows within an hour or two.
-3. `/se wiki publish` right after says it is already up to date.
+3. `/skyeco wiki publish` right after says it is already up to date.

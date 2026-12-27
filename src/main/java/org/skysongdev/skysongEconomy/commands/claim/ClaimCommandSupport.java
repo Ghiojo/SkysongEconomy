@@ -26,7 +26,7 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-/** What the /se claim commands share: the services, and turning amounts and Claims into message placeholders. */
+/** What the /skyeco claim commands share: the services, and turning amounts and Claims into message placeholders. */
 final class ClaimCommandSupport {
     final ClaimSales sales;
     final ClaimPricing pricing;

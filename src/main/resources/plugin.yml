@@ -18,7 +18,7 @@ softdepend:
   - SkysongCrafting
 
 commands:
-  se:
+  skyeco:
     description: Main command for SkysongEconomy
     usage: /<command>
     aliases: [skysongeconomy, seconomy, seco, skye]
@@ -40,55 +40,55 @@ permissions:
     description: Allows removing entries from the economy ledger
     default: op
   skysongeconomy.business:
-    description: Allows the /se business commands; owners can manage only their own businesses
+    description: Allows the /skyeco business commands; owners can manage only their own businesses
     default: true
   skysongeconomy.business.admin:
-    description: Allows every /se business command on every business (create, delete, tiers, owners)
+    description: Allows every /skyeco business command on every business (create, delete, tiers, owners)
     default: op
   skysongeconomy.business.bench:
-    description: Allows /se business bench, to tie SkysongCrafting benches to businesses
+    description: Allows /skyeco business bench, to tie SkysongCrafting benches to businesses
     default: op
   skysongeconomy.business.break:
     description: Allows breaking business blocks; the business is kept until it is moved
     default: op
   skysongeconomy.tokens:
-    description: Allows /se tokens balance, to see your own Gathering Tokens
+    description: Allows /skyeco tokens balance, to see your own Gathering Tokens
     default: true
   skysongeconomy.tokens.admin:
     description: Allows seeing and changing anyone's Gathering Tokens
     default: op
   skysongeconomy.modifiers:
-    description: Allows /se modifier list, to see the price modifiers
+    description: Allows /skyeco modifier list, to see the price modifiers
     default: op
   skysongeconomy.modifiers.edit:
-    description: Allows /se modifier add, set and remove
+    description: Allows /skyeco modifier add, set and remove
     default: op
   skysongeconomy.nodes:
-    description: Allows the /se node commands, to set up gathering nodes, and breaking node blocks
+    description: Allows the /skyeco node commands, to set up gathering nodes, and breaking node blocks
     default: op
   skysongeconomy.nodes.tend-bypass:
     description: Lets staff plant and take out primers at every farm node, including server-owned businesses' farms
     default: op
   skysongeconomy.upkeep.admin:
-    description: Allows the /se upkeep commands, to see and change NPC upkeep
+    description: Allows the /skyeco upkeep commands, to see and change NPC upkeep
     default: op
   skysongeconomy.claims.admin:
-    description: Allows /se claim price and list, and selling or taking off sale any Claim, to price SkysongClaims Claims and sell them for the server
+    description: Allows /skyeco claim price and list, and selling or taking off sale any Claim, to price SkysongClaims Claims and sell them for the server
     default: op
   skysongeconomy.claims.buy:
-    description: Allows buying Claims on sale, with /se claim buy or the Buy button on a Claim sign
+    description: Allows buying Claims on sale, with /skyeco claim buy or the Buy button on a Claim sign
     default: true
   skysongeconomy.claims.sell:
-    description: Allows putting your own Claim on sale and taking it off, with /se claim sell and unsell or the Sell button on a Claim sign
+    description: Allows putting your own Claim on sale and taking it off, with /skyeco claim sell and unsell or the Sell button on a Claim sign
     default: true
   skysongeconomy.piers.admin:
-    description: Allows the /se pier commands, to see receiving piers, open or close them and change their loss chance and modifiers
+    description: Allows the /skyeco pier commands, to see receiving piers, open or close them and change their loss chance and modifiers
     default: op
   skysongeconomy.history:
-    description: Allows /se history, to read the economy journal (every movement of money and goods)
+    description: Allows /skyeco history, to read the economy journal (every movement of money and goods)
     default: op
   skysongeconomy.wiki.publish:
-    description: Allows /se wiki publish, to publish the wiki prices to GitHub now
+    description: Allows /skyeco wiki publish, to publish the wiki prices to GitHub now
     default: op
   skysongeconomy.*:
     description: Gives access to all SkysongEconomy features

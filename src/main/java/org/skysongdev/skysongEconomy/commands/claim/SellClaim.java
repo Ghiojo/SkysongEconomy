@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * /se claim sell &lt;claim&gt; [price]:
+ * /skyeco claim sell &lt;claim&gt; [price]:
  * <ul>
  *     <li>an owner puts their whole Claim on sale at the price they ask, which becomes its price;
  *         the other owners are told;</li>

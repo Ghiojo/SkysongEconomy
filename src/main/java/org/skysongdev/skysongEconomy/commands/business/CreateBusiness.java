@@ -12,7 +12,7 @@ import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.pars
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business create &lt;id&gt; &lt;type&gt; &lt;owner|#server&gt; [profile]: staff turn the block they look
+ * /skyeco business create &lt;id&gt; &lt;type&gt; &lt;owner|#server&gt; [profile]: staff turn the block they look
  * at into a business. With {@code #server} as the owner, the server owns it: a base NPC business
  * that uses no player's character.
  */

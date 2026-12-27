@@ -5,7 +5,7 @@ import org.bukkit.command.CommandSender;
 import org.skysongdev.skysongEconomy.commands.SubCommand;
 
 /**
- * Base of the /se upkeep commands: checks the argument count, so each command only holds its own
+ * Base of the /skyeco upkeep commands: checks the argument count, so each command only holds its own
  * steps. Every upkeep command is for staff, so the permission is the group's.
  */
 abstract class UpkeepSubCommand implements SubCommand {
@@ -35,7 +35,7 @@ abstract class UpkeepSubCommand implements SubCommand {
     @Override
     public final void execute(CommandSender sender, String[] args) {
         if (args.length < requiredArgs) {
-            support.messenger.send(sender, "command.usage", Placeholder.unparsed("usage", "/se upkeep " + name + " " + usage));
+            support.messenger.send(sender, "command.usage", Placeholder.unparsed("usage", "/skyeco upkeep " + name + " " + usage));
             return;
         }
         run(sender, args);

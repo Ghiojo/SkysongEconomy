@@ -5,7 +5,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** One node of the /se command tree. */
+/** One node of the /skyeco command tree. */
 public interface SubCommand {
     /** The word that selects this command, in lower case. */
     String name();

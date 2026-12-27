@@ -15,9 +15,9 @@ import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.comp
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business clearmodule &lt;id&gt; &lt;skill&gt; &lt;number&gt;: staff free one of a business's
+ * /skyeco business clearmodule &lt;id&gt; &lt;skill&gt; &lt;number&gt;: staff free one of a business's
  * module picks, so the owner can choose again. Modules are numbered from 1 within their skill,
- * oldest first, as {@code /se business modules} shows.
+ * oldest first, as {@code /skyeco business modules} shows.
  */
 final class ClearModule extends BusinessSubCommand {
     private final ModuleCommandText text;

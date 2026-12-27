@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * /se upkeep mark &lt;maintained|unmaintained&gt;: staff mark the NPC they look at. Marking it
+ * /skyeco upkeep mark &lt;maintained|unmaintained&gt;: staff mark the NPC they look at. Marking it
  * maintained restarts its timer, as the crafting repair does.
  */
 final class MarkUpkeep extends UpkeepSubCommand {

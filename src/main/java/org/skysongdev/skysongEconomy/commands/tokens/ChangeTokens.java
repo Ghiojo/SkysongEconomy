@@ -13,7 +13,7 @@ import java.util.Locale;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se tokens add|remove|set &lt;player&gt; &lt;amount&gt; [profile]: staff change a character's tokens. */
+/** /skyeco tokens add|remove|set &lt;player&gt; &lt;amount&gt; [profile]: staff change a character's tokens. */
 final class ChangeTokens implements SubCommand {
     /** What the command does to the balance. */
     enum Change {
@@ -62,7 +62,7 @@ final class ChangeTokens implements SubCommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            messenger.send(sender, "command.usage", unparsed("usage", "/se tokens " + name() + " " + usage()));
+            messenger.send(sender, "command.usage", unparsed("usage", "/skyeco tokens " + name() + " " + usage()));
             return;
         }
         long amount;

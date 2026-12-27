@@ -6,7 +6,7 @@ import org.skysongdev.skysongEconomy.messaging.Messenger;
 import org.skysongdev.skysongEconomy.tokens.GatheringTokens;
 
 /**
- * /se tokens: Gathering Token balances. Everyone may see their own; seeing others' and changing
+ * /skyeco tokens: Gathering Token balances. Everyone may see their own; seeing others' and changing
  * balances needs {@link #ADMIN_PERMISSION}.
  */
 public final class TokensCommand extends CommandGroup {

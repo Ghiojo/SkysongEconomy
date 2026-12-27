@@ -10,7 +10,7 @@ duration-minutes: 30
 # Downtime spent to start a shift, taken from the pool chosen with /downtime preference.
 downtime-cost: 1
 
-# The shift message of businesses whose owner hasn't set one (/se business shiftmessage).
+# The shift message of businesses whose owner hasn't set one (/skyeco business shiftmessage).
 # It isn't shown in game: other plugins read it from ShiftStartEvent (for example a Discord
 # bridge). Placeholders: {character}, {player}, {business}.
 default-message: "{character} started a shift at {business}"

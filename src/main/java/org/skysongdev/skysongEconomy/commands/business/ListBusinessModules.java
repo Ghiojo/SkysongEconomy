@@ -8,7 +8,7 @@ import java.util.List;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business modules &lt;id&gt;: the owner or staff list a business's module picks, skill by
+ * /skyeco business modules &lt;id&gt;: the owner or staff list a business's module picks, skill by
  * skill. Modules are numbered from 1 within their skill, oldest first; {@code clearmodule} takes
  * that number.
  */

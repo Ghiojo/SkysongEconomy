@@ -12,7 +12,7 @@ import java.util.Map;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se node create &lt;id&gt; &lt;random|farm&gt; &lt;table or type&gt;: staff turn the block they look at
+ * /skyeco node create &lt;id&gt; &lt;random|farm&gt; &lt;table or type&gt;: staff turn the block they look at
  * into a tier 1 node. A random node starts public; a farm node starts unowned until it is given
  * to a business.
  */

@@ -7,12 +7,12 @@ import org.skysongdev.skysongEconomy.trade.pier.PierService;
 import java.util.function.IntSupplier;
 
 /**
- * /se pier: staff look at the receiving piers and change what plugins can change through the API:
+ * /skyeco pier: staff look at the receiving piers and change what plugins can change through the API:
  * open or closed, the base loss chance and loss modifiers. Name, icon and description stay with
  * {@code piers.yml} or the plugin that made the pier.
  */
 public final class PierCommand extends CommandGroup {
-    /** Staff permission for every /se pier command. */
+    /** Staff permission for every /skyeco pier command. */
     public static final String ADMIN = "skysongeconomy.piers.admin";
 
     /**

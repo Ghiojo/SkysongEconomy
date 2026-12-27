@@ -7,7 +7,7 @@ import org.skysongdev.skysongEconomy.messaging.Messenger;
 import java.sql.SQLException;
 import java.util.logging.Logger;
 
-/** /se good add [materialId] &lt;goodType&gt;: tags an item with a good type. */
+/** /skyeco good add [materialId] &lt;goodType&gt;: tags an item with a good type. */
 final class AddGoodAssociation extends GoodAssociationCommand {
     AddGoodAssociation(CachedGoodTypes goodTypes, MaterialIdResolver materialIds, Messenger messenger, Logger logger) {
         super(goodTypes, materialIds, messenger, logger);

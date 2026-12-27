@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Base of the /se business commands: checks the argument count and turns refused actions into
+ * Base of the /skyeco business commands: checks the argument count and turns refused actions into
  * their message, so each command only holds its own steps.
  */
 abstract class BusinessSubCommand implements SubCommand {
@@ -52,7 +52,7 @@ abstract class BusinessSubCommand implements SubCommand {
         if (args.length < requiredArgs) {
             support.messenger.send(sender, "command.usage",
                     Placeholder.unparsed("usage",
-                            "/se business " + name + " " + usage));
+                            "/skyeco business " + name + " " + usage));
             return;
         }
         try {

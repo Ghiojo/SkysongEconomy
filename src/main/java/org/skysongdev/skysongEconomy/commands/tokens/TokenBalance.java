@@ -13,7 +13,7 @@ import java.util.Optional;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se tokens balance [player] [profile]: without arguments, the tokens of the character you are
+ * /skyeco tokens balance [player] [profile]: without arguments, the tokens of the character you are
  * playing; staff can name anyone's character.
  */
 final class TokenBalance implements SubCommand {

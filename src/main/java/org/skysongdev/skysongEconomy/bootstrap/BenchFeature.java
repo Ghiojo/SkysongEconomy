@@ -168,7 +168,7 @@ public final class BenchFeature implements AutoCloseable {
         }
     }
 
-    /** {@code /se business bench reloadyields}: reads the file again, puts it in use and logs every warning. */
+    /** {@code /skyeco business bench reloadyields}: reads the file again, puts it in use and logs every warning. */
     private static BusinessCommand.CraftYieldReload reloadCraftYields(CraftYieldService yields, YamlFiles configFiles,
                                                                       SkillCatalog skills, SkillLevels levels, Logger logger) {
         List<String> warnings = new ArrayList<>();

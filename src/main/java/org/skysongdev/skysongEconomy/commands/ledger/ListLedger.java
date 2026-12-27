@@ -10,7 +10,7 @@ import java.util.Map;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se ledger list: every item's base value, alphabetically. */
+/** /skyeco ledger list: every item's base value, alphabetically. */
 final class ListLedger implements SubCommand {
     private final LedgerSupport support;
 
