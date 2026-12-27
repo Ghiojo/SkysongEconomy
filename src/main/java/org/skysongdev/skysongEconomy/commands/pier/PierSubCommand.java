@@ -8,7 +8,7 @@ import org.skysongdev.skysongEconomy.messaging.RefusedException;
 import java.util.List;
 
 /**
- * Base of the /se pier commands: checks the argument count and shows refusals, so each command
+ * Base of the /skyeco pier commands: checks the argument count and shows refusals, so each command
  * only holds its own steps. Every one of them takes a pier id first, unless it says otherwise.
  */
 abstract class PierSubCommand implements SubCommand {
@@ -44,7 +44,7 @@ abstract class PierSubCommand implements SubCommand {
     public final void execute(CommandSender sender, String[] args) {
         if (args.length < requiredArgs) {
             support.messenger.send(sender, "command.usage",
-                    Placeholder.unparsed("usage", "/se " + path + " " + name + " " + usage));
+                    Placeholder.unparsed("usage", "/skyeco " + path + " " + name + " " + usage));
             return;
         }
         try {

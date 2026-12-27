@@ -9,7 +9,7 @@ import java.util.Optional;
  * A price modifier as other plugins see it, such as a port tax of +10% on one ledger or a registry
  * fee of +50 on every house. It is a copy: it doesn't change when the modifier does.
  *
- * @param id          generated, as {@code /se modifier list} shows it, such as {@code m12}
+ * @param id          generated, as {@code /skyeco modifier list} shows it, such as {@code m12}
  * @param type        a key such as {@code port_tax}; a target holds at most one modifier of each type
  * @param target      what it is set on, such as {@code global}, {@code ledger:smugglers} or {@code pier:north_dock}
  * @param appliesTo   which prices it changes

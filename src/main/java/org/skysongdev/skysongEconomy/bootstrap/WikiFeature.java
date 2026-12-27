@@ -22,7 +22,7 @@ import java.util.logging.Logger;
 
 /**
  * Wiki prices: {@code wiki-prices.yml}, and publishing every base value to GitHub a while after
- * each price change and once after start-up, or by hand with {@code /se wiki publish}. Off unless
+ * each price change and once after start-up, or by hand with {@code /skyeco wiki publish}. Off unless
  * the file turns it on.
  */
 public final class WikiFeature implements AutoCloseable {
@@ -72,7 +72,7 @@ public final class WikiFeature implements AutoCloseable {
         return scheduler;
     }
 
-    /** @return the {@code /se wiki} command */
+    /** @return the {@code /skyeco wiki} command */
     public List<SubCommand> commands() {
         return List.of(command);
     }

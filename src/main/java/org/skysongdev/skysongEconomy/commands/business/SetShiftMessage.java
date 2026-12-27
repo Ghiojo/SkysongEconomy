@@ -8,7 +8,7 @@ import java.util.List;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business shiftmessage &lt;id&gt; &lt;message...|reset&gt;: the owner or staff set the text
+ * /skyeco business shiftmessage &lt;id&gt; &lt;message...|reset&gt;: the owner or staff set the text
  * announced when someone starts a shift. It may use {character}, {player} and {business}.
  */
 final class SetShiftMessage extends BusinessSubCommand {

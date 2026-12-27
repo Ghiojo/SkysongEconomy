@@ -7,7 +7,7 @@ import org.skysongdev.skysongEconomy.commands.SubCommand;
 import org.skysongdev.skysongEconomy.messaging.RefusedException;
 
 /**
- * Base of the /se claim commands: checks the argument count and shows refusals, so each command
+ * Base of the /skyeco claim commands: checks the argument count and shows refusals, so each command
  * only holds its own steps.
  */
 abstract class ClaimSubCommand implements SubCommand {
@@ -52,7 +52,7 @@ abstract class ClaimSubCommand implements SubCommand {
     public final void execute(CommandSender sender, String[] args) {
         if (args.length < requiredArgs) {
             support.messenger.send(sender, "command.usage",
-                    Placeholder.unparsed("usage", "/se " + path + " " + name + " " + usage));
+                    Placeholder.unparsed("usage", "/skyeco " + path + " " + name + " " + usage));
             return;
         }
         try {

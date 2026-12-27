@@ -6,7 +6,7 @@ import org.skysongdev.skysongEconomy.nodes.Node;
 import java.util.List;
 
 /**
- * /se node move &lt;id&gt;: staff move a node to the block they look at. This also places a node
+ * /skyeco node move &lt;id&gt;: staff move a node to the block they look at. This also places a node
  * whose block was broken.
  */
 final class MoveNode extends NodeSubCommand {

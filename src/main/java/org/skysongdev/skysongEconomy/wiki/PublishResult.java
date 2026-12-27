@@ -3,7 +3,7 @@ package org.skysongdev.skysongEconomy.wiki;
 import java.util.Objects;
 
 /**
- * How a publish went, for the log and {@code /se wiki publish}.
+ * How a publish went, for the log and {@code /skyeco wiki publish}.
  *
  * @param outcome  what happened
  * @param sent     how many files were written

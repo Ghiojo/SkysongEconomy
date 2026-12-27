@@ -12,7 +12,7 @@ import java.util.Optional;
 
 /**
  * The node files currently loaded: random tables, farm types, farm resources and calendar modifiers.
- * {@code /se node reload} swaps in freshly read files, and nodes look their table or type up here
+ * {@code /skyeco node reload} swaps in freshly read files, and nodes look their table or type up here
  * on every use, so they never keep an old one.
  */
 public final class NodeTables implements NodeSources {

@@ -14,7 +14,7 @@ import java.util.Optional;
  * @param randomType the random table's booster {@code type}; empty on a farm node
  * @param resource   what is planted in a farm node; empty on a random node or an empty farm
  * @param enabled    whether calendar modifiers apply to the node at all; staff turn them off with
- *                   {@code /se node setmodifiers}
+ *                   {@code /skyeco node setmodifiers}
  */
 public record NodeFacts(String nodeId, NodeKind kind, String source, Optional<String> randomType,
                         Optional<String> resource, boolean enabled) {

@@ -1,6 +1,6 @@
 # Commands and permissions
 
-Everything is under `/se` (aliases: `/skysongeconomy`, `/seconomy`, `/seco`, `/skye`). Every command tab-completes
+Everything is under `/skyeco` (aliases: `/skysongeconomy`, `/seconomy`, `/seco`, `/skye`). It was `/se` until CMI took that name. Every command tab-completes
 its arguments.
 
 Notation: `<required>`, `[optional]`, `a|b` means one of them. `<player> [profile]` names a character: the player
@@ -9,23 +9,23 @@ character they are playing now.
 
 ## How the tree works
 
-`commands/SkysongEconomyCommand` is the Bukkit executor. It hands every call to a root `CommandGroup` named `se`.
+`commands/SkysongEconomyCommand` is the Bukkit executor. It hands every call to a root `CommandGroup` named `skyeco`.
 A `CommandGroup` checks its children's permissions, prints usage when the word is missing or unknown, and completes
 child names (only the ones the sender may use). A group's own permission applies to everything under it, and each
 child may add a stricter one.
 
 | Group | Class | Group permission |
 | --- | --- | --- |
-| `/se ledger` | `commands/ledger/LedgerCommand` | `skysongeconomy.ledger` |
-| `/se good` | `commands/good/GoodCommand` | `skysongeconomy.good` |
-| `/se business` | `commands/business/BusinessCommand` | `skysongeconomy.business` |
-| `/se tokens` | `commands/tokens/TokensCommand` | `skysongeconomy.tokens` |
-| `/se modifier` | `commands/modifier/ModifierCommand` | `skysongeconomy.modifiers` |
-| `/se node` | `commands/node/NodeCommand` | `skysongeconomy.nodes` |
+| `/skyeco ledger` | `commands/ledger/LedgerCommand` | `skysongeconomy.ledger` |
+| `/skyeco good` | `commands/good/GoodCommand` | `skysongeconomy.good` |
+| `/skyeco business` | `commands/business/BusinessCommand` | `skysongeconomy.business` |
+| `/skyeco tokens` | `commands/tokens/TokensCommand` | `skysongeconomy.tokens` |
+| `/skyeco modifier` | `commands/modifier/ModifierCommand` | `skysongeconomy.modifiers` |
+| `/skyeco node` | `commands/node/NodeCommand` | `skysongeconomy.nodes` |
 
 `business`, `tokens` and `modifier` only exist while the business system is on; `node` only while nodes are on.
 
-## `/se ledger`: the price database
+## `/skyeco ledger`: the price database
 
 | Command | Extra permission | Does |
 | --- | --- | --- |
@@ -34,14 +34,14 @@ child may add a stricter one.
 | `add [materialId] <expression>` | `skysongeconomy.ledger.add` | Sets a base value |
 | `remove [materialId]` | `skysongeconomy.ledger.remove` | Removes one, unless another item uses it |
 
-## `/se good`: good types
+## `/skyeco good`: good types
 
 | Command | Extra permission | Does |
 | --- | --- | --- |
 | `add [materialId] <goodType>` | `skysongeconomy.good.manage` | Tags an item (the held item without an id) |
 | `remove [materialId] <goodType>` | `skysongeconomy.good.manage` | Removes the tag |
 
-## `/se business`
+## `/skyeco business`
 
 "Owner or staff" commands check that the sender's active character owns the business, or that they have
 `skysongeconomy.business.admin`.
@@ -78,7 +78,7 @@ child may add a stricter one.
 | `bench list <id>` | `skysongeconomy.business.bench` | The business's benches: type, block, who and when (also from the console) |
 | `bench reloadyields` | `skysongeconomy.business.bench` | Reads `businesses/craft-yields.yml` again; warnings go to the console (also from the console; SkysongCrafting 1.2.0+) |
 
-## `/se tokens`: Gathering Tokens
+## `/skyeco tokens`: Gathering Tokens
 
 | Command | Permission | Does |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ child may add a stricter one.
 | `remove <player> <amount> [profile]` | `skysongeconomy.tokens.admin` | Removes; refused below 0 |
 | `set <player> <amount> [profile]` | `skysongeconomy.tokens.admin` | Sets (0 or more) |
 
-## `/se modifier`: price modifiers
+## `/skyeco modifier`: price modifiers
 
 | Command | Permission |
 | --- | --- |
@@ -100,7 +100,7 @@ child may add a stricter one.
 Targets: `global`, `business:<id>`, `ledger:<id>`, `good-type:<type>`, `item:<material_id>`. Details in
 [Prices](04-prices.md#price-modifiers-se-modifier).
 
-## `/se node`: gathering nodes (all staff)
+## `/skyeco node`: gathering nodes (all staff)
 
 | Command | Does |
 | --- | --- |
@@ -118,7 +118,7 @@ Targets: `global`, `business:<id>`, `ledger:<id>`, `good-type:<type>`, `item:<ma
 | `modifiers [id]` | Today's IC date and the calendar modifiers on, or the ones on one node (needs SkysongCalendar) |
 | `reload` | Reads the node files again |
 
-## `/se upkeep`: NPC upkeep (all staff)
+## `/skyeco upkeep`: NPC upkeep (all staff)
 
 Commands without an id act on the NPC you look at, within 8 blocks. See [NPC upkeep](14-npc-upkeep.md).
 
@@ -129,7 +129,7 @@ Commands without an id act on the NPC you look at, within 8 blocks. See [NPC upk
 | `set <profile\|none\|template>` | Gives it a profile by hand, takes its upkeep away, or lets its template decide |
 | `mark <maintained\|unmaintained>` | Sets its state; maintained restarts the timer |
 
-## `/se claim`: SkysongClaims Claims
+## `/skyeco claim`: SkysongClaims Claims
 
 Only there when SkysongClaims is installed. Claim ids are SkysongClaims' (`rose_house`). Prices are price expressions,
 usually a plain number. See [Claims](15-claims.md).
@@ -144,7 +144,7 @@ usually a plain number. See [Claims](15-claims.md).
 | `list` | `skysongeconomy.claims.admin` | Every Claim SkysongEconomy has on sale, with its price |
 | `buy [claim]` | `skysongeconomy.claims.buy` | Shows what the Claim (named, or the one you stand in) costs and buys it when you confirm. The Buy button on a Claim sign does the same |
 
-## `/se pier`: receiving piers (all staff)
+## `/skyeco pier`: receiving piers (all staff)
 
 Permission `skysongeconomy.piers.admin`. See [Import piers](16-import-piers.md).
 
@@ -158,19 +158,19 @@ Permission `skysongeconomy.piers.admin`. See [Import piers](16-import-piers.md).
 | `modifier remove <pier> <modifier>` | Removes one set by a command or plugin (one from `piers.yml` can only be replaced) |
 | `reload` | Reads `piers.yml` again; changes made by commands and plugins stay |
 
-## `/se history`: the economy journal (staff)
+## `/skyeco history`: the economy journal (staff)
 
 Permission `skysongeconomy.history`. Only there while the [economy journal](17-economy-journal.md) is on.
 
 | Command | What it does |
 | --- | --- |
-| `/se history [page]` | The newest records, ten a page: real time, IC date, kind, who, business, items and money |
-| `/se history business <id> [page]` | Only that business's records |
-| `/se history pier <id> [page]` | Only imports to that pier |
-| `/se history player <name> [page]` | Records the player did, or paid or received money in (their characters' records too) |
-| `/se history kind <kind> [page]` | Only one record kind, such as `import-ordered` or `claim-bought` (tab completes) |
+| `/skyeco history [page]` | The newest records, ten a page: real time, IC date, kind, who, business, items and money |
+| `/skyeco history business <id> [page]` | Only that business's records |
+| `/skyeco history pier <id> [page]` | Only imports to that pier |
+| `/skyeco history player <name> [page]` | Records the player did, or paid or received money in (their characters' records too) |
+| `/skyeco history kind <kind> [page]` | Only one record kind, such as `import-ordered` or `claim-bought` (tab completes) |
 
-## `/se wiki publish`: wiki prices (staff)
+## `/skyeco wiki publish`: wiki prices (staff)
 
 Permission `skysongeconomy.wiki.publish`. Publishes the [wiki prices](18-wiki-prices.md) to GitHub now, without
 waiting for the minute after the last price change, and says how it went. With publishing off in `wiki-prices.yml`
@@ -182,28 +182,28 @@ All are declared in `src/main/resources/plugin.yml`.
 
 | Permission | Default | Allows |
 | --- | --- | --- |
-| `skysongeconomy.good` | everyone | The `/se good` group |
-| `skysongeconomy.good.manage` | op | `/se good add` and `remove` |
-| `skysongeconomy.ledger` | op | `/se ledger view` and `list` |
-| `skysongeconomy.ledger.add` | op | `/se ledger add` |
-| `skysongeconomy.ledger.remove` | op | `/se ledger remove` |
-| `skysongeconomy.business` | everyone | `/se business`; owners can manage only their own businesses |
+| `skysongeconomy.good` | everyone | The `/skyeco good` group |
+| `skysongeconomy.good.manage` | op | `/skyeco good add` and `remove` |
+| `skysongeconomy.ledger` | op | `/skyeco ledger view` and `list` |
+| `skysongeconomy.ledger.add` | op | `/skyeco ledger add` |
+| `skysongeconomy.ledger.remove` | op | `/skyeco ledger remove` |
+| `skysongeconomy.business` | everyone | `/skyeco business`; owners can manage only their own businesses |
 | `skysongeconomy.business.admin` | op | Every business command on every business; staff options in business menus |
-| `skysongeconomy.business.bench` | op | `/se business bench`: tying SkysongCrafting benches to businesses |
+| `skysongeconomy.business.bench` | op | `/skyeco business bench`: tying SkysongCrafting benches to businesses |
 | `skysongeconomy.business.break` | op | Breaking business blocks (the business keeps its data until moved) |
-| `skysongeconomy.tokens` | everyone | `/se tokens balance` for yourself |
+| `skysongeconomy.tokens` | everyone | `/skyeco tokens balance` for yourself |
 | `skysongeconomy.tokens.admin` | op | Seeing and changing anyone's tokens |
-| `skysongeconomy.modifiers` | op | `/se modifier list` |
-| `skysongeconomy.modifiers.edit` | op | `/se modifier add`, `set`, `remove` |
-| `skysongeconomy.nodes` | op | Every `/se node` command, and breaking node blocks |
+| `skysongeconomy.modifiers` | op | `/skyeco modifier list` |
+| `skysongeconomy.modifiers.edit` | op | `/skyeco modifier add`, `set`, `remove` |
+| `skysongeconomy.nodes` | op | Every `/skyeco node` command, and breaking node blocks |
 | `skysongeconomy.nodes.tend-bypass` | op | Plant and take out primers at every farm node, whatever its owner and groups allow |
-| `skysongeconomy.upkeep.admin` | op | Every `/se upkeep` command |
-| `skysongeconomy.claims.admin` | op | `/se claim price` and `list`, and `sell`/`unsell` on any Claim for the server |
-| `skysongeconomy.claims.buy` | everyone | `/se claim buy` and the Buy button on Claim signs |
-| `skysongeconomy.claims.sell` | everyone | `/se claim sell` and `unsell` on your own Claims, and the Sell button on Claim signs |
-| `skysongeconomy.piers.admin` | op | Every `/se pier` command |
-| `skysongeconomy.history` | op | `/se history` |
-| `skysongeconomy.wiki.publish` | op | `/se wiki publish` |
+| `skysongeconomy.upkeep.admin` | op | Every `/skyeco upkeep` command |
+| `skysongeconomy.claims.admin` | op | `/skyeco claim price` and `list`, and `sell`/`unsell` on any Claim for the server |
+| `skysongeconomy.claims.buy` | everyone | `/skyeco claim buy` and the Buy button on Claim signs |
+| `skysongeconomy.claims.sell` | everyone | `/skyeco claim sell` and `unsell` on your own Claims, and the Sell button on Claim signs |
+| `skysongeconomy.piers.admin` | op | Every `/skyeco pier` command |
+| `skysongeconomy.history` | op | `/skyeco history` |
+| `skysongeconomy.wiki.publish` | op | `/skyeco wiki publish` |
 | `skysongeconomy.*` | op | All of the above |
 
 Players use most features through menus, not commands: right-click a business block or a node. Those menus check
@@ -215,6 +215,6 @@ marks a viewer as staff in business menus.
 1. Write a class implementing `SubCommand` (or extending the feature's base, such as `BusinessSubCommand`, which
    checks the argument count and turns a `BusinessException` into its message).
 2. Register it in the feature's group (`BusinessCommand`, `NodeCommand`, ...), or return a new group from the
-   feature's bootstrap so `SkysongEconomy.registerCommands` adds it under `/se`.
+   feature's bootstrap so `SkysongEconomy.registerCommands` adds it under `/skyeco`.
 3. Put every text it sends in `messages.yml`.
 4. If it needs a new permission, declare it in `plugin.yml` and add it to `skysongeconomy.*`.

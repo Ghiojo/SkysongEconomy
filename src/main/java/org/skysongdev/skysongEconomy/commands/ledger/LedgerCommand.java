@@ -8,7 +8,7 @@ import org.skysongdev.skysongEconomy.prices.PriceSettings;
 
 import java.util.logging.Logger;
 
-/** /se ledger: view and edit the base value of Skysong items. */
+/** /skyeco ledger: view and edit the base value of Skysong items. */
 public final class LedgerCommand extends CommandGroup {
     public LedgerCommand(PriceDatabase prices, PriceSettings settings, MaterialIdResolver materialIds,
                          Messenger messenger, Logger logger) {

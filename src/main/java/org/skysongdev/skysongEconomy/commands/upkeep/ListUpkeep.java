@@ -8,7 +8,7 @@ import org.skysongdev.skysongEconomy.upkeep.UpkeepState;
 import java.util.List;
 import java.util.Locale;
 
-/** /se upkeep list [unmaintained]: every NPC with an upkeep, or only the unmaintained ones, soonest cycle first. */
+/** /skyeco upkeep list [unmaintained]: every NPC with an upkeep, or only the unmaintained ones, soonest cycle first. */
 final class ListUpkeep extends UpkeepSubCommand {
     private static final String UNMAINTAINED = "unmaintained";
 

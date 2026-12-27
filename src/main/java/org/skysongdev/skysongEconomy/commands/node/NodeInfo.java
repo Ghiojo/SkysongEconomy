@@ -11,7 +11,7 @@ import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.comp
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se node info [id]: shows a node's kind, table, tier, owner, block and whether calendar modifiers
+ * /skyeco node info [id]: shows a node's kind, table, tier, owner, block and whether calendar modifiers
  * apply to it; without an id, the node looked at.
  */
 final class NodeInfo extends NodeSubCommand {

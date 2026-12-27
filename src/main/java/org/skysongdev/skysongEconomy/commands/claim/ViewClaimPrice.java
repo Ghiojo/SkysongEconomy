@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * /se claim price view &lt;claim&gt;: a Claim's asking price, the expression behind it and who set
+ * /skyeco claim price view &lt;claim&gt;: a Claim's asking price, the expression behind it and who set
  * it, then each modifier's share and what a buyer pays in total.
  */
 final class ViewClaimPrice extends ClaimSubCommand {

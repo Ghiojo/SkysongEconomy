@@ -6,7 +6,7 @@ import org.skysongdev.skysongEconomy.api.piers.Pier;
 
 import java.util.List;
 
-/** /se pier list: every pier, open or closed, with its loss chance for honest cargo and where it comes from. */
+/** /skyeco pier list: every pier, open or closed, with its loss chance for honest cargo and where it comes from. */
 final class ListPiers extends PierSubCommand {
     ListPiers(PierCommandSupport support) {
         super(support, "pier", "list", "", 0);

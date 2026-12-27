@@ -13,7 +13,7 @@ import java.util.UUID;
  * @param npc       the NPC's Citizens UUID
  * @param profile   the profile it follows, or {@code null} when staff took its upkeep away by
  *                  hand, which keeps its template from giving it one again
- * @param setByHand whether staff chose this with {@code /se upkeep set}, which wins over the template
+ * @param setByHand whether staff chose this with {@code /skyeco upkeep set}, which wins over the template
  * @param state     whether it is maintained
  * @param nextDue   when its next cycle comes; only counts while it is maintained
  * @param changed   when its state last changed, or it got this upkeep

@@ -27,7 +27,7 @@ Anything a player typed (names, material ids, shift messages) must be passed wit
 never inject MiniMessage tags. Text staff write in config files (ledger names, table names, node names) is passed
 with `Placeholder.parsed`, so its colours show.
 
-The older `Messenger.info/success/error(sender, text)` methods take the text itself; only `/se good` and the command
+The older `Messenger.info/success/error(sender, text)` methods take the text itself; only `/skyeco good` and the command
 group usage lines still use them.
 
 To add a text: add the key to `src/main/resources/messages.yml` and send it by key. Servers get it automatically.

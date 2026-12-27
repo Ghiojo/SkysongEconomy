@@ -44,7 +44,7 @@ import java.util.logging.Logger;
 
 /**
  * Gives businesses their modules: the module files in {@code modules/}, the picks per skill in
- * {@code businesses/modules.yml}, storage, the Modules button and the {@code /se business
+ * {@code businesses/modules.yml}, storage, the Modules button and the {@code /skyeco business
  * modules} and {@code clearmodule} commands, and the modules' effects: extra worker slots here,
  * NPC slots and benefits once {@link NpcFeature} runs. Off when businesses are disabled or
  * {@code businesses/modules.yml} can't be read; picked modules stay saved meanwhile.

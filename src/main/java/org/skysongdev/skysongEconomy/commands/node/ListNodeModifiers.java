@@ -16,7 +16,7 @@ import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.pars
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se node modifiers [id]: today's IC date and the calendar modifiers on, or, for one node, the
+ * /skyeco node modifiers [id]: today's IC date and the calendar modifiers on, or, for one node, the
  * ones hitting it today.
  */
 final class ListNodeModifiers extends NodeSubCommand {

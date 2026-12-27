@@ -49,7 +49,7 @@ public record ExportOffer(String id, String displayName, String icon, List<Strin
             }
         }
 
-        /** Any item of a good type (see {@code /se good}): {@code good-type: weapon}. */
+        /** Any item of a good type (see {@code /skyeco good}): {@code good-type: weapon}. */
         record GoodType(String goodType) implements Target {
             public GoodType {
                 Objects.requireNonNull(goodType, "goodType");

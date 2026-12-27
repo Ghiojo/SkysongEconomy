@@ -10,7 +10,7 @@ import org.skysongdev.skysongEconomy.wiki.PublishScheduler;
 import java.util.Optional;
 
 /**
- * {@code /se wiki publish}: publishes the wiki prices now, without waiting for the delay after the
+ * {@code /skyeco wiki publish}: publishes the wiki prices now, without waiting for the delay after the
  * last change, and says how it went.
  */
 public final class WikiPublishCommand implements SubCommand {

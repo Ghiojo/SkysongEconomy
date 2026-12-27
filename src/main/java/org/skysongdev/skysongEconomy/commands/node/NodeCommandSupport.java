@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** What the /se node commands share: the node service, the block a player looks at, and names for messages. */
+/** What the /skyeco node commands share: the node service, the block a player looks at, and names for messages. */
 final class NodeCommandSupport {
     /** Typed as the owner to make a node public. {@code #} can't appear in a business id. */
     static final String PUBLIC_OWNER = "#public";

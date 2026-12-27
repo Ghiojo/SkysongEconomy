@@ -17,7 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 
-/** What the /se upkeep commands share: the upkeep service, the NPC a player looks at, and text for messages. */
+/** What the /skyeco upkeep commands share: the upkeep service, the NPC a player looks at, and text for messages. */
 public final class UpkeepCommandSupport {
     final UpkeepService upkeep;
     final UpkeepNpcs npcs;

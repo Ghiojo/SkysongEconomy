@@ -2,15 +2,15 @@
 # without it this file is not used.
 #
 # Only NPCs registered here have an upkeep: those made from a template listed under templates,
-# and those staff give one by hand with /se upkeep set <profile> while looking at them.
-# /se upkeep set none takes it away whatever the template says; /se upkeep set template undoes
+# and those staff give one by hand with /skyeco upkeep set <profile> while looking at them.
+# /skyeco upkeep set none takes it away whatever the template says; /skyeco upkeep set template undoes
 # either.
 #
 # Every cycle the NPC eats its profile's cost from the items players stocked in it. It is all
 # or nothing: if any entry of the cost is short, nothing is taken and the NPC becomes
 # Unmaintained. An unmaintained NPC still works exactly as before (staff decide what it means),
 # but it eats nothing more until it is maintained again: through the NPC item's crafting
-# repair, or /se upkeep mark maintained. Its next cycle then comes one full cycle later.
+# repair, or /skyeco upkeep mark maintained. Its next cycle then comes one full cycle later.
 # Cycles count real time, also while the server is off and while the NPC is picked up.
 
 # How often, in seconds, cycles that are due are settled.
@@ -26,7 +26,7 @@ name-line-height: 0.2
 #   slots  how many slots the NPC's upkeep stock has: 9, 18, 27, 36, 45 or 54 (default 9)
 #   cost   what each cycle eats. Each entry is either
 #            {item: <material_id>, amount: N}        one SkysongItems item, or
-#            {good-type: <category>, amount: N}      any item of an item category (/se good)
+#            {good-type: <category>, amount: N}      any item of an item category (/skyeco good)
 #          Entries are paid in the order written and one item pays only one entry, so list
 #          single items before the categories they belong to.
 profiles: {}

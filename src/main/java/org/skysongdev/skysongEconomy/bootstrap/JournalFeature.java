@@ -63,7 +63,7 @@ public final class JournalFeature implements AutoCloseable {
      * the default: record everything, forever.
      *
      * @param businesses the business system, for business and ledger names; empty when businesses are off
-     * @param wallet     how {@code /se history} writes amounts of money
+     * @param wallet     how {@code /skyeco history} writes amounts of money
      */
     public static JournalFeature start(JavaPlugin plugin, YamlFiles configFiles, DatabaseSettings database,
                                        CalendarClock calendar, Optional<BusinessSystem> businesses,
@@ -128,7 +128,7 @@ public final class JournalFeature implements AutoCloseable {
         return journal;
     }
 
-    /** @return the {@code /se history} command; none while the journal is off */
+    /** @return the {@code /skyeco history} command; none while the journal is off */
     public List<SubCommand> commands() {
         return commands;
     }

@@ -19,7 +19,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
- * /se claim: pricing, selling and buying SkysongClaims Claims. The group itself needs no
+ * /skyeco claim: pricing, selling and buying SkysongClaims Claims. The group itself needs no
  * permission, since players buy and resell through it; staff-only commands need {@link #ADMIN}.
  */
 public final class ClaimCommand extends CommandGroup {
@@ -35,7 +35,7 @@ public final class ClaimCommand extends CommandGroup {
      *
      * @param characters players' characters, which own Claims
      * @param buying     the buying confirmation, or {@code null} when menus are off because businesses are disabled
-     * @param claimAt    finds the Claim at a spot, for {@code /se claim buy} without a Claim
+     * @param claimAt    finds the Claim at a spot, for {@code /skyeco claim buy} without a Claim
      * @param listed     told when an owner put a Claim on sale, with what it sells for, to tell the other owners
      */
     public record Services(ClaimSales sales, ClaimPricing pricing, ClaimGateway claims, Wallet wallet,

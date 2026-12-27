@@ -60,7 +60,7 @@ import java.util.logging.Logger;
  * Gives NPCs their upkeep: the profiles in {@code npc-upkeep.yml}, storage of each NPC's upkeep
  * and stock, settling cycles every {@code check-every} seconds, the Upkeep button and chest on
  * the SkysongNPCs menu, the {@code unmaintained} trait on NPC items and its repair, the red lines
- * under unmaintained NPCs' names and sheets, and the {@code /se upkeep} commands. Needs SkysongNPCs (and Citizens, which SkysongNPCs is built on), but not businesses:
+ * under unmaintained NPCs' names and sheets, and the {@code /skyeco upkeep} commands. Needs SkysongNPCs (and Citizens, which SkysongNPCs is built on), but not businesses:
  * any NPC can have an upkeep. Off without them, or while {@code npc-upkeep.yml} can't be read;
  * saved upkeeps stay saved meanwhile.
  */
@@ -214,7 +214,7 @@ public final class UpkeepFeature implements AutoCloseable {
         return new UpkeepFeature(null, List.of(), List.of(), logger);
     }
 
-    /** @return the {@code /se upkeep} command, or none when upkeep is off */
+    /** @return the {@code /skyeco upkeep} command, or none when upkeep is off */
     public List<SubCommand> commands() {
         return commands;
     }

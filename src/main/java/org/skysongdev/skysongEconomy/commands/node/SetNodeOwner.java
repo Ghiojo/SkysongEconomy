@@ -9,7 +9,7 @@ import java.util.List;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se node setowner &lt;id&gt; &lt;business|#public&gt;: staff give a node to a business, whose owner and
+ * /skyeco node setowner &lt;id&gt; &lt;business|#public&gt;: staff give a node to a business, whose owner and
  * workers then gather there for Harvest Tokens, or make it public for everyone.
  */
 final class SetNodeOwner extends NodeSubCommand {

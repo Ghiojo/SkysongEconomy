@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * What the /se business commands share: finding players' characters (through
+ * What the /skyeco business commands share: finding players' characters (through
  * {@link CharacterArguments}), the block a player is looking at, and who may manage a business.
  * Each lookup that fails tells the sender why.
  */
@@ -58,7 +58,7 @@ final class BusinessCommandSupport {
         changeReports.forEach(report -> report.report(sender, business));
     }
 
-    /** Adds something a feature shows after {@code /se business info}, such as the business's modules. */
+    /** Adds something a feature shows after {@code /skyeco business info}, such as the business's modules. */
     void addInfoReport(ChangeReport report) {
         infoReports.add(report);
     }

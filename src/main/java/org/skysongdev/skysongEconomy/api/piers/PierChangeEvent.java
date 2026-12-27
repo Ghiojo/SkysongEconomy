@@ -8,8 +8,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A pier was created, changed or removed: through {@link Piers}, a {@code /se pier} command, or
- * {@code /se pier reload}. Fired on the main thread after the change was saved. It can't be cancelled.
+ * A pier was created, changed or removed: through {@link Piers}, a {@code /skyeco pier} command, or
+ * {@code /skyeco pier reload}. Fired on the main thread after the change was saved. It can't be cancelled.
  */
 public final class PierChangeEvent extends Event {
     private static final HandlerList HANDLERS = new HandlerList();

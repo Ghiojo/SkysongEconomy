@@ -21,7 +21,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * {@code /se history [business <id> | pier <id> | player <name> | kind <kind>] [page]}: the economy
+ * {@code /skyeco history [business <id> | pier <id> | player <name> | kind <kind>] [page]}: the economy
  * journal, ten records a page, newest first.
  */
 public final class HistoryCommand implements SubCommand {
@@ -66,7 +66,7 @@ public final class HistoryCommand implements SubCommand {
         }
         journal.query(request.query()).whenComplete((records, failure) -> {
             if (failure != null) {
-                logger.log(Level.SEVERE, "/se history could not read the economy journal", failure);
+                logger.log(Level.SEVERE, "/skyeco history could not read the economy journal", failure);
                 messenger.send(sender, "history.failed");
                 return;
             }

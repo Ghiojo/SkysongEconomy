@@ -47,15 +47,15 @@ Only NPCs registered for it:
   from that template has the profile, business NPCs included (they are made from the template their skill names
   in `businesses/npcs.yml`). Templates are matched without case, and the list is applied again on every check, so new NPCs from a listed
   template get their upkeep within `check-every` seconds.
-- **By hand**: staff look at the NPC and run `/se upkeep set <profile>`. A profile set by hand wins over the
-  template's. `/se upkeep set none` takes the upkeep away whatever the template says, and `/se upkeep set
+- **By hand**: staff look at the NPC and run `/skyeco upkeep set <profile>`. A profile set by hand wins over the
+  template's. `/skyeco upkeep set none` takes the upkeep away whatever the template says, and `/skyeco upkeep set
   template` lets the template decide again.
 
 A **profile** says how long a cycle lasts (`every`), how big the Upkeep chest is (`slots`) and what each cycle
 costs (`cost`). See `npc-upkeep.yml` in the [configuration reference](09-configuration-reference.md).
 
 Each cost entry is either one item by its `material_id` (`item:`) or any item of a good type (`good-type:`, the
-item categories of `/se good`). A cycle can ask for several entries. Entries are paid in the order written and one
+item categories of `/skyeco good`). A cycle can ask for several entries. Entries are paid in the order written and one
 item pays only one entry, so put single items before the categories they belong to.
 
 ## The cycle
@@ -159,10 +159,10 @@ All need `skysongeconomy.upkeep.admin`. Commands on "the NPC" act on the one you
 
 | Command | Does |
 | --- | --- |
-| `/se upkeep list [unmaintained]` | Every NPC with an upkeep: profile, state, next cycle |
-| `/se upkeep info` | The NPC's profile (and whether it came from its template or by hand), state, cost per cycle, next cycle, and how many cycles the stock covers |
-| `/se upkeep set <profile\|none\|template>` | Gives the NPC a profile by hand, takes its upkeep away, or lets its template decide |
-| `/se upkeep mark <maintained\|unmaintained>` | Sets the state (cause `STAFF`); maintained restarts the timer, as a repair does |
+| `/skyeco upkeep list [unmaintained]` | Every NPC with an upkeep: profile, state, next cycle |
+| `/skyeco upkeep info` | The NPC's profile (and whether it came from its template or by hand), state, cost per cycle, next cycle, and how many cycles the stock covers |
+| `/skyeco upkeep set <profile\|none\|template>` | Gives the NPC a profile by hand, takes its upkeep away, or lets its template decide |
+| `/skyeco upkeep mark <maintained\|unmaintained>` | Sets the state (cause `STAFF`); maintained restarts the timer, as a repair does |
 
 ## Adding to it
 

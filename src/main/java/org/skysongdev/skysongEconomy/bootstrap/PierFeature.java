@@ -26,7 +26,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Receiving piers: {@code piers.yml}, piers plugins create, and the {@code /se pier} commands.
+ * Receiving piers: {@code piers.yml}, piers plugins create, and the {@code /skyeco pier} commands.
  * The {@link Piers} service is registered with Bukkit's services manager so other plugins can
  * {@code load(Piers.class)} it, and every change fires {@link PierChangeEvent}.
  */
@@ -95,7 +95,7 @@ public final class PierFeature implements AutoCloseable {
         return piers;
     }
 
-    /** @return the {@code /se pier} command */
+    /** @return the {@code /skyeco pier} command */
     public List<SubCommand> commands() {
         return commands;
     }

@@ -11,7 +11,7 @@ import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.comp
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business npcs &lt;id&gt;: the business's NPC slots and NPCs, for its owner and staff. NPCs
+ * /skyeco business npcs &lt;id&gt;: the business's NPC slots and NPCs, for its owner and staff. NPCs
  * are numbered from 1, oldest first; {@code dismissnpc} takes that number.
  */
 final class ListBusinessNpcs extends BusinessSubCommand {

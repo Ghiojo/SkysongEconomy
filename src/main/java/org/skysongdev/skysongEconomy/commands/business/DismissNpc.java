@@ -14,8 +14,8 @@ import java.util.stream.IntStream;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business dismissnpc &lt;id&gt; &lt;npc&gt;: staff remove one of a business's NPCs for good
- * and free its slot. The NPC is named by its number in {@code /se business npcs}, or by its
+ * /skyeco business dismissnpc &lt;id&gt; &lt;npc&gt;: staff remove one of a business's NPCs for good
+ * and free its slot. The NPC is named by its number in {@code /skyeco business npcs}, or by its
  * SkysongNPCs id.
  */
 final class DismissNpc extends BusinessSubCommand {

@@ -2,9 +2,9 @@
 
 Three things decide what an import costs or an export pays:
 
-1. the **price database**: each Skysong item's base value, set with `/se ledger`;
+1. the **price database**: each Skysong item's base value, set with `/skyeco ledger`;
 2. the **price expression** written in the ledger for that import or export, which may use `{base}`;
-3. the **price modifiers** that apply, set with `/se modifier`.
+3. the **price modifiers** that apply, set with `/skyeco modifier`.
 
 The result is truncated to the decimals in `prices.yml`. This page explains each part. How ledgers use them is in
 [Economy and Logistics](06-economy-and-logistics.md).
@@ -47,7 +47,7 @@ decimals: 1    # 0 to 4
 Prices are **truncated, never rounded**, wherever players see or pay them: with 1 decimal, 4.09 becomes 4.0
 (`PriceSettings.truncate`). Values inside a calculation stay exact until the end.
 
-## The price database: `/se ledger`
+## The price database: `/skyeco ledger`
 
 Each item's base value is itself an expression, so items can follow each other: a sword can be
 `{item:steel_ingot} * 2 + 1`, and changing steel changes the sword at once (values are worked out when asked,
@@ -64,14 +64,14 @@ before expressions existed only have `cost`, which is read as a plain number.
 
 | Command | Permission | What it does |
 | --- | --- | --- |
-| `/se ledger view [materialId]` | `skysongeconomy.ledger` | Shows an item's value and the expression behind it. Without an id, the held item. |
-| `/se ledger list` | `skysongeconomy.ledger` | Every base value, alphabetically; broken entries are marked. |
-| `/se ledger add [materialId] <expression>` | `skysongeconomy.ledger.add` | Sets a base value. The first word is taken as the id when there is more than one word and it looks like an id (starts with a letter, no expression characters); otherwise the held item's id is used. |
-| `/se ledger remove [materialId]` | `skysongeconomy.ledger.remove` | Removes a base value, unless another item uses it. |
+| `/skyeco ledger view [materialId]` | `skysongeconomy.ledger` | Shows an item's value and the expression behind it. Without an id, the held item. |
+| `/skyeco ledger list` | `skysongeconomy.ledger` | Every base value, alphabetically; broken entries are marked. |
+| `/skyeco ledger add [materialId] <expression>` | `skysongeconomy.ledger.add` | Sets a base value. The first word is taken as the id when there is more than one word and it looks like an id (starts with a letter, no expression characters); otherwise the held item's id is used. |
+| `/skyeco ledger remove [materialId]` | `skysongeconomy.ledger.remove` | Removes a base value, unless another item uses it. |
 
-Example: `/se ledger add steel_ingot 4`, then `/se ledger add steel_sword {item:steel_ingot} * 2 + 1`.
+Example: `/skyeco ledger add steel_ingot 4`, then `/skyeco ledger add steel_sword {item:steel_ingot} * 2 + 1`.
 
-## Good types: `/se good`
+## Good types: `/skyeco good`
 
 A good type is a tag such as `weapon` or `food` on a material id (`good_types` table, cached in memory by
 `data/database/CachedGoodTypes`). Good types are used by category exports (sell "any weapon") and by
@@ -82,13 +82,13 @@ Other plugins read base values and good types through `api.items.ItemCatalog` (s
 
 | Command | Permission | What it does |
 | --- | --- | --- |
-| `/se good add [materialId] <goodType>` | `skysongeconomy.good.manage` | Tags an item. Without an id, the held item. |
-| `/se good remove [materialId] <goodType>` | `skysongeconomy.good.manage` | Removes the tag. |
+| `/skyeco good add [materialId] <goodType>` | `skysongeconomy.good.manage` | Tags an item. Without an id, the held item. |
+| `/skyeco good remove [materialId] <goodType>` | `skysongeconomy.good.manage` | Removes the tag. |
 
 The group needs `skysongeconomy.good` (default: everyone). There is no list command yet; these two commands
 still use hard-coded texts instead of `messages.yml`.
 
-## Price modifiers: `/se modifier`
+## Price modifiers: `/skyeco modifier`
 
 A modifier is a signed amount on a **target**, such as a port tax of +10% on one ledger. Trades take
 **percentages**; SkysongClaims Claims also take **flat amounts** of money (see [Claims](15-claims.md)). Code:
@@ -161,20 +161,20 @@ rules: [Economy and Logistics](06-economy-and-logistics.md#tax-exempt-ledgers).
 
 | Command | Permission |
 | --- | --- |
-| `/se modifier list [target]` | `skysongeconomy.modifiers` |
-| `/se modifier add <type> <target> <amount> [for:<time>] [on:imports\|exports\|both\|claims] [name...]` | `skysongeconomy.modifiers.edit` |
-| `/se modifier set <type> <target> <amount> [for:<time>] [on:...] [name...]` | `skysongeconomy.modifiers.edit` |
-| `/se modifier remove <id>` | `skysongeconomy.modifiers.edit` |
+| `/skyeco modifier list [target]` | `skysongeconomy.modifiers` |
+| `/skyeco modifier add <type> <target> <amount> [for:<time>] [on:imports\|exports\|both\|claims] [name...]` | `skysongeconomy.modifiers.edit` |
+| `/skyeco modifier set <type> <target> <amount> [for:<time>] [on:...] [name...]` | `skysongeconomy.modifiers.edit` |
+| `/skyeco modifier remove <id>` | `skysongeconomy.modifiers.edit` |
 
 Examples:
 
 ```
-/se modifier add port_tax ledger:smugglers +10% for:7d Port tax
-/se modifier set festival global -15% on:both Harvest festival
-/se modifier add embargo good-type:weapon +50%
-/se modifier add district_tax claim-type:house +10% Harbour district tax
-/se modifier add registry_fee claim-type:house +50 Registry fee
-/se modifier remove m3
+/skyeco modifier add port_tax ledger:smugglers +10% for:7d Port tax
+/skyeco modifier set festival global -15% on:both Harvest festival
+/skyeco modifier add embargo good-type:weapon +50%
+/skyeco modifier add district_tax claim-type:house +10% Harbour district tax
+/skyeco modifier add registry_fee claim-type:house +50 Registry fee
+/skyeco modifier remove m3
 ```
 
 Other features (a future tax mechanic, for example) should call `PriceModifiers.add/set/remove` with their own

@@ -11,7 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reads the words of {@code /se modifier add|set}:
+ * Reads the words of {@code /skyeco modifier add|set}:
  * {@code <type> <target> <amount> [for:<time>] [on:imports|exports|both|claims] [display name...]}.
  * <p>
  * The amount is signed. With {@code %} it is a percentage, like {@code +10%} or {@code -5%};

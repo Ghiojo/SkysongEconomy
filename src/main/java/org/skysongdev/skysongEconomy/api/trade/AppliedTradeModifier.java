@@ -6,7 +6,7 @@ import java.util.Objects;
 /**
  * One price modifier that changed a trade's price, and how much money it added or took.
  *
- * @param id          the modifier's id, as {@code /se modifier list} shows it
+ * @param id          the modifier's id, as {@code /skyeco modifier list} shows it
  * @param type        its type key, such as {@code port_tax}
  * @param target      what it was set on, such as {@code global}, {@code ledger:smugglers} or {@code pier:north_dock}
  * @param percent     its signed percentage, such as 10 for +10%

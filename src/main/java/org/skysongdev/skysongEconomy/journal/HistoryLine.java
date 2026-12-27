@@ -14,7 +14,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * One record as a {@code /se history} line shows it. Every part is plain text except
+ * One record as a {@code /skyeco history} line shows it. Every part is plain text except
  * {@link #business}, which is the business's MiniMessage name.
  *
  * @param time     the real time, such as {@code 2026-11-24 12:00}

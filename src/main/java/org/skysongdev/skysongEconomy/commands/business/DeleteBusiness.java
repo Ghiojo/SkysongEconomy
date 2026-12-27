@@ -8,7 +8,7 @@ import java.util.List;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business delete &lt;id&gt; [confirm]: staff delete a business. Without {@code confirm} it
+ * /skyeco business delete &lt;id&gt; [confirm]: staff delete a business. Without {@code confirm} it
  * only explains what will happen, so a typo can't delete one.
  */
 final class DeleteBusiness extends BusinessSubCommand {

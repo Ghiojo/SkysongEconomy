@@ -10,7 +10,7 @@ The full agreed design is in the project's design file `claims-integration-desig
 | Part | State |
 | --- | --- |
 | Connecting to SkysongClaims | **Done** (this page) |
-| Claim prices and server listings (`/se claim price`, `sell`, `unsell`, `list`) | **Done** |
+| Claim prices and server listings (`/skyeco claim price`, `sell`, `unsell`, `list`) | **Done** |
 | Claim modifiers (`claim-type:`, `claim:`, `on:claims`, flat amounts) | **Done** |
 | The price on sign line 4 | **Done** |
 | Buying, and `ClaimPurchaseEvent` | **Done** |
@@ -60,7 +60,7 @@ name). The price stays here.
 
 ## Claim modifiers
 
-Claim modifiers are ordinary price modifiers (`/se modifier`, see [Prices](04-prices.md#price-modifiers-se-modifier))
+Claim modifiers are ordinary price modifiers (`/skyeco modifier`, see [Prices](04-prices.md#price-modifiers-se-modifier))
 with `on:claims`, on `global`, `claim-type:<type>` or `claim:<claim>`. They can be a percentage, raising or lowering
 the price (`+10%`, `-10%`), or a flat amount, which only raises it (`+50`). Trade modifiers (`on:imports`, `exports`, `both`) never change a
 Claim's price.
@@ -86,7 +86,7 @@ sale nobody is paid anyway. A Claim discounted to 0 is bought without taking any
 `claims.buy.confirm.share`).
 
 `ClaimQuote` holds the asking price, each `Share` (the modifier and its amount), the modifier total and the total.
-`/se claim price view` lists them, and `/se claim list` shows the total with the asking price.
+`/skyeco claim price view` lists them, and `/skyeco claim list` shows the total with the asking price.
 
 When businesses are disabled there are no modifiers, and a Claim costs its asking price.
 
@@ -129,7 +129,7 @@ kept in memory. What makes it write again:
 | A Claim changed type, or its sale changed in SkysongClaims | That Claim |
 | A modifier with `on:claims` added, replaced or removed | Every Claim on sale |
 | Such a modifier expires | Every Claim on sale, within a minute (expired modifiers are looked for once a minute) |
-| A base value set or removed with `/se ledger` | Every Claim on sale |
+| A base value set or removed with `/skyeco ledger` | Every Claim on sale |
 | SkysongEconomy starting, or SkysongClaims reloading | Every Claim with a price or on sale, always written |
 
 If a Claim on sale has a price that can't be worked out (it names an item whose base value was removed), its line
@@ -138,7 +138,7 @@ is left blank and the console says why.
 ## Buying
 
 Players buy a Claim SkysongEconomy has on sale with the **Buy** button in the Claim sign's menu (shown only on Claims
-we sell, with what it costs) or `/se claim buy [claim]` (the Claim named, or the one they stand in). Permission
+we sell, with what it costs) or `/skyeco claim buy [claim]` (the Claim named, or the one they stand in). Permission
 `skysongeconomy.claims.buy`, default everyone. Buying uses the business menus, so it is off while businesses are
 disabled (the console says so).
 
@@ -163,7 +163,7 @@ A server sale pays nobody: the money leaves the economy. A plugin that wants to 
 
 ## Reselling
 
-Owners sell their own Claim with the **Sell** button in the Claim sign's menu or `/se claim sell <claim> <price>`
+Owners sell their own Claim with the **Sell** button in the Claim sign's menu or `/skyeco claim sell <claim> <price>`
 (permission `skysongeconomy.claims.sell`, default everyone). The button asks for the price in chat, then shows a
 confirmation: what they ask, that it is shared between the Claim's owners, and that modifiers may make the buyer pay
 more. Rules (`ClaimSales.listByOwner`, `unsellByOwner`):
@@ -172,7 +172,7 @@ more. Rules (`ClaimSales.listByOwner`, `unsellByOwner`):
 - The price asked becomes the Claim's price (`set_by` is the character). It stays after the sale, so if the new
   owners ever leave, the Claim goes back on sale at it for the server.
 - Any owner can list the whole Claim; listing again changes the price. The other owners are told at once if online,
-  and every time they join while it stays on sale. **Any owner** can take it off sale (`/se claim unsell` or the same
+  and every time they join while it stays on sale. **Any owner** can take it off sale (`/skyeco claim unsell` or the same
   button, which then reads "Take it off sale"). Staff can take any Claim off sale.
 - The listing is kept in `claim_listings` (`ClaimListings`). A Claim on sale without one is a server sale.
 - If every owner leaves while it is listed, the listing is dropped and the Claim stays on sale, for the server.

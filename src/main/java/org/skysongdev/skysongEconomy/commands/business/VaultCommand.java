@@ -12,7 +12,7 @@ import java.util.Locale;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business vault &lt;id&gt; [collect]: the owner or staff see what the vault holds; with
+ * /skyeco business vault &lt;id&gt; [collect]: the owner or staff see what the vault holds; with
  * {@code collect}, it is paid to the owner. Staff collecting still pays the owner, except on a
  * server-owned business, where it pays the staff member who collects (so the console can't).
  */

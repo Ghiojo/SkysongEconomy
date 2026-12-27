@@ -11,7 +11,7 @@ import java.util.SortedSet;
 
 /**
  * Reads what SkysongEconomy knows about Skysong items: their base values from the price database
- * ({@code /se ledger}) and their good types ({@code /se good}, the item categories such as
+ * ({@code /skyeco ledger}) and their good types ({@code /skyeco good}, the item categories such as
  * {@code weapon} or {@code food}). Read-only. Registered with Bukkit's services manager while the
  * plugin is enabled:
  *

@@ -8,7 +8,7 @@
 #
 # The owner creates the NPCs from the business menu, and so can any access group with the
 # manage-npcs permission (see access.yml). Only staff can remove one, with
-# /se business dismissnpc. When a business has more NPCs than slots (a lower tier, a cleared
+# /skyeco business dismissnpc. When a business has more NPCs than slots (a lower tier, a cleared
 # skill pick, a lower number here) its newest NPCs are removed.
 
 # Where a new NPC appears:
@@ -27,7 +27,7 @@ spawn-radius: 3
 # follow, look, wardrobe-edit, inventory-edit, equipment-edit, rename, skin, appearance,
 # choose, pickup, manage) or presets from SkysongNPCs' config.yml. The owner always may do
 # everything. Owners change this per group under NPCs > NPC permissions in the business menu,
-# or with /se business npcaccess; so can any group with the edit-npc-access permission.
+# or with /skyeco business npcaccess; so can any group with the edit-npc-access permission.
 default-access:
   workers: [info, stats-view, abilities-view, inventory-view, equipment-view, teleport, follow, look]
   everyone: []

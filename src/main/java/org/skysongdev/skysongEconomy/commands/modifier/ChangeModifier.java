@@ -16,7 +16,7 @@ import java.util.Locale;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se modifier add|set &lt;type&gt; &lt;target&gt; &lt;amount&gt; [for:&lt;time&gt;] [on:&lt;imports|exports|both|claims&gt;] [name...].
+ * /skyeco modifier add|set &lt;type&gt; &lt;target&gt; &lt;amount&gt; [for:&lt;time&gt;] [on:&lt;imports|exports|both|claims&gt;] [name...].
  * The amount is a percentage with {@code %} ({@code +10%}) or, for Claims, a flat amount ({@code +50}).
  * {@code add} refuses a second modifier of the same type on a target; {@code set} replaces it.
  */
@@ -58,7 +58,7 @@ final class ChangeModifier implements SubCommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (args.length < ModifierArguments.REQUIRED) {
-            messenger.send(sender, "command.usage", unparsed("usage", "/se modifier " + name() + " " + usage()));
+            messenger.send(sender, "command.usage", unparsed("usage", "/skyeco modifier " + name() + " " + usage()));
             return;
         }
         try {

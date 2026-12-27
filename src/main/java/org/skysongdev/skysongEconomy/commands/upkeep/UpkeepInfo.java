@@ -12,7 +12,7 @@ import org.skysongdev.skysongEconomy.upkeep.UpkeepStock;
 import java.util.Optional;
 import java.util.UUID;
 
-/** /se upkeep info: the upkeep of the NPC the sender looks at. */
+/** /skyeco upkeep info: the upkeep of the NPC the sender looks at. */
 final class UpkeepInfo extends UpkeepSubCommand {
     /** The most cycles {@code info} counts the stock for. */
     static final int MAX_CYCLES_SHOWN = 99;

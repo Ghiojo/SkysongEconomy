@@ -8,7 +8,7 @@ import java.util.List;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business move &lt;id&gt;: the owner or staff move a business to the block they look at.
+ * /skyeco business move &lt;id&gt;: the owner or staff move a business to the block they look at.
  * This also places a business whose block staff broke.
  */
 final class MoveBusiness extends BusinessSubCommand {

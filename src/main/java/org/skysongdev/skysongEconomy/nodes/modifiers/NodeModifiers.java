@@ -67,7 +67,7 @@ public final class NodeModifiers {
 
     /**
      * @return the modifiers that would hit a harvest at {@code tier} on that node at that moment,
-     *         such as for {@code /se node odds}; none when the node has them turned off
+     *         such as for {@code /skyeco node odds}; none when the node has them turned off
      */
     public ActiveModifiers activeFor(NodeFacts node, int tier, CalendarMoment moment) {
         Optional<CalendarNames> names = calendar.names();

@@ -8,7 +8,7 @@ import java.util.List;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business hire &lt;id&gt; &lt;player&gt; [profile]: the owner or staff hire a character. Without
+ * /skyeco business hire &lt;id&gt; &lt;player&gt; [profile]: the owner or staff hire a character. Without
  * a profile, the character the player is playing now is hired.
  */
 final class HireWorker extends BusinessSubCommand {

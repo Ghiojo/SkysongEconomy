@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Which good types (tags such as {@code weapon}, set with {@code /se good}) each item has. */
+/** Which good types (tags such as {@code weapon}, set with {@code /skyeco good}) each item has. */
 @FunctionalInterface
 public interface GoodTypes {
     /** @return the good types of that item, empty when it has none */

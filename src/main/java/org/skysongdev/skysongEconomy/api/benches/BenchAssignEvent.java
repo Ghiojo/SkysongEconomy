@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A bench was tied to a business, through {@link BusinessBenches} or {@code /se business bench assign}.
+ * A bench was tied to a business, through {@link BusinessBenches} or {@code /skyeco business bench assign}.
  * Fired on the main thread after it was saved. It can't be cancelled.
  */
 public final class BenchAssignEvent extends Event {

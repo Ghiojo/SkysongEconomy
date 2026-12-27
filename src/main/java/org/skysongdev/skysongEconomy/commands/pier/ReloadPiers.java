@@ -6,7 +6,7 @@ import org.bukkit.command.CommandSender;
 import java.util.function.IntSupplier;
 
 /**
- * /se pier reload: reads {@code piers.yml} again. Changes made through the API or commands stay.
+ * /skyeco pier reload: reads {@code piers.yml} again. Changes made through the API or commands stay.
  * Broken piers are skipped with a console warning and the rest still load.
  */
 final class ReloadPiers extends PierSubCommand {

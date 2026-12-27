@@ -22,7 +22,7 @@ import org.skysongdev.skysongEconomy.commands.CommandGroup;
 import org.skysongdev.skysongEconomy.messaging.Messenger;
 
 /**
- * /se business: creating and managing businesses. Staff commands need
+ * /skyeco business: creating and managing businesses. Staff commands need
  * {@code skysongeconomy.business.admin}; owner commands check ownership themselves.
  */
 import java.util.function.Function;
@@ -120,7 +120,7 @@ public final class BusinessCommand extends CommandGroup {
     }
 
     /**
-     * Craft yield bonuses, as {@code /se business bench} shows and reloads them.
+     * Craft yield bonuses, as {@code /skyeco business bench} shows and reloads them.
      *
      * @param service the bonuses
      * @param skills  skill names

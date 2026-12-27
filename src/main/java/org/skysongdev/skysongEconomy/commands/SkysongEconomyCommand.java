@@ -15,18 +15,18 @@ import org.skysongdev.skysongEconomy.prices.PriceSettings;
 import java.util.List;
 import java.util.logging.Logger;
 
-/** The /se command. Bukkit entry point that hands every call to the command tree. */
+/** The /skyeco command. Bukkit entry point that hands every call to the command tree. */
 public final class SkysongEconomyCommand implements TabExecutor {
     private final CommandGroup root;
 
     public SkysongEconomyCommand(PriceDatabase prices, PriceSettings priceSettings, CachedGoodTypes goodTypes,
                                  MaterialIdResolver materialIds, Messenger messenger, Logger logger) {
-        this.root = new CommandGroup("se", null, messenger)
+        this.root = new CommandGroup("skyeco", null, messenger)
                 .register(new LedgerCommand(prices, priceSettings, materialIds, messenger, logger))
                 .register(new GoodCommand(goodTypes, materialIds, messenger, logger));
     }
 
-    /** Adds a feature's command, such as {@code /se business}, under {@code /se}. */
+    /** Adds a feature's command, such as {@code /skyeco business}, under {@code /skyeco}. */
     public void register(SubCommand feature) {
         root.register(feature);
     }

@@ -23,7 +23,7 @@ import java.util.List;
  * renaming through chat.
  */
 public final class BusinessMenus {
-    /** Same as the /se business staff permission: staff may manage every business. */
+    /** Same as the /skyeco business staff permission: staff may manage every business. */
     public static final String STAFF_PERMISSION = "skysongeconomy.business.admin";
 
     private final BusinessService businesses;

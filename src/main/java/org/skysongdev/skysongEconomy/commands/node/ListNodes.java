@@ -8,7 +8,7 @@ import java.util.List;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se node list [business]: every node, or only the ones a business owns. */
+/** /skyeco node list [business]: every node, or only the ones a business owns. */
 final class ListNodes extends NodeSubCommand {
     ListNodes(NodeCommandSupport support) {
         super(support, "list", "[business]", 0);

@@ -9,7 +9,7 @@ import java.util.List;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se node remove &lt;id&gt; [confirm]: staff delete a node. Without {@code confirm} it only explains
+ * /skyeco node remove &lt;id&gt; [confirm]: staff delete a node. Without {@code confirm} it only explains
  * what will happen, so a typo can't delete one.
  */
 final class RemoveNode extends NodeSubCommand {

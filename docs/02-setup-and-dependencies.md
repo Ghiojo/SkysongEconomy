@@ -81,14 +81,14 @@ plugins/SkysongEconomy/
   and node files, and skips entries that name a missing item, with a console warning. The folder is
   `PluginPaths.items()`.
 - The node folders have no bundled examples. Until you create files there, no random table or farm type exists
-  and `/se node create` has nothing to use. See [Nodes](07-nodes.md) for each file's format.
+  and `/skyeco node create` has nothing to use. See [Nodes](07-nodes.md) for each file's format.
 - Every key of every file is described in the [Configuration reference](09-configuration-reference.md).
 
 ## What needs a restart, and what reloads
 
 | Change | How to apply it |
 | --- | --- |
-| `nodes/groups`, `nodes/random`, `nodes/farm/resources`, `nodes/farm/types` | `/se node reload` |
+| `nodes/groups`, `nodes/random`, `nodes/farm/resources`, `nodes/farm/types` | `/skyeco node reload` |
 | `nodes/settings.yml` | Restart |
 | Anything in `businesses/`, `economy-and-logistics.yml`, `ledgers/` | Restart |
 | `messages.yml`, `menus.yml`, `prices.yml`, `config.yml` | Restart |
@@ -109,8 +109,8 @@ A feature that can't read its config logs one SEVERE line saying which file and 
 while the rest of the plugin runs:
 
 - "Businesses are disabled until this is fixed: ..." means one of `businesses/types.yml`, `tiers.yml`,
-  `access.yml`, `shifts.yml`, `training.yml` or `economy-and-logistics.yml` is broken. No `/se business`,
-  `/se tokens` or `/se modifier` commands exist then, and nodes are off too.
+  `access.yml`, `shifts.yml`, `training.yml` or `economy-and-logistics.yml` is broken. No `/skyeco business`,
+  `/skyeco tokens` or `/skyeco modifier` commands exist then, and nodes are off too.
 - "Nodes are disabled until this is fixed: ..." means `nodes/settings.yml` is broken.
 - "Business NPC slots are off until this is fixed: ..." means `businesses/npcs.yml` is broken. Existing NPCs
   stay as they are; the NPCs button and the `npcs` and `dismissnpc` commands are missing until it is fixed.
@@ -118,7 +118,7 @@ while the rest of the plugin runs:
   stay saved; the Modules button and the `modules` and `clearmodule` commands are missing until it is fixed. A
   broken file in `modules/` only skips that module, with a warning.
 - "NPC upkeep is off until this is fixed: ..." means `npc-upkeep.yml` is broken. Saved upkeeps and stock stay
-  in the database; the Upkeep button, the item trait sync, the name and sheet lines and `/se upkeep` are missing
+  in the database; the Upkeep button, the item trait sync, the name and sheet lines and `/skyeco upkeep` are missing
   until it is fixed. Without SkysongNPCs or Citizens, upkeep is off with an info line instead.
 - Smaller files fall back instead of disabling anything: a broken `prices.yml` keeps 1 decimal, a broken
   `menus.yml` uses default icons, a broken `businesses/block.yml` turns business nameplates off, and a broken

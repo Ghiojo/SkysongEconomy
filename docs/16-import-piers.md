@@ -24,8 +24,8 @@ A pier has:
 Piers come from two places (`trade/pier/PierService` merges them):
 
 - **`piers.yml`**: the file owns their name, icon and description, and they can't be removed through the API.
-  Everything else can be changed through the API or `/se pier`; those changes are saved in the database (table
-  `piers`, source `config`) on top of the file and survive `/se pier reload`. Data set this way wins over the
+  Everything else can be changed through the API or `/skyeco pier`; those changes are saved in the database (table
+  `piers`, source `config`) on top of the file and survive `/skyeco pier reload`. Data set this way wins over the
   file's; removing it shows the file's again.
 - **Plugins**, with `Piers.create`: saved in the database and fully managed through the API.
 
@@ -52,7 +52,7 @@ Example: base 2, `guards: +20` tagged `contraband` (four guards at +5, set by Sk
 Contraband is lost (2 + 20) x 1.5 = 33% of the time; honest cargo 2 x 1.5 = 3%.
 
 Modifiers written in `piers.yml` can be replaced but not removed through the API; modifiers set through the API or
-`/se pier modifier` are saved in `pier_loss_modifiers` and win over a file one with the same id.
+`/skyeco pier modifier` are saved in `pier_loss_modifiers` and win over a file one with the same id.
 
 ## Tags
 
@@ -109,7 +109,7 @@ with `Bukkit.getServicesManager().load(Piers.class)` (or `SkysongEconomy.getPier
 | `setLossModifier(id, LossModifier)`, `removeLossModifier(id, modifierId)` | Add/replace or remove a loss modifier |
 
 A refused change throws `PierException`, a `RuntimeException` naming a `piers.*` message. Every change is saved at
-once and fires `PierChangeEvent` (before and after; also on `/se pier reload`).
+once and fires `PierChangeEvent` (before and after; also on `/skyeco pier reload`).
 
 Records: `Pier`, `PierDetails`, `LossModifier`, `Shipment` (business, ledger, import, delivery time, pier, items,
 orderer, price, times, tags), `ShipmentItem`, `ShipmentOutcome`.
@@ -142,6 +142,6 @@ piers.removeLossModifier("harbour", "guards");
 | `trade/delivery/` | `DeliveryService.order` (pier, tags, order event) and `collect` (roll, arrival events, `Collection`), `ShipmentEvents` (what the rules ask; `Arrival`, `Outcome`), `Shipments`, `TagListCodec`, `OrderCancelledException` |
 | `events/BukkitShipmentEvents` | Fires the shipment events |
 | `data/database/SqlPierRepository` | Tables `piers` and `pier_loss_modifiers` |
-| `bootstrap/PierFeature` | Loads piers, registers `Piers` with the services manager, `/se pier`. Starts before businesses and works without them |
-| `commands/pier/` | `/se pier` |
+| `bootstrap/PierFeature` | Loads piers, registers `Piers` with the services manager, `/skyeco pier`. Starts before businesses and works without them |
+| `commands/pier/` | `/skyeco pier` |
 | `gui/business/PierMenu`, `ImportsMenu`, `SlotsMenu` | Choosing a pier, showing it, the seize message |

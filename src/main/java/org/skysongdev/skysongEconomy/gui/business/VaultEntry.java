@@ -15,7 +15,7 @@ import java.util.Optional;
 /**
  * The main menu's Vault button: shows what the vault holds and collects it with a click. Only
  * the owner sees it, or staff on a server-owned business (they collect into their own balance);
- * staff can also use {@code /se business vault}.
+ * staff can also use {@code /skyeco business vault}.
  */
 public final class VaultEntry implements MainMenuEntry {
     private final BusinessMenus menus;

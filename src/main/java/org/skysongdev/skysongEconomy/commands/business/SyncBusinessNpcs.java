@@ -13,7 +13,7 @@ import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.comp
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se business npcsync &lt;id&gt;: staff bring every NPC of a business in line with what it is
+ * /skyeco business npcsync &lt;id&gt;: staff bring every NPC of a business in line with what it is
  * owed right now, and see what changed. It happens by itself whenever a business changes; this
  * is for after something was changed by hand in SkysongNPCs.
  */

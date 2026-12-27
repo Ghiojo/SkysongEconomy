@@ -58,7 +58,7 @@ import java.util.logging.Logger;
  * Connects businesses to SkysongNPCs, which is optional. With SkysongNPCs installed it opens the
  * gateways the business NPC features use, lets SkysongNPCs name business access groups as
  * {@code economy:<business>/<group>}, and gives businesses their NPC slots: the settings in
- * {@code businesses/npcs.yml}, storage, the NPCs button, the {@code /se business npcs},
+ * {@code businesses/npcs.yml}, storage, the NPCs button, the {@code /skyeco business npcs},
  * {@code dismissnpc}, {@code npcsync} and {@code npcaccess} commands, and one SkysongNPCs access
  * policy per business. Without SkysongNPCs, or when businesses are off, there are no
  * gateways and everything that needs NPCs stays off.

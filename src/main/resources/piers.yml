@@ -2,8 +2,8 @@
 # piers, and can't change it afterwards. Every pier takes every import.
 #
 # Other plugins can add their own piers, and open or close these, set their data, loss chance and
-# loss modifiers, through the API (or staff with /se pier). Those changes are saved in the
-# database, not in this file, and survive /se pier reload. Names, icons and descriptions of the
+# loss modifiers, through the API (or staff with /skyeco pier). Those changes are saved in the
+# database, not in this file, and survive /skyeco pier reload. Names, icons and descriptions of the
 # piers below only come from this file.
 #
 # With no piers at all (here or from a plugin), imports work without them.

@@ -28,7 +28,7 @@ modifiers in `api/prices`.
 | `ClaimPurchaseEvent` (in `api/claims`) | A Claim was bought: money taken, owner added, sale recorded | No | `getSale()` (`ClaimSale`: Claim, buyer, asking price, each modifier's share, total paid). See [Claims](15-claims.md#claimpurchaseevent) |
 | `ClaimPayoutEvent` (in `api/claims`) | A seller's share of a Claim sale that waited for them was paid, usually as they joined | No | `getAccount()`, `getClaimId()`, `getSaleId()`, `getAmount()`, `getSoldAt()` |
 | `ClaimSaleChangeEvent` (in `api/claims`) | A Claim's asking price changed, or SkysongEconomy put it on or took it off sale (also on start-up, matching SkysongClaims) | No | `getChange()` (`ClaimSaleChange`: `kind`, Claim, `price` after the change, `listedBy`, time), `getKind()`. See [Claims](15-claims.md#other-claim-events) |
-| `PierChangeEvent` (in `api/piers`) | A pier was created, changed or removed (also on `/se pier reload`) | No | `getBefore()`, `getAfter()`, `getPierId()`. See [Import piers](16-import-piers.md#the-api-apipiers) |
+| `PierChangeEvent` (in `api/piers`) | A pier was created, changed or removed (also on `/skyeco pier reload`) | No | `getBefore()`, `getAfter()`, `getPierId()`. See [Import piers](16-import-piers.md#the-api-apipiers) |
 | `ShipmentOrderEvent` (in `api/piers`) | An import is about to be ordered; nothing paid yet | Yes: nothing is paid, the player sees `getCancelMessage()` or the default | `getShipment()`, `getPier()`, `getPlayer()`, `getPrice()` (`TradePrice`), `setCancelMessage(...)` |
 | `ShipmentOrderedEvent` (in `api/piers`) | The import was paid and its delivery slot booked | No | `getBusiness()`, `getShipment()`, `getPier()`, `getPrice()` (`TradePrice` paid), `getPlayer()` |
 | `ShipmentArriveEvent` (in `api/piers`) | A delivery is being collected, right after its pier's loss roll | Yes: cancelled = seized (lost, no refund); starts cancelled when the roll lost it | `getShipment()`, `getPier()`, `getCollector()`, `getLossChance()`, `getRoll()`, `isLostByRoll()`, `getItems()`/`setItems(...)`, `setSeizeMessage(...)` |
@@ -100,7 +100,7 @@ The stable, read-only way to read the price database and the good types; use it 
 | `materialId(itemStack)` | The Skysong material id of a stack; empty for air or a non-Skysong item |
 
 Material ids and good types ignore case and surrounding spaces, and everything returned is an immutable copy.
-Values are worked out on every call, so they follow `/se ledger` and `/se good` changes at once. Call it on the
+Values are worked out on every call, so they follow `/skyeco ledger` and `/skyeco good` changes at once. Call it on the
 main thread.
 
 ```java
@@ -126,7 +126,7 @@ Registered for as long as the plugin is enabled. Implementation: `prices/Formula
 
 A formula allows numbers, `+ - * /`, parentheses, a leading minus, `{base}` and `{item:<material_id>}`, exactly as in
 [price expressions](04-prices.md#price-expressions). What `{base}` means is up to the caller. Values are worked out on
-every call, so they follow `/se ledger` changes at once. Call it on the main thread.
+every call, so they follow `/skyeco ledger` changes at once. Call it on the main thread.
 
 ```java
 PriceFormulas formulas = Bukkit.getServicesManager().load(PriceFormulas.class);
@@ -159,7 +159,7 @@ benches.at(BenchPosition.of(block)).ifPresent(link -> { /* link.businessId() */ 
 `BusinessSystem` (in `bootstrap/`) is a record of every running business service: `businesses`, `types`, `access`,
 `vaults`, `tokens`, `activities`, `shifts`, `training`, `economyLogistics`, `ledgers`, `ledgerSelections`,
 `modifiers`, `pricing`, `deliveries`, `exports`, `menus` (to add a main menu button with
-`menus.addEntry(MainMenuEntry)`) and `command` (the `/se business` command, to add sub-commands to).
+`menus.addEntry(MainMenuEntry)`) and `command` (the `/skyeco business` command, to add sub-commands to).
 
 Rules for callers:
 

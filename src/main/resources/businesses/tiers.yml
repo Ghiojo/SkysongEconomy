@@ -1,4 +1,4 @@
-# Business tiers, 1 to 5. Staff set a business's tier with /se business settier.
+# Business tiers, 1 to 5. Staff set a business's tier with /skyeco business settier.
 # Every tier must be listed. Fields:
 #   workers     how many workers a business of this tier can hire (the owner doesn't count)
 #   vault-cut   money each finished worker shift adds to the business vault for the owner,

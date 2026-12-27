@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/** What the /se ledger commands share: the price database, item lookup and error handling. */
+/** What the /skyeco ledger commands share: the price database, item lookup and error handling. */
 final class LedgerSupport {
     final PriceDatabase prices;
     final MaterialIdResolver materialIds;

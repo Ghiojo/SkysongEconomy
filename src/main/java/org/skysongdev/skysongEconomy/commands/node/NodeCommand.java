@@ -8,15 +8,15 @@ import org.skysongdev.skysongEconomy.nodes.NodeService;
 
 import java.util.function.Supplier;
 
-/** /se node: staff set up gathering nodes. Every command needs {@code skysongeconomy.nodes}. */
+/** /skyeco node: staff set up gathering nodes. Every command needs {@code skysongeconomy.nodes}. */
 public final class NodeCommand extends CommandGroup {
     /** Staff permission for every node command, and for breaking node blocks. */
     public static final String PERMISSION = "skysongeconomy.nodes";
 
     /**
-     * @param odds      what {@code /se node odds} reads
-     * @param modifiers what {@code /se node modifiers} and {@code odds} read about calendar modifiers
-     * @param reload reads the node files again and puts them in use, for {@code /se node reload}
+     * @param odds      what {@code /skyeco node odds} reads
+     * @param modifiers what {@code /skyeco node modifiers} and {@code odds} read about calendar modifiers
+     * @param reload reads the node files again and puts them in use, for {@code /skyeco node reload}
      */
     public NodeCommand(NodeService nodes, BusinessService businesses, Messenger messenger, OddsSources odds,
                        ModifierSources modifiers, Supplier<NodeFiles.Loaded> reload) {

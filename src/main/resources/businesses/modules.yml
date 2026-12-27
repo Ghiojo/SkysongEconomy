@@ -2,7 +2,7 @@
 #
 # A business has module picks for every skill listed under skills that it has picked. Each
 # pick takes one module from that skill's list, chosen by the owner in the business menu, and is
-# permanent: only staff can free one, with /se business clearmodule. A skill can be listed here
+# permanent: only staff can free one, with /skyeco business clearmodule. A skill can be listed here
 # and in npcs.yml and economy-and-logistics.yml at the same time: all of them apply.
 #
 # The modules themselves are files in the modules folder, one per module; see

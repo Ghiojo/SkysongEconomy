@@ -8,7 +8,7 @@ import java.util.List;
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
 /**
- * /se node settable &lt;id&gt; &lt;table or type&gt;: staff switch a random node to another random table,
+ * /skyeco node settable &lt;id&gt; &lt;table or type&gt;: staff switch a random node to another random table,
  * or a farm node to another farm type.
  */
 final class SetNodeTable extends NodeSubCommand {

@@ -12,7 +12,7 @@ import java.util.Locale;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se modifier remove &lt;id&gt;: deletes a modifier. */
+/** /skyeco modifier remove &lt;id&gt;: deletes a modifier. */
 final class RemoveModifier implements SubCommand {
     private final PriceModifiers modifiers;
     private final ModifierText text;
@@ -42,7 +42,7 @@ final class RemoveModifier implements SubCommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (args.length != 1) {
-            messenger.send(sender, "command.usage", unparsed("usage", "/se modifier remove " + usage()));
+            messenger.send(sender, "command.usage", unparsed("usage", "/skyeco modifier remove " + usage()));
             return;
         }
         try {

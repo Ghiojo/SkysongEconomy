@@ -7,7 +7,7 @@ import java.util.List;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se business rename &lt;id&gt; &lt;name...&gt;: the owner or staff change the name players see. */
+/** /skyeco business rename &lt;id&gt; &lt;name...&gt;: the owner or staff change the name players see. */
 final class RenameBusiness extends BusinessSubCommand {
     RenameBusiness(BusinessCommandSupport support) {
         super(support, "rename", "<id> <name...>", 2, null);

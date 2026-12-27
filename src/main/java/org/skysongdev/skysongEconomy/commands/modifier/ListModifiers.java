@@ -12,7 +12,7 @@ import java.util.List;
 
 import static net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed;
 
-/** /se modifier list [target]: every modifier that still applies, or only those on one target. */
+/** /skyeco modifier list [target]: every modifier that still applies, or only those on one target. */
 final class ListModifiers implements SubCommand {
     private final PriceModifiers modifiers;
     private final ModifierText text;
