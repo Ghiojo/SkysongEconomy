@@ -44,7 +44,7 @@ public final class WikiPublishCommand implements SubCommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (scheduler.isEmpty()) {
-            messenger.send(sender, "wiki.off");
+            messenger.send(sender, "wiki.disabled");
             return;
         }
         messenger.send(sender, "wiki.publishing");
