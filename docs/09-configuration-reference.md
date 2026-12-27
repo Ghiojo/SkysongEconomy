@@ -53,6 +53,19 @@ Every player-facing text, by key, in MiniMessage. See [Messages and menus](12-me
 
 A broken file keeps the defaults, with a console warning.
 
+## `wiki-prices.yml` (`wiki/WikiPriceSettings`)
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `enabled` | `false` | Whether every base value is published to GitHub for the [wiki](18-wiki-prices.md) |
+| `repository` | `Ghiojo/SkysongPriceData` | The GitHub repository, as `owner/name` |
+| `branch` | `main` | The branch the files are written to |
+| `folder` | `prices` | The folder in the repository that holds the files |
+| `publish-delay-seconds` | `60` | Seconds after the last price change before publishing, so many changes make one publish |
+| `token` | empty | A fine-grained GitHub token with Contents read and write on that repository only. The `SKYSONG_WIKI_TOKEN` environment variable wins over it |
+
+A malformed value, or publishing on without a token, keeps publishing off with a console error.
+
 ## `ledgers/<id>.yml` (`trade/LedgerParser`)
 
 See [Economy and Logistics](06-economy-and-logistics.md#ledgers) for a full example.
