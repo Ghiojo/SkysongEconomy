@@ -81,6 +81,7 @@ nodes feature and other plugins use it to reach businesses.
 | `expression` | `Formula`: arithmetic with placeholders, shared by price expressions and amounts. |
 | `prices` | The price database and price expressions. |
 | `prices.modifier` | Percentage price modifiers. |
+| `wiki` | Publishing every base value to GitHub for the wiki: settings, the price snapshot, the files, the GitHub client, the publisher and its timer. No server classes. See [Wiki prices](18-wiki-prices.md). |
 | `business.module` | Business modules: `Module` and `ModuleParser` (one file in `modules/`), `ModuleSettings` (`businesses/modules.yml`), `BusinessModules` (which business picked what; picking, `max-picks` and `requires`, clearing, lost picks), `ModulePickRepository`, `BusinessModuleEvents`. No server classes. |
 | `business.module.effect` | What a module file's `effects` can say: `ModuleEffect` (one record per type), `ModuleEffectParsers` (the registry of types; a new effect is a record, a parser and one `register` line), `NpcTarget`, `ModuleWorkerSlots`. No server classes. |
 | `business.module.npc` | Modules and NPCs together: `ModuleNpcRules` (the slots and benefits modules give, as `NpcSlotRules` and `NpcBenefitRules`), `ModuleTargets` and `ModuleShare` (the NPCs an owner chose), `ModuleNpcLink` (keeps both in line), `ModuleTargetRepository`. No server classes. |

@@ -170,6 +170,12 @@ Permission `skysongeconomy.history`. Only there while the [economy journal](17-e
 | `/se history player <name> [page]` | Records the player did, or paid or received money in (their characters' records too) |
 | `/se history kind <kind> [page]` | Only one record kind, such as `import-ordered` or `claim-bought` (tab completes) |
 
+## `/se wiki publish`: wiki prices (staff)
+
+Permission `skysongeconomy.wiki.publish`. Publishes the [wiki prices](18-wiki-prices.md) to GitHub now, without
+waiting for the minute after the last price change, and says how it went. With publishing off in `wiki-prices.yml`
+it says so.
+
 ## Permissions
 
 All are declared in `src/main/resources/plugin.yml`.
@@ -197,6 +203,7 @@ All are declared in `src/main/resources/plugin.yml`.
 | `skysongeconomy.claims.sell` | everyone | `/se claim sell` and `unsell` on your own Claims, and the Sell button on Claim signs |
 | `skysongeconomy.piers.admin` | op | Every `/se pier` command |
 | `skysongeconomy.history` | op | `/se history` |
+| `skysongeconomy.wiki.publish` | op | `/se wiki publish` |
 | `skysongeconomy.*` | op | All of the above |
 
 Players use most features through menus, not commands: right-click a business block or a node. Those menus check
