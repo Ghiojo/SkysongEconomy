@@ -78,7 +78,7 @@ public final class PriceDatabase {
         if (!expressions.containsKey(id)) {
             return Optional.empty();
         }
-        return Optional.of(new ItemValues().item(id));
+        return Optional.of(new ItemValueResolver(expressions).item(id));
     }
 
     /**
@@ -86,7 +86,7 @@ public final class PriceDatabase {
      * @return where an expression gets {@code {base}} and other items' base values from
      */
     public PriceContext context(@Nullable BigDecimal base) {
-        ItemValues items = new ItemValues();
+        ItemValueResolver items = new ItemValueResolver(expressions);
         return base == null ? items : new Priced(base, items);
     }
 
@@ -112,7 +112,7 @@ public final class PriceDatabase {
         PriceExpression previous = expressions.put(id, expression);
         try {
             requireNoLoop(id);
-            BigDecimal value = new ItemValues().item(id);
+            BigDecimal value = new ItemValueResolver(expressions).item(id);
             repository.save(id, expression.text(), value);
             listeners.forEach(Runnable::run);
             return value;
@@ -181,43 +181,8 @@ public final class PriceDatabase {
         return materialId.strip().toLowerCase(Locale.ROOT);
     }
 
-    /**
-     * Works out item base values for one evaluation: remembers them, and guards against loops
-     * in data edited by hand. Base values have no {@code {base}}.
-     */
-    private final class ItemValues implements PriceContext {
-        private final Map<String, BigDecimal> known = new HashMap<>();
-        private final Deque<String> inProgress = new ArrayDeque<>();
-
-        @Override
-        public BigDecimal base() {
-            throw new PriceException("prices.no-base", Map.of());
-        }
-
-        @Override
-        public BigDecimal item(String materialId) {
-            String id = normalize(materialId);
-            BigDecimal cached = known.get(id);
-            if (cached != null) {
-                return cached;
-            }
-            PriceExpression expression = expressions.get(id);
-            if (expression == null) {
-                throw new PriceException("prices.unknown-item", Map.of("material", id));
-            }
-            if (inProgress.contains(id)) {
-                throw new PriceException("prices.loop", Map.of("path", String.join(" -> ", inProgress) + " -> " + id));
-            }
-            inProgress.addLast(id);
-            BigDecimal value = expression.evaluate(this);
-            inProgress.removeLast();
-            known.put(id, value);
-            return value;
-        }
-    }
-
     /** A priced expression's context: the given {@code {base}}, and items from the database. */
-    private record Priced(BigDecimal base, ItemValues items) implements PriceContext {
+    private record Priced(BigDecimal base, ItemValueResolver items) implements PriceContext {
         @Override
         public BigDecimal item(String materialId) {
             return items.item(materialId);
