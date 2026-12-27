@@ -17,6 +17,7 @@ import org.skysongdev.skysongEconomy.bootstrap.ModuleFeature;
 import org.skysongdev.skysongEconomy.bootstrap.NpcFeature;
 import org.skysongdev.skysongEconomy.bootstrap.PierFeature;
 import org.skysongdev.skysongEconomy.bootstrap.UpkeepFeature;
+import org.skysongdev.skysongEconomy.bootstrap.WikiFeature;
 import org.skysongdev.skysongEconomy.bootstrap.TradeInputs;
 import org.skysongdev.skysongEconomy.business.module.ModuleCraftYields;
 import org.skysongdev.skysongEconomy.calendar.CalendarClock;
@@ -84,6 +85,7 @@ public final class SkysongEconomy extends JavaPlugin {
     private ClaimFeature claimFeature;
     private PierFeature pierFeature;
     private JournalFeature journalFeature;
+    private WikiFeature wikiFeature;
 
     @Override
     public void onEnable() {
@@ -105,6 +107,8 @@ public final class SkysongEconomy extends JavaPlugin {
         loadPrices(configFiles);
         MaterialIdResolver materialIds = new MaterialIdResolver(skysongItems.tags());
         registerPriceServices(materialIds);
+        // Every base value, published to GitHub for the wiki.
+        wikiFeature = WikiFeature.start(this, configFiles, prices, priceSettings);
         Wallet wallet = new GringottsWallet();
         // The IC calendar, when SkysongCalendar is installed; calendar node modifiers follow it.
         CalendarClock calendar = CalendarConnection.connect(this);
@@ -148,6 +152,9 @@ public final class SkysongEconomy extends JavaPlugin {
     public void onDisable() {
         // Gives back anything players put in open menus, such as a primer in a planting slot.
         MenuListener.closeAll(getServer());
+        if (wikiFeature != null) {
+            wikiFeature.close();
+        }
         if (claimFeature != null) {
             claimFeature.close();
         }
