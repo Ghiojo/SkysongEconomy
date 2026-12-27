@@ -35,7 +35,7 @@ abstract class UpkeepSubCommand implements SubCommand {
     @Override
     public final void execute(CommandSender sender, String[] args) {
         if (args.length < requiredArgs) {
-            support.messenger.send(sender, "command.usage", Placeholder.unparsed("usage", "/skyeco upkeep " + name + " " + usage));
+            support.messenger.send(sender, "command.usage", Placeholder.unparsed("usage", "upkeep " + name + " " + usage));
             return;
         }
         run(sender, args);

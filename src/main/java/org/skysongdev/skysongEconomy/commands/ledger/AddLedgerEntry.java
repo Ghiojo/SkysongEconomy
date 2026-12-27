@@ -45,7 +45,7 @@ final class AddLedgerEntry implements SubCommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (args.length == 0) {
-            support.messenger.send(sender, "command.usage", unparsed("usage", "/skyeco ledger add " + usage()));
+            support.messenger.send(sender, "command.usage", unparsed("usage", "ledger add " + usage()));
             return;
         }
         boolean idTyped = args.length > 1 && MATERIAL_ID.matcher(args[0]).matches();

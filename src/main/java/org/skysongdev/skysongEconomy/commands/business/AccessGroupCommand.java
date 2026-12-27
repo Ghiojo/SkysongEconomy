@@ -47,7 +47,7 @@ final class AccessGroupCommand extends BusinessSubCommand {
             return;
         }
         if (!ACTIONS.contains(action) || args.length < 3) {
-            support.messenger.send(sender, "command.usage", unparsed("usage", "/skyeco business group " + usage()));
+            support.messenger.send(sender, "command.usage", unparsed("usage", "business group " + usage()));
             return;
         }
         String group = args[2];
@@ -96,7 +96,7 @@ final class AccessGroupCommand extends BusinessSubCommand {
     private void setPermission(CommandSender sender, Business business, String group, String[] rest, boolean allowed) {
         if (rest.length < 1) {
             support.messenger.send(sender, "command.usage",
-                    unparsed("usage", "/skyeco business group <id> " + (allowed ? "allow" : "deny") + " <group> <permission>"));
+                    unparsed("usage", "business group <id> " + (allowed ? "allow" : "deny") + " <group> <permission>"));
             return;
         }
         Permission permission = Permission.fromKey(rest[0]).orElseThrow(() -> new BusinessException(
@@ -109,7 +109,7 @@ final class AccessGroupCommand extends BusinessSubCommand {
 
     private void setPrice(CommandSender sender, Business business, String group, String[] rest) {
         if (rest.length < 1) {
-            support.messenger.send(sender, "command.usage", unparsed("usage", "/skyeco business group <id> price <group> <amount>"));
+            support.messenger.send(sender, "command.usage", unparsed("usage", "business group <id> price <group> <amount>"));
             return;
         }
         BigDecimal price;
@@ -126,7 +126,7 @@ final class AccessGroupCommand extends BusinessSubCommand {
     private void changeMember(CommandSender sender, Business business, String group, String[] rest, boolean add) {
         if (rest.length < 1) {
             support.messenger.send(sender, "command.usage", unparsed("usage",
-                    "/skyeco business group <id> " + (add ? "add" : "remove") + " <group> <player> [profile]"));
+                    "business group <id> " + (add ? "add" : "remove") + " <group> <player> [profile]"));
             return;
         }
         support.character(sender, rest[0], optional(rest, 1)).ifPresent(character -> {

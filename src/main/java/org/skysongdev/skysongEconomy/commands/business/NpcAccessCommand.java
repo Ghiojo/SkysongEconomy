@@ -53,7 +53,7 @@ final class NpcAccessCommand extends BusinessSubCommand {
         }
         String change = args[2].toLowerCase(Locale.ROOT);
         if (!CHANGES.contains(change) || args.length < 4) {
-            support.messenger.send(sender, "command.usage", unparsed("usage", "/skyeco business npcaccess " + usage()));
+            support.messenger.send(sender, "command.usage", unparsed("usage", "business npcaccess " + usage()));
             return;
         }
         boolean allow = change.equals("allow");

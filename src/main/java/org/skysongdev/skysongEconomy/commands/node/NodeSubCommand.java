@@ -37,7 +37,7 @@ abstract class NodeSubCommand implements SubCommand {
     @Override
     public final void execute(CommandSender sender, String[] args) {
         if (args.length < requiredArgs) {
-            support.messenger.send(sender, "command.usage", Placeholder.unparsed("usage", "/skyeco node " + name + " " + usage));
+            support.messenger.send(sender, "command.usage", Placeholder.unparsed("usage", "node " + name + " " + usage));
             return;
         }
         try {

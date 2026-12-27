@@ -1,5 +1,6 @@
 # Every player-facing text of SkysongEconomy, in MiniMessage (https://docs.advntr.dev/minimessage/format.html).
 # Words in <angle_brackets> that aren't colours are placeholders filled in by the plugin.
+# <command> works in every text: it is the main command, such as /skyeco.
 # Keys you delete fall back to the defaults, so it's safe to keep only the ones you change.
 
 prefix: "<dark_gray>[<gold>SkysongEconomy<dark_gray>] <reset>"
@@ -7,7 +8,7 @@ prefix: "<dark_gray>[<gold>SkysongEconomy<dark_gray>] <reset>"
 command:
   players-only: "<red>Only players can use this command."
   no-permission: "<red>You don't have permission to do that."
-  usage: "<red>Usage: <usage>"
+  usage: "<red>Usage: <command> <usage>"
   look-at-block: "<red>Look at a block within 5 blocks first."
   unknown-player: "<red>No player named <yellow><player></yellow> has played here."
   no-active-character: "<red><player> isn't playing a character right now. Name one of their profiles."
@@ -48,7 +49,7 @@ business:
     not-worker: "<red><character> doesn't work here."
   created: "<green>Created the <type> business <yellow><business></yellow> for <owner>."
   deleted: "<green>Deleted the business <yellow><business></yellow>."
-  delete-confirm: "<yellow>This deletes <business> for good. Run <white>/skyeco business delete <id> confirm</white> to go ahead."
+  delete-confirm: "<yellow>This deletes <business> for good. Run <white><command> business delete <id> confirm</white> to go ahead."
   moved: "<green><yellow><business></yellow> now opens from this block."
   renamed: "<green>The business is now called <yellow><business></yellow>."
   shift-message-set: "<green>Shift message set to: <gray><message>"
@@ -67,7 +68,7 @@ business:
     <gray>Skill picks (<free_picks> free): <white><picks></white>
     <gray>Block: <white><position></white>
   info-no-workers: "none"
-  info-no-block: "none, use /skyeco business move"
+  info-no-block: "none, use <command> business move"
   list-header: "<gold>Businesses (<count>):"
   list-entry: "<gray>- <white><business></white> <dark_gray>(<id>, <type>, tier <tier>)"
   access:
@@ -423,7 +424,7 @@ business:
   modules:
     no-free-pick: "<red>This business has no free module pick for <yellow><skill></yellow>."
     not-in-pool: "<red><yellow><module></yellow> is not a module <yellow><skill></yellow> can pick."
-    no-such-pick: "<red>There is no module number <yellow><number></yellow> for <skill>. It has <count> module(s): see <white>/skyeco business modules <id></white>."
+    no-such-pick: "<red>There is no module number <yellow><number></yellow> for <skill>. It has <count> module(s): see <white><command> business modules <id></white>."
     not-owner: "<red>Only the owner can pick the business's modules."
     picked: "<green><business> now has the module <module><green>."
     cleared: "<green>Removed the module <module><green> (<skill>) from <business>. Its pick is free again."
@@ -541,7 +542,7 @@ business:
     no-such-source: "<red>This business has no NPC slots for <yellow><source></yellow>."
     no-free-slot: "<red>Every NPC slot of that kind is filled."
     not-of-business: "<red>That NPC doesn't belong to <yellow><business></yellow>."
-    no-such-npc: "<red>There is no NPC number <yellow><number></yellow>. <business> has <count> NPC(s): see <white>/skyeco business npcs <id></white>."
+    no-such-npc: "<red>There is no NPC number <yellow><number></yellow>. <business> has <count> NPC(s): see <white><command> business npcs <id></white>."
     no-block: "<red><business> has no block for the NPC to appear next to."
     no-spot: "<red>There is no free spot for an NPC here, or you may not place one here. Try somewhere with more room."
     nowhere: "<red>The NPC has nowhere to appear. Stand where you want it and try again."
@@ -779,7 +780,7 @@ business:
 
   block:
     protected: "<red>This block belongs to <yellow><business></yellow> and can't be broken."
-    unplaced: "<yellow>You broke the block of <business>. It is kept without a block: use /skyeco business move <id> to place it again."
+    unplaced: "<yellow>You broke the block of <business>. It is kept without a block: use <command> business move <id> to place it again."
 
 node:
   nameplate: "<white><node>, Tier <tier>"
@@ -797,8 +798,8 @@ node:
   id-taken: "<red>A node with the id <yellow><id></yellow> already exists."
   unknown-kind: "<red><yellow><kind></yellow> isn't a node kind. Use random or farm."
   unknown-source:
-    random: "<red>There is no random node table called <yellow><source></yellow>. Check nodes/random and the console, then /skyeco node reload."
-    farm: "<red>There is no farm type called <yellow><source></yellow>. Check nodes/farm/types and the console, then /skyeco node reload."
+    random: "<red>There is no random node table called <yellow><source></yellow>. Check nodes/random and the console, then <command> node reload."
+    farm: "<red>There is no farm type called <yellow><source></yellow>. Check nodes/farm/types and the console, then <command> node reload."
   block-taken: "<red>That block is already used by <yellow><holder></yellow>."
   invalid-tier: "<red>A node tier must be from <min> to <max>."
   invalid-name: "<red>A node name must be 1 to <max> characters."
@@ -807,8 +808,8 @@ node:
   farm-not-public: "<red>Farm nodes can't be public. Give it to a business instead."
   created:
     random: "<green>Created the node <yellow><node></yellow> (<id>). It is tier 1 and public."
-    farm: "<green>Created the farm node <yellow><node></yellow> (<id>). It is tier 1 and has no owner yet: use /skyeco node setowner <id> <business>."
-  remove-confirm: "<yellow>This deletes the node <node> for good. Run <white>/skyeco node remove <id> confirm</white> to go ahead."
+    farm: "<green>Created the farm node <yellow><node></yellow> (<id>). It is tier 1 and has no owner yet: use <command> node setowner <id> <business>."
+  remove-confirm: "<yellow>This deletes the node <node> for good. Run <white><command> node remove <id> confirm</white> to go ahead."
   removed: "<green>Deleted the node <yellow><node></yellow>."
   moved: "<green><yellow><node></yellow> is now on this block."
   tier-set: "<green><yellow><node></yellow> is now tier <tier>."
@@ -823,14 +824,14 @@ node:
     <gray>Owner: <white><owner></white>
     <gray>Calendar modifiers: <modifiers>
     <gray>Block: <white><position></white>
-  info-no-block: "none, use /skyeco node move"
+  info-no-block: "none, use <command> node move"
   # /skyeco node setmodifiers <id> <on|off>: whether calendar modifiers (nodes/modifiers) apply to one node.
   modifiers:
     turned-on: "<green>Calendar modifiers apply to <yellow><node></yellow> again."
     turned-off: "<green>Calendar modifiers no longer apply to <yellow><node></yellow>."
     invalid-choice: "<red>Write on or off."
     info-on: "<white>on"
-    info-off: "<white>off</white> <dark_gray>(/skyeco node setmodifiers)"
+    info-off: "<white>off</white> <dark_gray>(<command> node setmodifiers)"
     # /skyeco node modifiers [id]. <date> is node.modifiers.date or date-festival, with SkysongCalendar's names.
     today: "<gold>Today is <date>. Calendar modifiers on (<count>):"
     on-node: "<gold>Calendar modifiers on <node> <gold>today, <date>:"
@@ -953,7 +954,7 @@ node:
   reload-warnings: "<yellow><count> problem(s) were found and skipped. The console names each file and key."
   block:
     protected: "<red>This block is the node <yellow><node></yellow> and can't be broken."
-    unplaced: "<yellow>You broke the block of the node <node>. It is kept without a block: use /skyeco node move <id> to place it again."
+    unplaced: "<yellow>You broke the block of the node <node>. It is kept without a block: use <command> node move <id> to place it again."
 
 tokens:
   balance-own: "<gold>You have <white><tokens></white> Gathering Token(s)."
@@ -992,8 +993,8 @@ prices:
     added: "<green>Added modifier <white><id></white>: <yellow><amount></yellow> on <white><target></white> (<applies-to>), expires <expires>."
     replaced: "<green>Replaced the <white><type></white> modifier on <white><target></white> (<id>): <yellow><old-amount></yellow> is now <yellow><amount></yellow>, expires <expires>."
     removed: "<green>Removed modifier <white><id></white> (<yellow><amount></yellow> on <white><target></white>)."
-    not-found: "<red>There is no price modifier <yellow><id></yellow>. See /skyeco modifier list."
-    exists: "<red><yellow><target></yellow> already has a <yellow><type></yellow> modifier (<id>). Use /skyeco modifier set to replace it."
+    not-found: "<red>There is no price modifier <yellow><id></yellow>. See <command> modifier list."
+    exists: "<red><yellow><target></yellow> already has a <yellow><type></yellow> modifier (<id>). Use <command> modifier set to replace it."
     invalid-target: '<red><yellow><target></yellow> isn''t a target. Use global, business:\<id>, ledger:\<id>, good-type:\<type>, item:\<material_id>, pier:\<pier>, claim-type:\<type> or claim:\<claim>.'
     invalid-type: "<red><yellow><type></yellow> isn't a valid type. Use up to <max> lowercase letters, digits and _, like port_tax."
     invalid-percent: "<red><yellow><percent>%</yellow> isn't a valid percentage. Use a number from <min> to <max> other than 0, like +10% or -5%."
@@ -1018,7 +1019,7 @@ claims:
   free: "<red><yellow><claim></yellow> is a Free Claim: Free Claims are never priced or sold."
   owned: "<red><yellow><claim></yellow> has owners, so the server can't sell it."
   sold-elsewhere: "<red><yellow><claim></yellow> is already for sale by <plugin>."
-  no-price: '<red><yellow><claim></yellow> has no price. Give it one: /skyeco claim sell <claim> \<price>'
+  no-price: '<red><yellow><claim></yellow> has no price. Give it one: <command> claim sell <claim> \<price>'
   not-for-sale: "<red><yellow><claim></yellow> isn't for sale."
   price-not-positive: "<red>A Claim's price must be more than 0, and <yellow><expression></yellow> is worth <value>."
   price-set: "<green>The price of <white><claim></white> is now <white><price></white> <dark_gray>(<expression>)"
@@ -1046,7 +1047,7 @@ claims:
   # Buying (/skyeco claim buy, and the Buy button in a Claim sign's menu).
   buy:
     not-for-sale: "<red><yellow><claim></yellow> isn't for sale."
-    not-here: "<red>You aren't standing in a Claim. Name one: /skyeco claim buy \\<claim>"
+    not-here: "<red>You aren't standing in a Claim. Name one: <command> claim buy \\<claim>"
     no-character: "<red>Choose a character first: Claims are owned by characters."
     menus-off: "<red>Buying Claims is off while businesses are disabled, since it uses their menus."
     type-limit: "<red>Your character already owns as many Claims of this type as allowed."
@@ -1077,11 +1078,11 @@ claims:
   # Owners selling their own Claim (/skyeco claim sell and unsell, and the Sell button in a Claim sign's menu).
   sell:
     not-owner: "<red>Your character doesn't own <yellow><claim></yellow>."
-    price-needed: "<red>Say what you ask for it: /skyeco claim sell <claim> \\<price>"
+    price-needed: "<red>Say what you ask for it: <command> claim sell <claim> \\<price>"
     prompt: "<gold>What do you ask for this Claim? <gray>Type an amount in chat, or <white>cancel</white>."
-    listed: "<green><white><claim></white> is for sale for <white><price></white>. You and its other owners share that when it sells; modifiers may make the buyer pay more or less. Any owner can take it off sale with /skyeco claim unsell <claim>."
+    listed: "<green><white><claim></white> is for sale for <white><price></white>. You and its other owners share that when it sells; modifiers may make the buyer pay more or less. Any owner can take it off sale with <command> claim unsell <claim>."
     unlisted: "<green><white><claim></white> is no longer for sale."
-    co-owner-listed: "<gold><lister></gold> <gray>put <white><claim></white> on sale for <white><price></white>. You share that when it sells. Don't want to sell? /skyeco claim unsell <claim>"
+    co-owner-listed: "<gold><lister></gold> <gray>put <white><claim></white> on sale for <white><price></white>. You share that when it sells. Don't want to sell? <command> claim unsell <claim>"
     sold: "<green><white><claim></white> was sold to <white><buyer></white>. You received <white><price></white>."
     sold-later: "<green><white><claim></white> was sold to <white><buyer></white>. <yellow>Your <price> couldn't be paid now; make room for the coins and rejoin to get it."
     button-name: "<gold>Sell this Claim"
@@ -1106,7 +1107,7 @@ upkeep:
   look-at-npc: "<red>Look at an NPC within a few blocks first."
   not-managed: "<red>That isn't an NPC SkysongNPCs manages."
   none: "<gray><npc> has no upkeep."
-  none-by-hand: "<gray><npc> has no upkeep: staff took it away. <white>/skyeco upkeep set template</white> lets its template decide again."
+  none-by-hand: "<gray><npc> has no upkeep: staff took it away. <white><command> upkeep set template</white> lets its template decide again."
   unknown-profile: "<red>There is no upkeep profile <yellow><profile></yellow>. Profiles: <profiles>"
   unknown-state: "<red>Use maintained or unmaintained."
   info-header: "<gold>Upkeep of <white><npc></white>: <state>"
@@ -1161,7 +1162,7 @@ piers:
   from-config: "<red><yellow><pier></yellow> comes from piers.yml: change its name, icon and description, or remove it, in the file."
   invalid-chance: "<red>A loss chance must be a number from 0 to 100, not <yellow><chance></yellow>."
   invalid-amount: "<red><yellow><amount></yellow> isn't an amount. Use points like +5 or -5, or a percentage like +10%."
-  modifier-from-config: "<red>The loss modifier <yellow><modifier></yellow> of <pier> comes from piers.yml: remove it there, or replace it with /skyeco pier modifier set."
+  modifier-from-config: "<red>The loss modifier <yellow><modifier></yellow> of <pier> comes from piers.yml: remove it there, or replace it with <command> pier modifier set."
   list-empty: "<gray>There are no piers."
   list-header: "<gold>Piers (<count>):"
   list-entry: "<gray>- <white><pier></white> <name><gray>: loses <white><chance></white> of shipments <dark_gray>(<source>)"

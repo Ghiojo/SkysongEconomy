@@ -106,7 +106,7 @@ final class BenchCommand extends CommandGroup {
         public final void execute(CommandSender sender, String[] args) {
             if (args.length < requiredArgs) {
                 text.support().messenger.send(sender, "command.usage",
-                        Placeholder.unparsed("usage", "/skyeco business bench " + name + " " + usage));
+                        Placeholder.unparsed("usage", "business bench " + name + " " + usage));
                 return;
             }
             try {

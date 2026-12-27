@@ -66,7 +66,7 @@ public final class HistoryCommand implements SubCommand {
         }
         journal.query(request.query()).whenComplete((records, failure) -> {
             if (failure != null) {
-                logger.log(Level.SEVERE, "/skyeco history could not read the economy journal", failure);
+                logger.log(Level.SEVERE, "The history command could not read the economy journal", failure);
                 messenger.send(sender, "history.failed");
                 return;
             }

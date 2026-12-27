@@ -18,17 +18,28 @@ import java.util.Map;
  * Values that come from users (material IDs, good types, ...) must be passed as
  * {@link net.kyori.adventure.text.minimessage.tag.resolver.Placeholder#unparsed unparsed placeholders}
  * so they can never inject MiniMessage tags.
+ * <p>
+ * Every text can use {@code <command>}: the main command as players type it, such as {@code /skyeco}. It comes
+ * from the command's one name in the code, so renaming the command never means touching a text.
  */
 public final class Messenger {
     private static final String PREFIX = "<dark_gray>[<gold>SkysongEconomy<dark_gray>] <reset>";
 
+    /** The placeholder every text can use for the main command, slash included. */
+    public static final String COMMAND_PLACEHOLDER = "command";
+
     private final MiniMessage miniMessage;
     private final MessageCatalog catalog;
+    private final TagResolver command;
 
-    /** @param catalog the texts of {@code messages.yml}, used by {@link #send} and {@link #render} */
-    public Messenger(MiniMessage miniMessage, MessageCatalog catalog) {
+    /**
+     * @param catalog     the texts of {@code messages.yml}, used by {@link #send} and {@link #render}
+     * @param mainCommand the main command as players type it, slash included, such as {@code /skyeco}
+     */
+    public Messenger(MiniMessage miniMessage, MessageCatalog catalog, String mainCommand) {
         this.miniMessage = miniMessage;
         this.catalog = catalog;
+        this.command = Placeholder.unparsed(COMMAND_PLACEHOLDER, mainCommand);
     }
 
     /**
@@ -37,7 +48,7 @@ public final class Messenger {
      * @param placeholders values for the text's {@code <name>} placeholders; use unparsed ones for user input
      */
     public void send(CommandSender recipient, String key, TagResolver... placeholders) {
-        recipient.sendMessage(miniMessage.deserialize(catalog.text(MessageCatalog.PREFIX) + catalog.text(key), placeholders));
+        recipient.sendMessage(deserialize(catalog.text(MessageCatalog.PREFIX) + catalog.text(key), placeholders));
     }
 
     /** Sends the message of a refused action, with its placeholders as unparsed text. */
@@ -52,7 +63,7 @@ public final class Messenger {
 
     /** @return the {@code messages.yml} text {@code key} as a component, without the prefix */
     public Component render(String key, TagResolver... placeholders) {
-        return miniMessage.deserialize(catalog.text(key), placeholders);
+        return deserialize(catalog.text(key), placeholders);
     }
 
     /** @return the {@code messages.yml} text {@code key} without any formatting, e.g. a word players type */
@@ -62,7 +73,7 @@ public final class Messenger {
 
     /** @return MiniMessage text that is not in {@code messages.yml}, such as one lore line of a message */
     public Component renderText(String template, TagResolver... placeholders) {
-        return miniMessage.deserialize(template, placeholders);
+        return deserialize(template, placeholders);
     }
 
     /** @return one unparsed placeholder per entry, so user-typed values can't inject tags */
@@ -92,6 +103,11 @@ public final class Messenger {
     }
 
     private void sendText(CommandSender recipient, String message, TagResolver... placeholders) {
-        recipient.sendMessage(miniMessage.deserialize(PREFIX + message, placeholders));
+        recipient.sendMessage(deserialize(PREFIX + message, placeholders));
+    }
+
+    /** Fills {@code template} with {@code placeholders} and {@code <command>}. */
+    private Component deserialize(String template, TagResolver... placeholders) {
+        return miniMessage.deserialize(template, TagResolver.resolver(TagResolver.resolver(placeholders), command));
     }
 }

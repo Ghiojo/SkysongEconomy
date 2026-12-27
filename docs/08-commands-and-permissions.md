@@ -9,7 +9,8 @@ character they are playing now.
 
 ## How the tree works
 
-`commands/SkysongEconomyCommand` is the Bukkit executor. It hands every call to a root `CommandGroup` named `skyeco`.
+`commands/SkysongEconomyCommand` is the Bukkit executor. It hands every call to a root `CommandGroup` named after
+`SkysongEconomyCommand.NAME` (`skyeco`), the one place the code names the command.
 A `CommandGroup` checks its children's permissions, prints usage when the word is missing or unknown, and completes
 child names (only the ones the sender may use). A group's own permission applies to everything under it, and each
 child may add a stricter one.
