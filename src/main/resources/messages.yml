@@ -1199,9 +1199,10 @@ history:
 wiki:
   # /se wiki publish: publishes the wiki prices now. <sent> is how many files were sent, <up_to_date> how many
   # already had the right prices, <problem> what went wrong (such as what GitHub answered).
+  # (Not "off": YAML reads a bare off as false.)
   publishing: "<gray>Publishing the wiki prices..."
   published: "<green>Wiki prices published: <white><sent></white> file(s) sent, <white><up_to_date></white> already up to date."
   up-to-date: "<green>Wiki prices are already up to date <gray>(<up_to_date> file(s))."
   no-prices: "<red>Wiki prices were not published: there are no base values. <gray>Is the database reachable?"
   failed: "<red>Wiki prices were not published: <problem> <gray>(<sent> file(s) sent before that)"
-  off: "<red>Wiki publishing is off in wiki-prices.yml."
+  disabled: "<red>Wiki publishing is off in wiki-prices.yml."
