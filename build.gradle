@@ -65,6 +65,8 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'org.yaml:snakeyaml:2.2'
+    // Gson, which Paper bundles at runtime, for the wiki price publisher's GitHub client.
+    testImplementation 'com.google.code.gson:gson:2.11.0'
     // The nullability annotations the main code gets from Paper; tests use them in their fakes.
     testCompileOnly 'org.jetbrains:annotations:24.1.0'
 }
