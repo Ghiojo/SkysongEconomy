@@ -108,7 +108,7 @@ public final class SkysongEconomy extends JavaPlugin {
         MaterialIdResolver materialIds = new MaterialIdResolver(skysongItems.tags());
         registerPriceServices(materialIds);
         // Every base value, published to GitHub for the wiki.
-        wikiFeature = WikiFeature.start(this, configFiles, prices, priceSettings);
+        wikiFeature = WikiFeature.start(this, configFiles, prices, priceSettings, messenger);
         Wallet wallet = new GringottsWallet();
         // The IC calendar, when SkysongCalendar is installed; calendar node modifiers follow it.
         CalendarClock calendar = CalendarConnection.connect(this);
@@ -270,6 +270,7 @@ public final class SkysongEconomy extends JavaPlugin {
         claimFeature.commands().forEach(executor::register);
         pierFeature.commands().forEach(executor::register);
         journalFeature.commands().forEach(executor::register);
+        wikiFeature.commands().forEach(executor::register);
         command.setExecutor(executor);
     }
 
