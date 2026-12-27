@@ -62,7 +62,7 @@ final class ChangeTokens implements SubCommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            messenger.send(sender, "command.usage", unparsed("usage", "/skyeco tokens " + name() + " " + usage()));
+            messenger.send(sender, "command.usage", unparsed("usage", "tokens " + name() + " " + usage()));
             return;
         }
         long amount;

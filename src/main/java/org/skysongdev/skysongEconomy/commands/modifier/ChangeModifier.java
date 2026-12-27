@@ -58,7 +58,7 @@ final class ChangeModifier implements SubCommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (args.length < ModifierArguments.REQUIRED) {
-            messenger.send(sender, "command.usage", unparsed("usage", "/skyeco modifier " + name() + " " + usage()));
+            messenger.send(sender, "command.usage", unparsed("usage", "modifier " + name() + " " + usage()));
             return;
         }
         try {

@@ -52,7 +52,7 @@ abstract class BusinessSubCommand implements SubCommand {
         if (args.length < requiredArgs) {
             support.messenger.send(sender, "command.usage",
                     Placeholder.unparsed("usage",
-                            "/skyeco business " + name + " " + usage));
+                            "business " + name + " " + usage));
             return;
         }
         try {

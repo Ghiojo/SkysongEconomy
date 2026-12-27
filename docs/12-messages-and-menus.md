@@ -8,6 +8,11 @@ with `<name>` placeholders. The top-level sections follow the features: `command
 `picks`, `menu`, `block`, ...), `node`, `tokens`, `ledger`, `prices` (with `modifiers`). `prefix` is put before every
 chat message.
 
+Every text can use `<command>`, the main command as players type it (`/skyeco`). Never write the command itself
+in a text or a usage string: `SkysongEconomyCommand.NAME` (and `plugin.yml`) is the only place that names it, and
+usage strings hold only what comes after it (`command.usage` is `Usage: <command> <usage>`). A test fails if a
+text or a Java string spells it.
+
 How it is loaded (`messaging/MessageCatalog.of`):
 
 - The file bundled in the jar is the default for every key. The server's file overrides it **key by key**, so a file

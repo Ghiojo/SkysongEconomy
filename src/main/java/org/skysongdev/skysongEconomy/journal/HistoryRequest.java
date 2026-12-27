@@ -78,7 +78,7 @@ public record HistoryRequest(String filter, int page, JournalQuery query) {
     }
 
     private static RefusedException usageRefusal() {
-        return new RefusedException("command.usage", Map.of("usage", "/skyeco history " + usage()));
+        return new RefusedException("command.usage", Map.of("usage", "history " + usage()));
     }
 
     private static RecordKind kind(String text) {

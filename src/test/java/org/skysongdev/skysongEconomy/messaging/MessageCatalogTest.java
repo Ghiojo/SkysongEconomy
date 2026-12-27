@@ -81,4 +81,37 @@ class MessageCatalogTest {
         }
         assertTrue(missing.isEmpty(), "Missing from messages.yml: " + missing);
     }
+
+    /**
+     * Texts and code show the main command through {@code <command>} and never spell it, so renaming it in
+     * {@code SkysongEconomyCommand.NAME} and plugin.yml is the whole change. Comments may still name it.
+     */
+    @Test
+    void noTextOrCodeSpellsTheMainCommand() throws IOException {
+        Pattern spelled = Pattern.compile("/(skyeco|se)\\b");
+        List<String> found = new ArrayList<>();
+        for (String line : Files.readAllLines(Path.of("src/main/resources/messages.yml"))) {
+            if (!line.strip().startsWith("#") && spelled.matcher(line).find()) {
+                found.add("messages.yml: " + line.strip());
+            }
+        }
+        Pattern javaString = Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"");
+        try (Stream<Path> sources = Files.walk(Path.of("src/main/java"))) {
+            for (Path source : sources.filter(path -> path.toString().endsWith(".java")).toList()) {
+                for (String line : Files.readAllLines(source)) {
+                    String code = line.strip();
+                    if (code.startsWith("*") || code.startsWith("/*") || code.startsWith("//")) {
+                        continue;
+                    }
+                    Matcher literal = javaString.matcher(code);
+                    while (literal.find()) {
+                        if (spelled.matcher(literal.group()).find()) {
+                            found.add(source.getFileName() + ": " + code);
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue(found.isEmpty(), "Use <command> instead of spelling the main command: " + found);
+    }
 }

@@ -103,7 +103,7 @@ public final class SkysongEconomy extends JavaPlugin {
         skysongStats = new SkysongStatsAdapter(SkysongStatsApi.get());
         YamlFiles configFiles = new YamlFiles(getDataFolder().toPath(), path -> saveResource(path, false));
         MessageCatalog messages = loadMessages(configFiles);
-        Messenger messenger = new Messenger(MiniMessage.miniMessage(), messages);
+        Messenger messenger = new Messenger(MiniMessage.miniMessage(), messages, "/" + SkysongEconomyCommand.NAME);
         loadPrices(configFiles);
         MaterialIdResolver materialIds = new MaterialIdResolver(skysongItems.tags());
         registerPriceServices(materialIds);
@@ -258,9 +258,9 @@ public final class SkysongEconomy extends JavaPlugin {
     }
 
     private void registerCommands(Messenger messenger, MaterialIdResolver materialIds) {
-        PluginCommand command = getCommand("skyeco");
+        PluginCommand command = getCommand(SkysongEconomyCommand.NAME);
         if (command == null) {
-            throw new IllegalStateException("The 'skyeco' command is missing from plugin.yml");
+            throw new IllegalStateException("The '" + SkysongEconomyCommand.NAME + "' command is missing from plugin.yml");
         }
         SkysongEconomyCommand executor = new SkysongEconomyCommand(prices, priceSettings, goodTypes, materialIds, messenger,
                 getLogger());

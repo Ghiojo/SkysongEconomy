@@ -51,7 +51,7 @@ abstract class GoodAssociationCommand implements SubCommand {
     @Override
     public final void execute(CommandSender sender, String[] args) {
         if (args.length == 0) {
-            messenger.error(sender, "Usage: /skyeco good <name> <usage> (hold the item to leave out the material ID)",
+            messenger.error(sender, "Usage: <command> good <name> <usage> (hold the item to leave out the material ID)",
                     Placeholder.unparsed("name", name()), Placeholder.unparsed("usage", usage()));
             return;
         }

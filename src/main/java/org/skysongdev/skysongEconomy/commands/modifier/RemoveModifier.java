@@ -42,7 +42,7 @@ final class RemoveModifier implements SubCommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         if (args.length != 1) {
-            messenger.send(sender, "command.usage", unparsed("usage", "/skyeco modifier remove " + usage()));
+            messenger.send(sender, "command.usage", unparsed("usage", "modifier remove " + usage()));
             return;
         }
         try {

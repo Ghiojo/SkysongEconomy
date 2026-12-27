@@ -17,11 +17,17 @@ import java.util.logging.Logger;
 
 /** The /skyeco command. Bukkit entry point that hands every call to the command tree. */
 public final class SkysongEconomyCommand implements TabExecutor {
+    /**
+     * The main command, as named in {@code plugin.yml}. This is the only place in the code that names it: texts
+     * show it through {@code <command>} (see {@link Messenger}) and usage lines only hold what comes after it.
+     */
+    public static final String NAME = "skyeco";
+
     private final CommandGroup root;
 
     public SkysongEconomyCommand(PriceDatabase prices, PriceSettings priceSettings, CachedGoodTypes goodTypes,
                                  MaterialIdResolver materialIds, Messenger messenger, Logger logger) {
-        this.root = new CommandGroup("skyeco", null, messenger)
+        this.root = new CommandGroup(NAME, null, messenger)
                 .register(new LedgerCommand(prices, priceSettings, materialIds, messenger, logger))
                 .register(new GoodCommand(goodTypes, materialIds, messenger, logger));
     }
