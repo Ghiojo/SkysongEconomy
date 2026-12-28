@@ -189,7 +189,8 @@ messages. See [Commands and permissions](08-commands-and-permissions.md).
 ### Menus
 
 Every menu extends `gui/Menu` (a chest inventory made of `MenuButton`s). `gui/MenuListener` cancels every click
-so the server never moves items on its own, and runs the clicked button. The business main menu is built from
+on the menu so the server never moves items in or out of it on its own, and runs the clicked button. In a menu
+with input slots the player's own inventory stays usable. The business main menu is built from
 `MainMenuEntry` objects that each feature adds, so adding a feature never edits the main menu. See
 [Messages and menus](12-messages-and-menus.md).
 
