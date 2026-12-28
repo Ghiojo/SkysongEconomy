@@ -842,6 +842,28 @@ node:
     date: "<white><month> <day></white> <gray>(<season>)"
     date-festival: "<white>Festival day <day></white> <gray>(<season>)"
     no-calendar: "<red>SkysongCalendar isn't installed, so there are no calendar modifiers."
+  # /skyeco node field: the field of a farm node, a WorldGuard region that shows what is planted (nodes/fields).
+  field:
+    set: "<green><yellow><node></yellow> now has the field <white><region></white> in <white><world></white>, on <white><blocks></white>: <white><cells></white> usable block(s). See them with <command> node field show <id>."
+    unset: "<green><yellow><node></yellow> no longer has a field. The region <white><region></white> is still in WorldGuard."
+    info: |-
+      <gold>Field of <node> <dark_gray>(<id>)
+      <gray>Region: <white><region></white> in <white><world></white>
+      <gray>Base blocks: <white><blocks></white>
+    info-cells: "<gray>Usable blocks now: <white><cells></white> on <white><floors></white> floor height(s)"
+    info-unusable: "<gray>Usable blocks now: <red>the field can't be used."
+    shown: "<green>Showing the <white><cells></white> usable block(s) of <yellow><node></yellow> for <seconds> seconds. <gold>Orange</gold> is the edge."
+    none: "<red>The node <yellow><id></yellow> has no field. Give it one with <command> node field set."
+    not-a-farm: "<red><yellow><id></yellow> isn't a farm node. Only farm nodes have fields."
+    region-not-found: "<red>There is no WorldGuard region <yellow><region></yellow> in the world <yellow><world></yellow>."
+    region-too-large: "<red>The region <yellow><region></yellow> holds <found> blocks. A field's region may hold <allowed> at most (limits in nodes/fields/settings.yml)."
+    too-many-cells: "<red>The region <yellow><region></yellow> has more than <allowed> usable blocks, the most a field may have (limits in nodes/fields/settings.yml)."
+    no-cells: "<red>The region <yellow><region></yellow> has no usable block: none of <yellow><blocks></yellow> with free space above it."
+    overlaps: "<red>The region <yellow><region></yellow> shares usable blocks with the field of the node <yellow><other></yellow>. Two fields can't share a block."
+    unknown-base-set: "<red>There is no base block set <yellow><set></yellow> in nodes/fields/settings.yml. The sets are: <sets>."
+    invalid-block: "<red><yellow><block></yellow> can't be a base block: <reason>."
+    world-needed: "<red>Write the world after the blocks when you aren't in it."
+    other-world: "<red>That field is in the world <yellow><world></yellow>. Go there to see it."
   list-header: "<gold>Nodes (<count>):"
   list-entry: "<gray>- <white><node></white> <dark_gray>(<id>, <kind>, tier <tier>, <owner>)"
   odds:

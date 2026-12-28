@@ -20,6 +20,21 @@ repositories {
         name = "jitpack"
         url = "https://jitpack.io"
     }
+    // EngineHub's repository only serves WorldGuard and WorldEdit.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "enginehub"
+                url = "https://maven.enginehub.org/repo/"
+            }
+        }
+        filter {
+            includeGroup "com.sk89q.worldguard"
+            includeGroup "com.sk89q.worldguard.worldguard-libs"
+            includeGroup "com.sk89q.worldedit"
+            includeGroup "com.sk89q.worldedit.worldedit-libs"
+        }
+    }
     // The Citizens repository only serves Citizens.
     exclusiveContent {
         forRepository {
@@ -56,6 +71,10 @@ dependencies {
     compileOnly 'com.github.Ghiojo:SkysongCalendar:1.0.0'
     // Optional: crafting benches tied to businesses. Provided at runtime by the SkysongCrafting plugin, when it is installed.
     compileOnly 'com.github.Ghiojo:SkysongCrafting:1.2.0'
+    // Optional: farm node fields are declared in WorldGuard regions. Provided at runtime by WorldGuard
+    // and WorldEdit, when they are installed. 7.0.17 is the last WorldGuard built for Java 21, which
+    // this plugin targets; the region API used here is the same in the newer ones.
+    compileOnly 'com.sk89q.worldguard:worldguard-bukkit:7.0.17'
     // Optional: the Gathering Token placeholders, when PlaceholderAPI is installed.
     compileOnly 'me.clip:placeholderapi:2.11.6'
 

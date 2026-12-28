@@ -16,6 +16,7 @@ softdepend:
   - SkysongClaims
   - SkysongCalendar
   - SkysongCrafting
+  - WorldGuard
 
 commands:
   skyeco:
