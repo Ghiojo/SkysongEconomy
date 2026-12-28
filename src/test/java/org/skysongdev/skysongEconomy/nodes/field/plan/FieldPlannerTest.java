@@ -286,6 +286,10 @@ class FieldPlannerTest {
         assertEquals(4, plan.animals().size());
         assertTrue(plan.animals().stream().allMatch(AnimalSeat::baby));
         assertTrue(plan.animals().stream().noneMatch(seat -> seat.cell().z() == 1), "an animal stands in the hedge");
+        // The range is where they may walk: every cell but the hedge's, and every animal starts in it.
+        assertEquals(18, plan.range().size());
+        assertTrue(plan.range().stream().noneMatch(cell -> cell.z() == 1));
+        assertTrue(plan.animals().stream().allMatch(seat -> plan.range().contains(seat.cell())));
         // Four animals on two rows of nine: no two of them close together.
         for (AnimalSeat a : plan.animals()) {
             for (AnimalSeat b : plan.animals()) {

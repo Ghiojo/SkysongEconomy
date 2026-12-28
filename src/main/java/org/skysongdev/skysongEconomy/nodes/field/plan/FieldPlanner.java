@@ -55,8 +55,10 @@ public final class FieldPlanner {
         List<Placement> placements = new ArrayList<>(
                 new FeaturePlacer(grid, occupancy, stream(seed, 1)).place(look.features(), animals));
         placements.addAll(new FillPlacer(occupancy, stream(seed, 2)).place(look.fill()));
-        List<AnimalSeat> seats = AnimalPlacer.seat(look.animals(), counts, occupancy.walkable(), stream(seed, 3));
-        return new FieldPlan(ground(grid, look.ground(), stream(seed, 4)), placements, seats);
+        List<FieldCell> range = occupancy.walkable();
+        List<AnimalSeat> seats = AnimalPlacer.seat(look.animals(), counts, range, stream(seed, 3));
+        return new FieldPlan(ground(grid, look.ground(), stream(seed, 4)), placements, seats,
+                seats.isEmpty() ? List.of() : range);
     }
 
     /** A step's own random stream, so changing one step's settings doesn't reshuffle the others. */

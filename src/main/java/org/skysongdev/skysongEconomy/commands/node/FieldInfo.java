@@ -12,6 +12,7 @@ import org.skysongdev.skysongEconomy.nodes.field.render.PlantedField;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.ToIntFunction;
 
 /**
  * /skyeco node field info &lt;node&gt;: the field's region and base blocks, how many cells it has
@@ -20,11 +21,17 @@ import java.util.function.Function;
  */
 final class FieldInfo extends FieldSubCommand {
     private final Function<String, Optional<PlantedField>> drawn;
+    private final ToIntFunction<String> animals;
 
-    /** @param drawn what is drawn in a node's field, by node id */
-    FieldInfo(NodeCommandSupport support, FieldService fields, Function<String, Optional<PlantedField>> drawn) {
+    /**
+     * @param drawn   what is drawn in a node's field, by node id
+     * @param animals how many animals of a node's field are in the world right now, by node id
+     */
+    FieldInfo(NodeCommandSupport support, FieldService fields, Function<String, Optional<PlantedField>> drawn,
+              ToIntFunction<String> animals) {
         super(support, fields, "info", "<node>", 1);
         this.drawn = drawn;
+        this.animals = animals;
     }
 
     @Override
@@ -51,6 +58,12 @@ final class FieldInfo extends FieldSubCommand {
                     Placeholder.unparsed("look", planted.get().lookId()),
                     Placeholder.unparsed("resource", planted.get().resourceId()),
                     Placeholder.unparsed("blocks", Integer.toString(planted.get().journal().size())));
+            int kept = planted.get().journal().animals().size();
+            if (kept > 0) {
+                support.messenger.send(sender, "node.field.info-animals",
+                        Placeholder.unparsed("present", Integer.toString(animals.applyAsInt(node.id()))),
+                        Placeholder.unparsed("count", Integer.toString(kept)));
+            }
         } else {
             support.messenger.send(sender, "node.field.info-not-drawn");
         }
