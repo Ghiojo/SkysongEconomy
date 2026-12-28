@@ -1,0 +1,57 @@
+# Settings shared by every farm node field. A field is a WorldGuard region tied to a farm node:
+# while a primer is planted, the field's floor and the space above it are filled with what the
+# planted resource's look says (nodes/fields/looks). Read on start-up.
+#
+# Blocks are written the same way everywhere in the field files:
+#   dirt                          a vanilla block
+#   wheat[age=7]                  a vanilla block with states
+#   ce:default:rich_soil          a CraftEngine block
+#   ce:default:palm_log[axis=y]   a CraftEngine block with properties
+
+# enabled: false switches fields off. Farm nodes then work without them.
+enabled: true
+
+# base-sets: named lists of base floor blocks. The field command takes one as #name, such as
+#   node field set north_field farm_north #soil
+base-sets:
+  soil: [dirt, coarse_dirt, grass_block]
+
+# empty-blocks: what counts as free space. A base block is only usable when the block above it
+# is one of these, and pieces are only placed where every block they need is one of these.
+# Blocks added here (short_grass, snow...) are replaced by pieces and put back on clearing.
+empty-blocks: [air]
+
+# limits: fields larger than this are refused when staff declare them.
+#   max-region-blocks  blocks in the region's bounding box
+#   max-cells          usable floor blocks
+#   max-height         how far above the floor anything may be placed
+#   max-animals        animals per field, whatever a look asks for
+limits:
+  max-region-blocks: 250000
+  max-cells: 4096
+  max-height: 16
+  max-animals: 24
+
+# animation: how a field fills and empties.
+#   style                ripple (outward from the node's block), sweep (row by row) or instant
+#   pieces-per-tick      how many pieces change each tick
+#   season-change-style  the style used when a new season redraws a field
+#   sound, particles     Minecraft names; write none for no sound or particle
+animation:
+  style: ripple
+  pieces-per-tick: 6
+  season-change-style: instant
+  sound: {populate: block.grass.place, clear: block.grass.break, volume: 0.6}
+  particles: {populate: happy_villager, clear: cloud}
+
+# protection: fields are only for show. Players can't break or harvest what a field places
+# unless this is true. Staff with skysongeconomy.nodes always can.
+protection:
+  players-may-break: false
+
+# animals: field animals can never leave the field's usable floor.
+#   border-check-ticks     how often they are checked against the border
+#   respawn-check-minutes  how often missing animals are put back
+animals:
+  border-check-ticks: 1
+  respawn-check-minutes: 5
