@@ -57,6 +57,10 @@ import org.skysongdev.skysongEconomy.nodes.field.Field;
 import org.bukkit.scheduler.BukkitScheduler;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.skysongdev.skysongEconomy.nodes.field.server.BlockSources;
+import org.skysongdev.skysongEconomy.nodes.field.server.BlockSource;
+import org.skysongdev.skysongEconomy.integration.craftengine.CraftEngineFields;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
@@ -71,13 +75,16 @@ import java.util.logging.Logger;
  * WorldGuard is not installed.
  * <p>
  * No WorldGuard class is loaded until WorldGuard is known to be enabled, so the plugin starts
- * without it.
+ * without it. The same goes for WorldEdit and for CraftEngine, whose custom blocks fields can use
+ * when it is installed.
  */
 public final class FieldFeature {
     /** The WorldGuard plugin's name, as plugin.yml's {@code softdepend} lists it. */
     public static final String WORLD_GUARD = "WorldGuard";
     /** The WorldEdit plugin's name, as plugin.yml's {@code softdepend} lists it. */
     public static final String WORLD_EDIT = "WorldEdit";
+    /** The CraftEngine plugin's name, as plugin.yml's {@code softdepend} lists it. */
+    public static final String CRAFT_ENGINE = "CraftEngine";
     /** How often animals whose chunk has loaded are looked for: once a second. */
     private static final long SWEEP_TICKS = 20L;
 
@@ -119,7 +126,10 @@ public final class FieldFeature {
     public static Optional<Running> start(Inputs inputs) {
         JavaPlugin plugin = inputs.plugin();
         Logger logger = plugin.getLogger();
-        BlockChecker blocks = new ServerBlockChecker(plugin.getServer());
+        // What CraftEngine's reload does is only known further down, once fields run.
+        AtomicReference<Runnable> customBlocksLoaded = new AtomicReference<>(() -> { });
+        BlockSources sources = connectBlockSources(plugin, logger, () -> customBlocksLoaded.get().run());
+        BlockChecker blocks = new ServerBlockChecker(plugin.getServer(), sources);
         FieldSettingsParser settingsParser = new FieldSettingsParser(blocks);
         AtomicReference<FieldSettings> settings = new AtomicReference<>();
         try {
@@ -142,7 +152,7 @@ public final class FieldFeature {
         AtomicReference<FieldFiles.Loaded> loaded = new AtomicReference<>(files.load());
         logLoaded(logger, loaded.get(), inputs.tables());
 
-        ServerFieldCanvas canvas = new ServerFieldCanvas(plugin.getServer());
+        ServerFieldCanvas canvas = new ServerFieldCanvas(plugin.getServer(), sources);
         FieldRenderer renderer = new FieldRenderer(canvas, block -> settings.get().isEmpty(block),
                 new AsyncPlantedFieldRepository(new SqlPlantedFieldRepository(inputs.connections(), logger),
                         inputs.writer()),
@@ -176,7 +186,14 @@ public final class FieldFeature {
         // Field blocks stay as placed: nothing grows, decays, flows or is broken.
         plugin.getServer().getPluginManager().registerEvents(
                 new FieldGuardListener(new FieldGuard(renderer, settings::get), inputs.messenger()), plugin);
-        display.start();
+        // Drawings a restart interrupted are finished once every custom block can be placed.
+        AtomicBoolean started = new AtomicBoolean();
+        Runnable startDrawing = () -> {
+            if (sources.allReady() && started.compareAndSet(false, true)) {
+                display.start();
+            }
+        };
+        startDrawing.run();
         // Fields fill and empty a few pieces per tick.
         plugin.getServer().getScheduler().runTaskTimer(plugin, renderer::tick, 1L, 1L);
         startAnimals(plugin, renderer, herds, settings.get().animals());
@@ -185,7 +202,9 @@ public final class FieldFeature {
             loaded.set(files.load());
             logLoaded(logger, loaded.get(), inputs.tables());
             // A planted field whose look only now exists is drawn; fields already drawn stay.
-            display.syncAll();
+            if (started.get()) {
+                display.syncAll();
+            }
         };
         Runnable reload = () -> {
             try {
@@ -195,6 +214,11 @@ public final class FieldFeature {
             }
             reloadFiles.run();
         };
+        // Custom blocks exist from now on, or have changed: the files that name them are read again.
+        customBlocksLoaded.set(() -> {
+            reload.run();
+            startDrawing.run();
+        });
         SubCommand fieldCommand = new FieldCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), fields,
                 regions.get(), settings::get, new FieldOutline(plugin), renderer::find, herds::present);
         SchematicTools tools = new SchematicTools(new SchematicFolder(plugin.getDataFolder().toPath()),
@@ -205,6 +229,27 @@ public final class FieldFeature {
             renderer.finishAll();
             herds.releaseAll();
         }));
+    }
+
+    /**
+     * @param loaded run each time a custom block plugin has loaded its blocks
+     * @return the custom block plugins that are installed; none when there is none
+     */
+    private static BlockSources connectBlockSources(JavaPlugin plugin, Logger logger, Runnable loaded) {
+        Plugin craftEngine = plugin.getServer().getPluginManager().getPlugin(CRAFT_ENGINE);
+        if (craftEngine == null || !craftEngine.isEnabled()) {
+            return BlockSources.NONE;
+        }
+        try {
+            BlockSource blocks = CraftEngineFields.connect(plugin, loaded);
+            logger.info("Connected to " + CRAFT_ENGINE + " " + craftEngine.getPluginMeta().getVersion()
+                    + " for custom blocks in farm node fields"
+                    + (blocks.isReady() ? "" : "; fields are drawn once it has loaded its blocks"));
+            return new BlockSources(List.of(blocks));
+        } catch (RuntimeException | LinkageError e) {
+            logger.log(Level.SEVERE, "Fields can't use custom blocks: " + CRAFT_ENGINE + " could not be used", e);
+            return BlockSources.NONE;
+        }
     }
 
     /** @return the players' WorldEdit selections; empty, with a console line saying why, when WorldEdit can't be used */

@@ -35,6 +35,18 @@ repositories {
             includeGroup "com.sk89q.worldedit.worldedit-libs"
         }
     }
+    // CraftEngine's repository only serves CraftEngine.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "momirealms"
+                url = "https://repo.momirealms.net/releases/"
+            }
+        }
+        filter {
+            includeGroup "net.momirealms"
+        }
+    }
     // The Citizens repository only serves Citizens.
     exclusiveContent {
         forRepository {
@@ -78,6 +90,14 @@ dependencies {
     // Optional: saving a field schematic from a WorldEdit selection. 7.3.18 is the WorldEdit that
     // WorldGuard 7.0.17 is built against; the selection API used here is the same in the newer ones.
     compileOnly 'com.sk89q.worldedit:worldedit-bukkit:7.3.18'
+    // Optional: CraftEngine's custom blocks in farm node fields. Provided at runtime by CraftEngine,
+    // when it is installed.
+    compileOnly('net.momirealms:craft-engine-core:26.12.1') {
+        transitive = false
+    }
+    compileOnly('net.momirealms:craft-engine-bukkit:26.12.1') {
+        transitive = false
+    }
     // Optional: the Gathering Token placeholders, when PlaceholderAPI is installed.
     compileOnly 'me.clip:placeholderapi:2.11.6'
 
