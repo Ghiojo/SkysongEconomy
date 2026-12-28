@@ -198,7 +198,7 @@ public final class NodeFeature implements AutoCloseable {
         };
         NodeCommand command = new NodeCommand(nodes, system.businesses(), messenger, odds,
                 new ModifierSources(modifiers, calendar, node -> modifiersOnNode(node, harvester, farmHarvester)), reload);
-        fields.ifPresent(running -> command.register(running.command()));
+        fields.ifPresent(running -> running.commands().forEach(command::register));
         // Closed first, while the database is still there: fields mid-animation finish at once.
         fields.ifPresent(running -> resources.add(running.stop()::run));
         return new NodeFeature(Optional.of(nodes), List.of(command), resources, logger);

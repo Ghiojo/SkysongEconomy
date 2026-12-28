@@ -42,6 +42,13 @@ import org.skysongdev.skysongEconomy.nodes.field.server.ServerFieldEffects;
 
 import java.security.SecureRandom;
 import java.time.Clock;
+import org.skysongdev.skysongEconomy.commands.node.SchematicCommand;
+import org.skysongdev.skysongEconomy.commands.node.SchematicTools;
+import org.skysongdev.skysongEconomy.integration.worldedit.WorldEditSelections;
+import org.skysongdev.skysongEconomy.nodes.field.look.SchematicCapture;
+import org.skysongdev.skysongEconomy.nodes.field.look.SchematicFolder;
+import org.skysongdev.skysongEconomy.nodes.field.look.SelectionSource;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
@@ -51,8 +58,7 @@ import java.util.logging.Logger;
 /**
  * Builds farm node fields and connects them to the server: {@code nodes/fields/settings.yml}, the
  * looks and schematics, the WorldGuard regions, storage, drawing what is planted, keeping the
- * drawn blocks as placed, and the
- * {@code /skyeco node field} commands. Fields are optional: they stay off, and everything else
+ * drawn blocks as placed, and the {@code /skyeco node field} and {@code schematic} commands. Fields are optional: they stay off, and everything else
  * about nodes works as usual, when the settings turn them off or can't be read, or when
  * WorldGuard is not installed.
  * <p>
@@ -62,6 +68,8 @@ import java.util.logging.Logger;
 public final class FieldFeature {
     /** The WorldGuard plugin's name, as plugin.yml's {@code softdepend} lists it. */
     public static final String WORLD_GUARD = "WorldGuard";
+    /** The WorldEdit plugin's name, as plugin.yml's {@code softdepend} lists it. */
+    public static final String WORLD_EDIT = "WorldEdit";
 
     private FieldFeature() {
     }
@@ -83,13 +91,13 @@ public final class FieldFeature {
     /**
      * The running fields.
      *
-     * @param command the {@code field} command to put under {@code /skyeco node}
+     * @param commands the {@code field} and {@code schematic} commands to put under {@code /skyeco node}
      * @param reload  reads the settings, looks and schematics again, for {@code /skyeco node reload}.
      *                Fields already drawn keep what they show; planted ones with nothing drawn are drawn.
      * @param stop    finishes at once every field that is still filling or emptying; call it on
      *                shutdown, before the database connection closes
      */
-    public record Running(SubCommand command, Runnable reload, Runnable stop) {
+    public record Running(List<SubCommand> commands, Runnable reload, Runnable stop) {
     }
 
     /**
@@ -158,20 +166,42 @@ public final class FieldFeature {
         // Fields fill and empty a few pieces per tick.
         plugin.getServer().getScheduler().runTaskTimer(plugin, renderer::tick, 1L, 1L);
 
+        Runnable reloadFiles = () -> {
+            loaded.set(files.load());
+            logLoaded(logger, loaded.get(), inputs.tables());
+            // A planted field whose look only now exists is drawn; fields already drawn stay.
+            display.syncAll();
+        };
         Runnable reload = () -> {
             try {
                 settings.set(settingsParser.parse(inputs.configFiles().load(FieldSettingsParser.FILE)));
             } catch (ConfigException e) {
                 logger.severe("The field settings in use stay as they were: " + e.getMessage());
             }
-            loaded.set(files.load());
-            logLoaded(logger, loaded.get(), inputs.tables());
-            // A planted field whose look only now exists is drawn; fields already drawn stay.
-            display.syncAll();
+            reloadFiles.run();
         };
-        SubCommand command = new FieldCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), fields,
+        SubCommand fieldCommand = new FieldCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), fields,
                 regions.get(), settings::get, new FieldOutline(plugin), renderer::find);
-        return Optional.of(new Running(command, reload, renderer::finishAll));
+        SchematicTools tools = new SchematicTools(new SchematicFolder(plugin.getDataFolder().toPath()),
+                new SchematicCapture(canvas, block -> settings.get().isEmpty(block)), connectSelections(plugin, logger),
+                () -> loaded.get().schematics(), () -> loaded.get().looks(), reloadFiles, canvas);
+        SubCommand schematicCommand = new SchematicCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), tools);
+        return Optional.of(new Running(List.of(fieldCommand, schematicCommand), reload, renderer::finishAll));
+    }
+
+    /** @return the players' WorldEdit selections; empty, with a console line saying why, when WorldEdit can't be used */
+    private static Optional<SelectionSource> connectSelections(JavaPlugin plugin, Logger logger) {
+        Plugin worldEdit = plugin.getServer().getPluginManager().getPlugin(WORLD_EDIT);
+        if (worldEdit == null || !worldEdit.isEnabled()) {
+            logger.info(WORLD_EDIT + " is not installed: schematics can't be saved from a selection");
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(new WorldEditSelections(plugin.getServer()));
+        } catch (RuntimeException | LinkageError e) {
+            logger.log(Level.SEVERE, "Schematics can't be saved from a selection: " + WORLD_EDIT + " could not be used", e);
+            return Optional.empty();
+        }
     }
 
     /** Says what loaded, and warns about each farm resource whose look is missing. */

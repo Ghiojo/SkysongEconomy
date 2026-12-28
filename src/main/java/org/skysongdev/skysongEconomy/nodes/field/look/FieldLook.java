@@ -3,6 +3,7 @@ package org.skysongdev.skysongEconomy.nodes.field.look;
 import org.skysongdev.skysongEconomy.config.FileEntry;
 
 import java.util.List;
+import java.util.stream.Stream;
 import java.util.Objects;
 
 /**
@@ -28,5 +29,15 @@ public record FieldLook(String id, List<GroundBlock> ground, List<Feature> featu
     /** @return whether the look changes nothing at all */
     public boolean isEmpty() {
         return ground.isEmpty() && features.isEmpty() && fill.variants().isEmpty() && animals.isEmpty();
+    }
+
+    /**
+     * @param shapeId a shape's id; for a schematic, its file name
+     * @return whether a feature or a fill piece of this look places that shape
+     */
+    public boolean places(String shapeId) {
+        return Stream.concat(features.stream().map(Feature::piece), fill.variants().stream().map(Fill.Variant::piece))
+                .flatMap(piece -> piece.shapes().stream())
+                .anyMatch(shape -> shape.id().equals(shapeId));
     }
 }
