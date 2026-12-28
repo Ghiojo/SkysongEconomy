@@ -1,23 +1,29 @@
 package org.skysongdev.skysongEconomy.nodes.field;
 
 import org.skysongdev.skysongEconomy.nodes.field.block.BlockText;
+import org.skysongdev.skysongEconomy.nodes.field.render.FieldCanvas;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 
 /**
  * One world drawn for tests, with box regions in it. It is stone everywhere until a test puts
  * blocks down. Every world name reads the same blocks; regions belong to the world they are added to.
+ * It is also a {@link FieldCanvas}: the renderer can draw in it, and a test can make it fail
+ * part-way to stand in for a crash.
  */
-public final class DrawnWorld implements FieldWorld, FieldRegions {
+public final class DrawnWorld implements FieldCanvas, FieldRegions {
     /** The world most tests use. */
     public static final String WORLD = "world";
 
     private final Map<FieldCell, BlockText> blocks = new HashMap<>();
     private final Map<String, Region> regions = new HashMap<>();
+    private int setsUntilCrash = -1;
+    private int sets;
 
     /** Fills a box with one block. */
     public DrawnWorld fill(int x1, int y1, int z1, int x2, int y2, int z2, String block) {
@@ -59,6 +65,47 @@ public final class DrawnWorld implements FieldWorld, FieldRegions {
     @Override
     public BlockText blockAt(String world, int x, int y, int z) {
         return blocks.getOrDefault(new FieldCell(x, y, z), BlockText.parse("stone"));
+    }
+
+    /** @return the block there, as a test writes it: {@code wheat[age=7]} */
+    public String at(int x, int y, int z) {
+        return blockAt(WORLD, x, y, z).toString();
+    }
+
+    /**
+     * A turned block gets the state {@code turned=<quarter turns>}, standing in for the facing a
+     * real block would get.
+     */
+    @Override
+    public BlockText exact(BlockText block, int turns) {
+        if (turns == 0) {
+            return block;
+        }
+        Map<String, String> states = new TreeMap<>(block.states());
+        states.put("turned", Integer.toString(turns));
+        return new BlockText(block.source(), block.id(), states);
+    }
+
+    @Override
+    public void set(String world, int x, int y, int z, BlockText block) {
+        if (setsUntilCrash == 0) {
+            throw new IllegalStateException("the server crashed");
+        }
+        if (setsUntilCrash > 0) {
+            setsUntilCrash--;
+        }
+        sets++;
+        blocks.put(new FieldCell(x, y, z), block);
+    }
+
+    /** Makes the world fail once that many more blocks have been set; a negative number never fails. */
+    public void crashAfter(int moreSets) {
+        setsUntilCrash = moreSets;
+    }
+
+    /** @return how many blocks were set through the canvas so far */
+    public int sets() {
+        return sets;
     }
 
     @Override
