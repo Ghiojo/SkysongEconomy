@@ -858,6 +858,13 @@ node:
     # Sent to staff online when the server refuses to spawn a field's animals. The blocks are still placed.
     animals-refused: "<red>The animals of <yellow><id></yellow>'s field could not be spawned: plugin spawns are cancelled in the region <yellow><region></yellow>. Allow its <white>mob-spawning</white> flag, or set <white>mobs.block-plugin-spawning: false</white> in WorldGuard's config."
     shown: "<green>Showing the <white><cells></white> usable block(s) of <yellow><node></yellow> for <seconds> seconds. <gold>Orange</gold> is the edge."
+    previewed: "<green>Previewing <white><look></white> in the field of <yellow><node></yellow>: <white><blocks></white> block(s), <white><furniture></white> furniture, <white><animals></white> animal(s). Nothing is planted. Take it away with <command> node field preview <id> #clear."
+    preview-cleared: "<green>The preview in the field of <yellow><node></yellow> is gone."
+    preview-failed: "<red>The preview in the field of <yellow><node></yellow> could not be drawn. The console says why."
+    preview-planted: "<red>Something is planted in <yellow><id></yellow>. A preview is only for an empty farm; use <command> node field refresh to draw a planted field again."
+    preview-no-look: "<red>There is no farm resource <yellow><resource></yellow> that names a field look which is loaded."
+    refreshed: "<green>Drew the field of <yellow><node></yellow> again from the files as they are now."
+    refreshed-all: "<green>Drew every field again. <white><count></white> field(s) show something now."
     none: "<red>The node <yellow><id></yellow> has no field. Give it one with <command> node field set."
     not-a-farm: "<red><yellow><id></yellow> isn't a farm node. Only farm nodes have fields."
     region-not-found: "<red>There is no WorldGuard region <yellow><region></yellow> in the world <yellow><world></yellow>."

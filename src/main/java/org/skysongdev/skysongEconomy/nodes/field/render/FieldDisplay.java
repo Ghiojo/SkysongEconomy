@@ -11,6 +11,7 @@ import org.skysongdev.skysongEconomy.nodes.field.look.FieldLook;
 import org.skysongdev.skysongEconomy.nodes.field.plan.FieldPlan;
 import org.skysongdev.skysongEconomy.nodes.field.plan.FieldPlanner;
 
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -122,6 +123,50 @@ public final class FieldDisplay implements FieldRenderer.Listener {
     public void redraw(String nodeId) {
         renderer.clear(nodeId);
         sync(nodeId);
+    }
+
+    /**
+     * Draws a farm resource's look in a node's field although nothing is planted there, so staff
+     * can tune a look. The preview replaces an earlier one. It is an ordinary drawing: the next
+     * {@link #sync} of the node takes it away, which planting, a reload and a restart all cause.
+     *
+     * @return what was drawn; empty when it could not be drawn, with the reason in the log
+     * @throws FieldException when the node has no field, something is planted in it, or the
+     *                        resource names no look that is loaded
+     */
+    public Optional<PlantedField> preview(String nodeId, String resourceId) {
+        Field field = fields.find(nodeId)
+                .orElseThrow(() -> new FieldException("node.field.none", Map.of("id", nodeId)));
+        if (sources.plantedResource().apply(nodeId).isPresent()) {
+            throw new FieldException("node.field.preview-planted", Map.of("id", nodeId));
+        }
+        FieldLook look = sources.lookOf().apply(resourceId).flatMap(sources.look())
+                .map(named -> sources.season().apply(nodeId, named))
+                .orElseThrow(() -> new FieldException("node.field.preview-no-look", Map.of("resource", resourceId)));
+        renderer.clear(nodeId);
+        draw(new Wanted(field, resourceId, look));
+        return renderer.find(nodeId);
+    }
+
+    /** Takes a node's preview away. Does nothing to a field that shows what is planted. */
+    public void clearPreview(String nodeId) {
+        if (sources.plantedResource().apply(nodeId).isEmpty()) {
+            renderer.clear(nodeId);
+        }
+    }
+
+    /**
+     * Draws every drawn field anew from the files as they are now, and draws planted fields that
+     * show nothing. Previews go.
+     *
+     * @return how many fields show something afterwards
+     */
+    public int refreshAll() {
+        Collection<String> nodeIds = new TreeSet<>();
+        fields.all().forEach(field -> nodeIds.add(field.nodeId()));
+        renderer.all().forEach(planted -> nodeIds.add(planted.nodeId()));
+        nodeIds.forEach(this::redraw);
+        return renderer.all().size();
     }
 
     /**
