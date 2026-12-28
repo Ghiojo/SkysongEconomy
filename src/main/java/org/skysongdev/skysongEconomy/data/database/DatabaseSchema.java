@@ -161,6 +161,16 @@ public final class DatabaseSchema {
                     + "region VARCHAR(255) NOT NULL, "
                     + "base_blocks TEXT NOT NULL, "
                     + "FOREIGN KEY (node_id) REFERENCES nodes(id) ON DELETE CASCADE) ENGINE=InnoDB",
+            // What is drawn in each planted field: the journal of every block changed, as one
+            // compressed value. Not tied to the nodes table on purpose: a journal may only go once
+            // its blocks are put back, also when the node itself is deleted.
+            "CREATE TABLE IF NOT EXISTS node_field_plantings ("
+                    + "node_id VARCHAR(64) PRIMARY KEY NOT NULL, "
+                    + "resource_id VARCHAR(64) NOT NULL, "
+                    + "look_id VARCHAR(64) NOT NULL, "
+                    + "seed BIGINT NOT NULL, "
+                    + "state VARCHAR(16) NOT NULL, "
+                    + "journal MEDIUMBLOB NOT NULL) ENGINE=InnoDB",
             // Primers waiting to go back to a planter who was offline.
             "CREATE TABLE IF NOT EXISTS node_primer_returns ("
                     + "id CHAR(36) PRIMARY KEY NOT NULL, "
