@@ -187,7 +187,9 @@ the type down.
 
 1. If the item has the **`node_primer`** SkysongItems tag, its text value is the resource id it plants. That
    resource must be one the node's farm type lists.
-2. Otherwise, the first resource of the type (in the file's order) whose `primer.item` is the item's material id.
+2. Otherwise, the first resource of the type (in the file's order) whose `primer.item` has the item's material id.
+   `primer.item`, like every `item:` in these files, is written as `/si loaditem` takes it (`farming/flax_seeds`);
+   the plugin reads the saved item's `material_id` tag and compares that with the item being planted.
 
 The plugin registers the `node_primer` tag with SkysongItems on its register event (`listeners/NodeItemTags`), so
 staff can set it with `/si tag set` without editing SkysongItems' config. If two resources of a type share a primer

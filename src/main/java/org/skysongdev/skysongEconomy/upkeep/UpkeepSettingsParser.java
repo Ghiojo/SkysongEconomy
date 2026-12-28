@@ -1,5 +1,7 @@
 package org.skysongdev.skysongEconomy.upkeep;
 
+import java.util.Optional;
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.ConfigSection;
 
@@ -35,17 +37,17 @@ public final class UpkeepSettingsParser {
     /** The file, inside the plugin's data folder. */
     public static final String FILE = "npc-upkeep.yml";
 
-    private final Predicate<String> itemExists;
+    private final ItemIdResolver items;
     private final Predicate<String> goodTypeExists;
     private final Consumer<String> warnings;
 
     /**
-     * @param itemExists     whether a SkysongItems {@code material_id} exists
+     * @param items          finds the Skysong_Items item an {@code item:} key names
      * @param goodTypeExists whether any item has that item category
      * @param warnings       told about ids that don't exist yet
      */
-    public UpkeepSettingsParser(Predicate<String> itemExists, Predicate<String> goodTypeExists, Consumer<String> warnings) {
-        this.itemExists = Objects.requireNonNull(itemExists, "itemExists");
+    public UpkeepSettingsParser(ItemIdResolver items, Predicate<String> goodTypeExists, Consumer<String> warnings) {
+        this.items = Objects.requireNonNull(items, "items");
         this.goodTypeExists = Objects.requireNonNull(goodTypeExists, "goodTypeExists");
         this.warnings = Objects.requireNonNull(warnings, "warnings");
     }
@@ -109,11 +111,12 @@ public final class UpkeepSettingsParser {
         }
         UpkeepCost.Match match;
         if (row.contains("item")) {
-            String item = row.requireString("item").strip();
-            if (!itemExists.test(item)) {
-                warnings.accept(row.path() + " item: there is no item '" + item + "' yet");
+            String written = row.requireString("item").strip();
+            Optional<String> item = items.resolve(written);
+            if (item.isEmpty()) {
+                warnings.accept(row.path() + " item: there is no item '" + written + "' saved in Skysong_Items yet");
             }
-            match = new UpkeepCost.Match.Item(item);
+            match = new UpkeepCost.Match.Item(item.orElse(written));
         } else {
             String type = row.requireString("good-type").strip().toLowerCase(Locale.ROOT);
             if (!goodTypeExists.test(type)) {

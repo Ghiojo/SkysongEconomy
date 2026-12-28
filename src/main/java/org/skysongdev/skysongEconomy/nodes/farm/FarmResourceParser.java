@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.nodes.farm;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.ConfigSection;
 import org.skysongdev.skysongEconomy.loot.LootGroupLibrary;
@@ -10,7 +11,6 @@ import org.skysongdev.skysongEconomy.trade.ItemAmount;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Predicate;
 
 /**
  * Reads one farm resource file:
@@ -31,15 +31,15 @@ public final class FarmResourceParser {
     public static final String FOLDER = "nodes/farm/resources";
 
     private final LootParser loot;
-    private final Predicate<String> itemExists;
+    private final ItemIdResolver items;
 
     /**
      * @param loot       reads each tier's output
-     * @param itemExists whether a material id has an item file, for the primer
+     * @param items      finds the Skysong_Items item the primer names
      */
-    public FarmResourceParser(LootParser loot, Predicate<String> itemExists) {
+    public FarmResourceParser(LootParser loot, ItemIdResolver items) {
         this.loot = loot;
-        this.itemExists = itemExists;
+        this.items = items;
     }
 
     /**
@@ -71,10 +71,8 @@ public final class FarmResourceParser {
             throw root.error("primer", "is required, like {item: wheat_seeds, amount: 1}");
         }
         ConfigSection primer = root.section("primer");
-        String item = primer.requireString("item").strip().toLowerCase(Locale.ROOT);
-        if (!itemExists.test(item)) {
-            throw primer.error("item", "'" + item + "' has no item file in the items folder");
-        }
+        String written = primer.requireString("item").strip().toLowerCase(Locale.ROOT);
+        String item = items.resolve(written).orElseThrow(() -> primer.error("item", "'" + written + "' is not an item saved in Skysong_Items; write the id /si loaditem takes, such as material/charcoal"));
         int amount = primer.integer("amount", 1);
         if (amount < 1) {
             throw primer.error("amount", "must be 1 or more");

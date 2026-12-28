@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.nodes.random;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.junit.jupiter.api.Test;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.ConfigSection;
@@ -21,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RandomTableParserTest {
-    private final LootParser loot = new LootParser(Set.of("copper", "coal", "geode")::contains);
+    private final LootParser loot = new LootParser(ItemIdResolver.keeping(Set.of("copper", "coal", "geode")::contains));
     private final LootGroupLibrary groups = loot.parseGroups(Map.of(
             "unskilled-ores", yaml("entries:\n  - {item: copper, weight: 3}\n  - {item: coal}")), message -> {
     });

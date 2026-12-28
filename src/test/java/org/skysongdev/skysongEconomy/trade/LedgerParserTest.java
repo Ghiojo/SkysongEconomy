@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.trade;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.junit.jupiter.api.Test;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.YamlFiles;
@@ -24,7 +25,7 @@ class LedgerParserTest {
     private static final Set<String> ITEMS = Set.of("steel_sword", "steel_spear", "iron_dagger", "steel_axe", "steel_ingot");
 
     private final List<String> warnings = new ArrayList<>();
-    private final LedgerParser parser = new LedgerParser(Set.of("express", "regular", "slow"), ITEMS::contains, warnings::add);
+    private final LedgerParser parser = new LedgerParser(Set.of("express", "regular", "slow"), ItemIdResolver.keeping(ITEMS::contains), warnings::add);
 
     private Ledger parse(String yaml) {
         return parser.parse("test", YamlFiles.parse("ledgers/test.yml", new StringReader(yaml)));

@@ -38,8 +38,11 @@ import org.skysongdev.skysongEconomy.data.database.StorageException;
 import org.skysongdev.skysongEconomy.gui.MenuListener;
 import org.skysongdev.skysongEconomy.integration.gringotts.GringottsWallet;
 import org.skysongdev.skysongEconomy.integration.skysongstats.SkysongStatsAdapter;
+import org.skysongdev.skysongEconomy.items.FallbackItemFactory;
 import org.skysongdev.skysongEconomy.items.FileSkysongItemFactory;
 import org.skysongdev.skysongEconomy.items.MaterialIdResolver;
+import org.skysongdev.skysongEconomy.items.SavedItemIds;
+import org.skysongdev.skysongEconomy.items.SavedSkysongItemFactory;
 import org.skysongdev.skysongEconomy.items.SkysongItemFactory;
 import org.skysongdev.skysongEconomy.messaging.MessageCatalog;
 import org.skysongdev.skysongEconomy.messaging.Messenger;
@@ -98,7 +101,7 @@ public final class SkysongEconomy extends JavaPlugin {
         new ArchititeCurrency(new FileSkysongItemFactory(skysongItems.templates(), paths.coins()), getLogger())
                 .registerDenominations();
 
-        importItems = new FileSkysongItemFactory(skysongItems.templates(), paths.items());
+        importItems = itemsOf(skysongItems, paths);
 
         skysongStats = new SkysongStatsAdapter(SkysongStatsApi.get());
         YamlFiles configFiles = new YamlFiles(getDataFolder().toPath(), path -> saveResource(path, false));
@@ -284,12 +287,27 @@ public final class SkysongEconomy extends JavaPlugin {
         return priceSettings;
     }
 
+    /**
+     * Items come from Skysong_Items' own saved items, loaded by the id {@code /si loaditem} takes.
+     * The plugin's {@code items} folder is only a fallback, for an id Skysong_Items has no saved
+     * item for.
+     */
+    private SkysongItemFactory itemsOf(SkysongItemsApi skysongItems, PluginPaths paths) {
+        SkysongItemFactory folder = new FileSkysongItemFactory(skysongItems.templates(), paths.items());
+        SavedItemIds ids = new SavedItemIds(SavedSkysongItemFactory.savedIn(skysongItems.templates(),
+                new MaterialIdResolver(skysongItems.tags())), getLogger()::warning);
+        return new FallbackItemFactory(new SavedSkysongItemFactory(skysongItems.templates(), ids), folder);
+    }
+
     /** Every item's good types, kept in memory. */
     public CachedGoodTypes getGoodTypes() {
         return goodTypes;
     }
 
-    /** Builds the items that imports deliver, from the {@code items} folder. */
+    /**
+     * Builds every item the plugin hands out or names in its files (imports, exports, loot,
+     * primers, upkeep) from the items saved in Skysong_Items.
+     */
     public SkysongItemFactory getImportItems() {
         return importItems;
     }

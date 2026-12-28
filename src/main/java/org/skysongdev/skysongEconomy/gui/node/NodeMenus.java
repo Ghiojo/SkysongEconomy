@@ -281,7 +281,7 @@ public final class NodeMenus {
         try {
             dropped = deps.handOver().give(player, harvest.items());
         } catch (IllegalArgumentException missingItem) {
-            // Items are checked when the files load, so this only happens if an item file was removed since.
+            // Items are checked when the files load, so this only happens if the item was removed from Skysong_Items since.
             logger.log(Level.WARNING, "A harvest at node " + harvest.node().id() + " named an item without a file", missingItem);
             messenger.send(player, "node.harvest.item-missing");
             return;

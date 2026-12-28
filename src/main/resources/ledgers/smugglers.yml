@@ -1,7 +1,7 @@
 # An example ledger. Every file in this folder is one ledger, and its file name is its id.
 # Every Economy and Logistics business can select any ledger.
 #
-# Items are material ids of the files in the items folder. Prices are expressions that may use
+# Items are items saved in Skysong_Items, written as /si loaditem takes them (folder/name). Prices are expressions that may use
 # + - * / ( ), numbers, {base} and {item:<material_id>}. For an import, {base} is the base value
 # of its contents (random parts count at their average); for an export, it is the base value of
 # the items sold. Base values come from the price database (/skyeco ledger).

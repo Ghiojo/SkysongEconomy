@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.nodes;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.skysongdev.skysongEconomy.calendar.CalendarNamesTest;
@@ -22,7 +23,7 @@ class NodeFilesTest {
     private final List<String> warnings = new ArrayList<>();
 
     private NodeFiles files() {
-        return new NodeFiles(dataFolder, Set.of("coal", "copper", "wheat", "wheat_seeds")::contains,
+        return new NodeFiles(dataFolder, ItemIdResolver.keeping(Set.of("coal", "copper", "wheat", "wheat_seeds")::contains),
                 Set.of("mining", "farming")::contains, warnings::add);
     }
 
@@ -64,7 +65,7 @@ class NodeFilesTest {
         write("nodes/modifiers/frost.yml", "when: {seasons: [vinse_er]}\napplies-to: {random-tables: [mine]}\neffect: max-50%");
         write("nodes/modifiers/winter.yml", "when: {seasons: [winter]}\napplies-to: {random-tables: [mine]}\neffect: max-50%");
 
-        NodeFiles.Loaded loaded = new NodeFiles(dataFolder, Set.of("coal")::contains, Set.of("mining")::contains,
+        NodeFiles.Loaded loaded = new NodeFiles(dataFolder, ItemIdResolver.keeping(Set.of("coal")::contains), Set.of("mining")::contains,
                 Optional.of(CalendarNamesTest.atmos()), warnings::add).load();
 
         assertEquals(Set.of("frost"), loaded.modifiers().ids());

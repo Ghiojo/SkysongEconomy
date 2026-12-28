@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.trade;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.ConfigSection;
 import org.skysongdev.skysongEconomy.prices.PriceException;
@@ -16,7 +17,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 
 /**
  * Reads one ledger file:
@@ -55,17 +55,17 @@ import java.util.function.Predicate;
  */
 public final class LedgerParser {
     private final Set<String> deliveryTimes;
-    private final Predicate<String> itemExists;
+    private final ItemIdResolver items;
     private final Consumer<String> warnings;
 
     /**
      * @param deliveryTimes the ids of the server's delivery times
-     * @param itemExists    whether a material id has an item file
+     * @param items         finds the Skysong_Items item an {@code item:} key names
      * @param warnings      told about each skipped entry
      */
-    public LedgerParser(Set<String> deliveryTimes, Predicate<String> itemExists, Consumer<String> warnings) {
+    public LedgerParser(Set<String> deliveryTimes, ItemIdResolver items, Consumer<String> warnings) {
         this.deliveryTimes = Set.copyOf(deliveryTimes);
-        this.itemExists = itemExists;
+        this.items = items;
         this.warnings = warnings;
     }
 
@@ -181,11 +181,8 @@ public final class LedgerParser {
     }
 
     private String materialId(ConfigSection section) {
-        String id = section.requireString("item").strip().toLowerCase(Locale.ROOT);
-        if (!itemExists.test(id)) {
-            throw section.error("item", "'" + id + "' has no item file in the items folder");
-        }
-        return id;
+        String written = section.requireString("item").strip().toLowerCase(Locale.ROOT);
+        return items.resolve(written).orElseThrow(() -> section.error("item", "'" + written + "' is not an item saved in Skysong_Items; write the id /si loaditem takes, such as material/charcoal"));
     }
 
     private static PriceExpression expression(ConfigSection section, String key) {

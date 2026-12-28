@@ -79,7 +79,7 @@ exports:
 
 Rules the parser (`trade/LedgerParser`) checks:
 
-- every `item` must have a template in `items/` (`<material_id>.yml`);
+- every `item` must be an item saved in Skysong_Items, written as `/si loaditem` takes it (`material/charcoal`);
 - an import needs at least one `contents` line and at least one price; price keys must be delivery time ids from
   `economy-and-logistics.yml` (unknown ones are warned about and ignored); leaving a time out means the import
   doesn't offer it;

@@ -112,7 +112,7 @@ public final class UpkeepFeature implements AutoCloseable {
         }
         UpkeepSettings settings;
         try {
-            settings = new UpkeepSettingsParser(items::exists, goodTypes::anyItemHas, logger::warning)
+            settings = new UpkeepSettingsParser(items, goodTypes::anyItemHas, logger::warning)
                     .parse(configFiles.load(UpkeepSettingsParser.FILE));
         } catch (ConfigException e) {
             logger.severe("NPC upkeep is off until this is fixed: " + e.getMessage());

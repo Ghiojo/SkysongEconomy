@@ -2,13 +2,21 @@ package org.skysongdev.skysongEconomy.items;
 
 import org.bukkit.inventory.ItemStack;
 
-/** Creates Skysong items by material ID, so callers don't depend on how Skysong_Items stores them. */
-public interface SkysongItemFactory {
+/**
+ * Creates Skysong items, so callers don't depend on how Skysong_Items stores them. Config files
+ * name an item by the id {@code /si loaditem} takes; {@link #resolve} turns that into the id the
+ * plugin knows the item by (its material id), and the other methods take that id.
+ */
+public interface SkysongItemFactory extends ItemIdResolver {
     /**
-     * @throws IllegalArgumentException if no item with that material ID exists
+     * @param itemId an id {@link #resolve} returned
+     * @throws IllegalArgumentException if there is no such item
      */
-    ItemStack create(String materialId, int amount);
+    ItemStack create(String itemId, int amount);
 
-    /** @return whether an item with that material ID exists */
-    boolean exists(String materialId);
+    /**
+     * @param itemId an id {@link #resolve} returned
+     * @return whether that item can be created
+     */
+    boolean exists(String itemId);
 }

@@ -346,8 +346,9 @@ Ids that don't exist yet (items, good types) only warn, so the file can be writt
 
 ## `architite_coins/*.yml` and `items/*.yml`
 
-Skysong_Items templates, in that plugin's own format. `architite_coins/` holds the three coins; `items/` holds one
-template per material id that ledgers, loot and primers may name.
+Skysong_Items templates, in that plugin's own format. `architite_coins/` holds the three coins. `items/` is an
+optional fallback: ledgers, loot and primers name items by the id `/si loaditem` takes and those are loaded from the items saved in
+Skysong_Items; a template here is only used for an id Skysong_Items has no saved item for.
 
 ## Amounts by level and tier
 

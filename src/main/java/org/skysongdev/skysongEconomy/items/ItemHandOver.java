@@ -23,7 +23,7 @@ public final class ItemHandOver {
     }
 
     /**
-     * Builds every stack first, so a missing item file stops the hand-over before anything is given.
+     * Builds every stack first, so a missing item stops the hand-over before anything is given.
      *
      * @return whether some items didn't fit and were dropped at the player's feet
      * @throws IllegalArgumentException when an item has no file

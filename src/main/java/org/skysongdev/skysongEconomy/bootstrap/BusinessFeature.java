@@ -292,7 +292,7 @@ public final class BusinessFeature implements AutoCloseable {
         if (!paths.ledgers().toFile().exists()) {
             plugin.saveResource(PluginPaths.LEDGERS_FOLDER + "/smugglers.yml", false);
         }
-        LedgerParser parser = new LedgerParser(settings.deliveryTimes().keySet(), items::exists, logger::warning);
+        LedgerParser parser = new LedgerParser(settings.deliveryTimes().keySet(), items, logger::warning);
         LedgerRegistry ledgers = new LedgerLoader(parser, logger::warning).load(paths.ledgers());
         logger.info("Loaded " + ledgers.size() + " trade ledger(s)");
         return ledgers;

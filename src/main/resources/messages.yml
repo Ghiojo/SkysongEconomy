@@ -280,7 +280,7 @@ business:
     gone: "<red>That delivery was already collected."
     not-ready: "<red>That delivery arrives in <white><duration></white>."
     not-allowed: "<red>Only whoever ordered it, the owner of <business> and groups allowed to order imports can collect deliveries."
-    item-missing: "<red>An item of that delivery has no item file any more, so it stays in its slot. Ask staff to restore it."
+    item-missing: "<red>An item of that delivery is no longer saved in Skysong_Items, so it stays in its slot. Ask staff to restore it."
     collected: "<green>Collected <import><green>."
     collected-dropped: "<green>Collected <import><green>. Your inventory was full, so some items dropped at your feet."
     button:
@@ -965,7 +965,7 @@ node:
     item-separator: "<green>, "
     got-nothing: "<gray>You gathered nothing this time."
     dropped: "<yellow>Your inventory was full, so some items dropped at your feet."
-    item-missing: "<red>Something you gathered has no item file any more. Tell staff; the console names the node."
+    item-missing: "<red>Something you gathered is no longer saved in Skysong_Items. Tell staff; the console names the node."
   farm:
     empty-name: "Empty"
     info:

@@ -61,7 +61,7 @@ Get the plugin instance (`(SkysongEconomy) Bukkit.getPluginManager().getPlugin("
 | `getPrices()` | `PriceDatabase`: every item's base value (`value(materialId)`, `set`, `remove`, `context`). To only read values, use `ItemCatalog` |
 | `getPriceSettings()` | `PriceSettings`: decimals and `truncate` |
 | `getGoodTypes()` | `CachedGoodTypes`: `of(materialId)`, `all()` and changes. To only read good types, use `ItemCatalog` |
-| `getImportItems()` | `SkysongItemFactory` for the `items/` folder |
+| `getImportItems()` | `SkysongItemFactory`: `resolve(loadId)` gives the id the plugin knows a saved Skysong_Items item by (its material id); `create` builds it |
 | `getSkysongStats()` | `SkysongStatsAdapter` |
 | `getBusinessFeature().system()` | `Optional<BusinessSystem>`, empty when businesses are disabled |
 | `getNodeFeature().nodes()` | `Optional<NodeService>`, empty when nodes are disabled |
@@ -275,8 +275,8 @@ The `Wallet` over Gringotts player accounts. See [Currency and money](03-currenc
 
 ### SkysongItems (Skysong_Items)
 
-Only the public API is used (`org.skysongdev.skysongitems.api.SkysongItemsApi`): `templates()` builds items from
-template files (`items/FileSkysongItemFactory`), `tags()` reads item tags (`items/MaterialIdResolver` for
+Only the public API is used (`org.skysongdev.skysongitems.api.SkysongItemsApi`): `templates()` loads the saved
+items by their load id (`items/SavedSkysongItemFactory`) and the bundled coin files (`items/FileSkysongItemFactory`), `tags()` reads item tags (`items/MaterialIdResolver` for
 `material_id`, `items/PrimerItems` for `node_primer`), and `SkysongItemsRegisterEvent` registers the plugin's own
 tags (`listeners/NodeItemTags`). Never use Skysong_Items' internal classes: they change between versions (1.8.0
 removed `utils.Utils`, which once crashed this plugin on enable). The project rule is that the Skysong-Special-Items
