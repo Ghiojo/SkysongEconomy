@@ -49,6 +49,14 @@ import org.skysongdev.skysongEconomy.nodes.field.look.SchematicCapture;
 import org.skysongdev.skysongEconomy.nodes.field.look.SchematicFolder;
 import org.skysongdev.skysongEconomy.nodes.field.look.SelectionSource;
 import java.util.List;
+import org.skysongdev.skysongEconomy.nodes.field.animal.FieldHerds;
+import org.skysongdev.skysongEconomy.nodes.field.server.ServerAnimalWorld;
+import org.skysongdev.skysongEconomy.listeners.FieldAnimalListener;
+import org.skysongdev.skysongEconomy.nodes.field.render.PlantedField;
+import org.skysongdev.skysongEconomy.nodes.field.Field;
+import org.bukkit.scheduler.BukkitScheduler;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
@@ -58,7 +66,7 @@ import java.util.logging.Logger;
 /**
  * Builds farm node fields and connects them to the server: {@code nodes/fields/settings.yml}, the
  * looks and schematics, the WorldGuard regions, storage, drawing what is planted, keeping the
- * drawn blocks as placed, and the {@code /skyeco node field} and {@code schematic} commands. Fields are optional: they stay off, and everything else
+ * drawn blocks as placed, the fields' animals, and the {@code /skyeco node field} and {@code schematic} commands. Fields are optional: they stay off, and everything else
  * about nodes works as usual, when the settings turn them off or can't be read, or when
  * WorldGuard is not installed.
  * <p>
@@ -70,6 +78,8 @@ public final class FieldFeature {
     public static final String WORLD_GUARD = "WorldGuard";
     /** The WorldEdit plugin's name, as plugin.yml's {@code softdepend} lists it. */
     public static final String WORLD_EDIT = "WorldEdit";
+    /** How often animals whose chunk has loaded are looked for: once a second. */
+    private static final long SWEEP_TICKS = 20L;
 
     private FieldFeature() {
     }
@@ -152,6 +162,10 @@ public final class FieldFeature {
         } catch (StorageException e) {
             logger.log(Level.SEVERE, "Farm node fields could not be loaded from the database", e);
         }
+        // A field's animals arrive when it has filled and leave when it starts to empty.
+        FieldHerds herds = new FieldHerds(new ServerAnimalWorld(plugin), nodeId -> animalsRefused(plugin,
+                inputs.messenger(), nodeId, fields.find(nodeId).map(Field::region).orElse("?")));
+        renderer.addListener(herds);
         // Other plugins hear when a field has finished filling or emptying.
         renderer.addListener(new BukkitFieldEvents(plugin.getServer().getPluginManager(), Clock.systemUTC()));
         // A deleted node's field goes with it; a field that changes is drawn anew; a planting that
@@ -165,6 +179,7 @@ public final class FieldFeature {
         display.start();
         // Fields fill and empty a few pieces per tick.
         plugin.getServer().getScheduler().runTaskTimer(plugin, renderer::tick, 1L, 1L);
+        startAnimals(plugin, renderer, herds, settings.get().animals());
 
         Runnable reloadFiles = () -> {
             loaded.set(files.load());
@@ -181,12 +196,15 @@ public final class FieldFeature {
             reloadFiles.run();
         };
         SubCommand fieldCommand = new FieldCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), fields,
-                regions.get(), settings::get, new FieldOutline(plugin), renderer::find);
+                regions.get(), settings::get, new FieldOutline(plugin), renderer::find, herds::present);
         SchematicTools tools = new SchematicTools(new SchematicFolder(plugin.getDataFolder().toPath()),
                 new SchematicCapture(canvas, block -> settings.get().isEmpty(block)), connectSelections(plugin, logger),
                 () -> loaded.get().schematics(), () -> loaded.get().looks(), reloadFiles, canvas);
         SubCommand schematicCommand = new SchematicCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), tools);
-        return Optional.of(new Running(List.of(fieldCommand, schematicCommand), reload, renderer::finishAll));
+        return Optional.of(new Running(List.of(fieldCommand, schematicCommand), reload, () -> {
+            renderer.finishAll();
+            herds.releaseAll();
+        }));
     }
 
     /** @return the players' WorldEdit selections; empty, with a console line saying why, when WorldEdit can't be used */
@@ -202,6 +220,37 @@ public final class FieldFeature {
             logger.log(Level.SEVERE, "Schematics can't be saved from a selection: " + WORLD_EDIT + " could not be used", e);
             return Optional.empty();
         }
+    }
+
+    /**
+     * Keeps the animals of the fields that are already planted, protects them, and starts the
+     * three checks: the border, the sweep for animals whose chunk loaded, and the respawn of
+     * missing ones. The check intervals are read once, at start.
+     */
+    private static void startAnimals(JavaPlugin plugin, FieldRenderer renderer, FieldHerds herds,
+                                     FieldSettings.Animals timing) {
+        plugin.getServer().getPluginManager().registerEvents(
+                new FieldAnimalListener(ServerAnimalWorld.markKey(plugin), herds), plugin);
+        renderer.all().stream()
+                .filter(field -> field.state() == PlantedField.State.PLANTED && !herds.keeps(field.nodeId()))
+                .forEach(herds::keep);
+        BukkitScheduler scheduler = plugin.getServer().getScheduler();
+        scheduler.runTaskTimer(plugin, herds::checkBorders, 1L, Math.max(1, timing.borderCheckTicks()));
+        scheduler.runTaskTimer(plugin, herds::sweep, SWEEP_TICKS, SWEEP_TICKS);
+        long respawnTicks = Math.max(1, timing.respawnCheckMinutes()) * 60L * 20L;
+        scheduler.runTaskTimer(plugin, herds::respawnMissing, respawnTicks, respawnTicks);
+    }
+
+    /** Tells the console and the staff online that the server refused to spawn a field's animals. */
+    private static void animalsRefused(JavaPlugin plugin, Messenger messenger, String nodeId, String region) {
+        plugin.getLogger().warning("The animals of node " + nodeId + "'s field could not be spawned: something cancels"
+                + " plugin spawns in the region " + region + ". Allow the mob-spawning flag there, or set"
+                + " mobs.block-plugin-spawning: false in WorldGuard's config.");
+        Component message = messenger.render("node.field.animals-refused", Placeholder.unparsed("id", nodeId),
+                Placeholder.unparsed("region", region));
+        plugin.getServer().getOnlinePlayers().stream()
+                .filter(player -> player.hasPermission(FieldGuard.STAFF_PERMISSION))
+                .forEach(player -> messenger.send(player, message));
     }
 
     /** Says what loaded, and warns about each farm resource whose look is missing. */

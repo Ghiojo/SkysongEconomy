@@ -3,6 +3,7 @@ package org.skysongdev.skysongEconomy.nodes.field.render;
 import org.skysongdev.skysongEconomy.nodes.field.FieldCell;
 import org.skysongdev.skysongEconomy.nodes.field.FieldWorld;
 import org.skysongdev.skysongEconomy.nodes.field.block.BlockText;
+import org.skysongdev.skysongEconomy.nodes.field.look.AnimalSpec;
 import org.skysongdev.skysongEconomy.nodes.field.plan.FieldPlan;
 import org.skysongdev.skysongEconomy.nodes.field.plan.Placement;
 
@@ -84,6 +85,10 @@ public final class FieldRenderer {
     public interface Listener {
         /** The last block of a field was placed. */
         default void populated(PlantedField field, Result result) {
+        }
+
+        /** A field started to empty, at once or step by step; its blocks are still there. */
+        default void clearing(PlantedField field) {
         }
 
         /** The last block of a field was put back, and the field forgotten. */
@@ -228,8 +233,11 @@ public final class FieldRenderer {
                 skipped++;
             }
         }
+        List<FieldJournal.Animal> animals = plan.animals().stream().map(seat -> new FieldJournal.Animal(seat.cell(),
+                seat.spec().entity(), seat.baby(), seat.spec().silent(),
+                seat.spec().movement() == AnimalSpec.Movement.STILL)).toList();
         PlantedField field = new PlantedField(nodeId, resourceId, lookId, seed, PlantedField.State.POPULATING,
-                new FieldJournal(world, entries));
+                new FieldJournal(world, entries, animals, plan.range()));
         repository.save(field);
         remember(field);
         return start(new Work(field, true, WaveSchedule.steps(field.journal(), pace, true), skipped), pace);
@@ -271,6 +279,8 @@ public final class FieldRenderer {
         if (field.state() != PlantedField.State.CLEARING) {
             field = reached(field, PlantedField.State.CLEARING);
         }
+        PlantedField clearing = field;
+        listeners.forEach(listener -> listener.clearing(clearing));
         return start(new Work(field, false, WaveSchedule.steps(field.journal(), pace, false), 0), pace);
     }
 

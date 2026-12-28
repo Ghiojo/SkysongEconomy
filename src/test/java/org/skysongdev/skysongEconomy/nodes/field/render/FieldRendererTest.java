@@ -5,6 +5,8 @@ import org.skysongdev.skysongEconomy.nodes.field.DrawnWorld;
 import org.skysongdev.skysongEconomy.nodes.field.FieldCell;
 import org.skysongdev.skysongEconomy.nodes.field.FieldSettings;
 import org.skysongdev.skysongEconomy.nodes.field.block.BlockText;
+import org.skysongdev.skysongEconomy.nodes.field.look.AnimalSpec;
+import org.skysongdev.skysongEconomy.nodes.field.plan.AnimalSeat;
 import org.skysongdev.skysongEconomy.nodes.field.look.PieceShape;
 import org.skysongdev.skysongEconomy.nodes.field.plan.FieldPlan;
 import org.skysongdev.skysongEconomy.nodes.field.plan.Placement;
@@ -330,6 +332,44 @@ class FieldRendererTest {
         restarted.loadAll();
         restarted.recover();
         assertEquals("wheat[age=7]", world.at(1, 65, 0));
+    }
+
+    @Test
+    void theJournalKeepsThePlansAnimalsAndTheirRange() {
+        AnimalSpec sheep = new AnimalSpec("sheep", 4, 1, 8, AnimalSpec.Movement.WANDER, 0, false);
+        AnimalSpec cow = new AnimalSpec("cow", 4, 1, 8, AnimalSpec.Movement.STILL, 100, true);
+        List<FieldCell> range = List.of(new FieldCell(1, 64, 0), new FieldCell(2, 64, 0), new FieldCell(3, 64, 0));
+        FieldPlan plan = new FieldPlan(Map.of(), List.of(wheat(0)),
+                List.of(new AnimalSeat(new FieldCell(1, 64, 0), sheep, false), new AnimalSeat(new FieldCell(3, 64, 0), cow, true)),
+                range);
+
+        renderer.populate("north", "sheep", "pasture", 42L, DrawnWorld.WORLD, plan);
+
+        FieldJournal journal = repository.saved().get("north").journal();
+        assertEquals(List.of(new FieldJournal.Animal(new FieldCell(1, 64, 0), "sheep", false, false, false),
+                new FieldJournal.Animal(new FieldCell(3, 64, 0), "cow", true, true, true)), journal.animals());
+        assertEquals(range, journal.range());
+    }
+
+    @Test
+    void listenersHearWhenAFieldStartsToEmptyBeforeAnyBlockIsBack() {
+        List<String> heard = new ArrayList<>();
+        renderer.addListener(new FieldRenderer.Listener() {
+            @Override
+            public void clearing(PlantedField field) {
+                heard.add("clearing with wheat " + world.at(0, 65, 0));
+            }
+
+            @Override
+            public void cleared(PlantedField field, FieldRenderer.Result result) {
+                heard.add("cleared");
+            }
+        });
+        populate(plan(null, wheat(0)));
+
+        renderer.clear("north");
+
+        assertEquals(List.of("clearing with wheat wheat[age=7]", "cleared"), heard);
     }
 
     @Test

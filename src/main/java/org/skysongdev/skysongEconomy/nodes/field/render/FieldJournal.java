@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.nodes.field.render;
 
+import org.skysongdev.skysongEconomy.nodes.field.FieldCell;
 import org.skysongdev.skysongEconomy.nodes.field.block.BlockText;
 
 import java.io.ByteArrayInputStream;
@@ -16,16 +17,23 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
 /**
- * Every block one planting changes: where, what was there, and what the plugin puts there. It is
- * written before the first block changes and is all that clearing reads, so clearing never
- * depends on the look, the schematics or the region still being what they were.
+ * Everything one planting puts in a field: every block it changes (where, what was there, and what
+ * the plugin puts there) and every animal it keeps. It is written before the first block changes
+ * and is all that clearing reads, so clearing never depends on the look, the schematics or the
+ * region still being what they were.
  *
  * @param world   the name of the world the field is in
  * @param entries the changes, in the order they are placed: the ground first, then each piece
+ * @param animals the field's animals, each with the cell it starts on
+ * @param range   the cells the animals may stand on; they are never let off them. Empty when
+ *                there are no animals.
  */
-public record FieldJournal(String world, List<Entry> entries) {
-    /** The format {@link #toBytes} writes. A new format gets a new number and {@link #fromBytes} keeps reading the old. */
-    private static final int FORMAT = 1;
+public record FieldJournal(String world, List<Entry> entries, List<Animal> animals, List<FieldCell> range) {
+    /**
+     * The newest format {@link #toBytes} writes. A new format gets a new number and
+     * {@link #fromBytes} keeps reading the old ones: 1 had blocks only, 2 added animals and their range.
+     */
+    private static final int FORMAT = 2;
 
     /**
      * One changed block.
@@ -42,9 +50,32 @@ public record FieldJournal(String world, List<Entry> entries) {
         }
     }
 
+    /**
+     * One animal a field keeps.
+     *
+     * @param home   the cell it starts on, and is put back on when it is found far outside the field
+     * @param entity the entity type's name in lower case, such as {@code sheep}
+     * @param baby   whether it is a baby, and stays one
+     * @param silent whether it makes no sound
+     * @param still  whether it stays on its cell, with a movement speed of 0
+     */
+    public record Animal(FieldCell home, String entity, boolean baby, boolean silent, boolean still) {
+        public Animal {
+            Objects.requireNonNull(home, "home");
+            Objects.requireNonNull(entity, "entity");
+        }
+    }
+
+    /** A journal of blocks only. */
+    public FieldJournal(String world, List<Entry> entries) {
+        this(world, entries, List.of(), List.of());
+    }
+
     public FieldJournal {
         Objects.requireNonNull(world, "world");
         entries = List.copyOf(entries);
+        animals = List.copyOf(animals);
+        range = List.copyOf(range);
     }
 
     /** @return how many blocks the planting changes */
@@ -85,6 +116,18 @@ public record FieldJournal(String world, List<Entry> entries) {
                 out.writeInt(palette.get(entry.after()));
                 out.writeInt(entry.piece());
             }
+            out.writeInt(animals.size());
+            for (Animal animal : animals) {
+                writeCell(out, animal.home());
+                out.writeUTF(animal.entity());
+                out.writeBoolean(animal.baby());
+                out.writeBoolean(animal.silent());
+                out.writeBoolean(animal.still());
+            }
+            out.writeInt(range.size());
+            for (FieldCell cell : range) {
+                writeCell(out, cell);
+            }
         } catch (IOException e) {
             throw new IllegalStateException("Writing to memory can't fail", e);
         }
@@ -99,7 +142,7 @@ public record FieldJournal(String world, List<Entry> entries) {
     public static FieldJournal fromBytes(byte[] value) {
         try (DataInputStream in = new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(value)))) {
             int format = in.readByte();
-            if (format != FORMAT) {
+            if (format < 1 || format > FORMAT) {
                 throw new IllegalArgumentException("unknown journal format " + format);
             }
             String world = in.readUTF();
@@ -121,9 +164,32 @@ public record FieldJournal(String world, List<Entry> entries) {
                 entries.add(new Entry(in.readInt(), in.readInt(), in.readInt(), palette.get(in.readInt()),
                         palette.get(in.readInt()), in.readInt()));
             }
-            return new FieldJournal(world, entries);
+            List<Animal> animals = new ArrayList<>();
+            List<FieldCell> range = new ArrayList<>();
+            if (format >= 2) {
+                int animalCount = in.readInt();
+                for (int i = 0; i < animalCount; i++) {
+                    animals.add(new Animal(readCell(in), in.readUTF(), in.readBoolean(), in.readBoolean(),
+                            in.readBoolean()));
+                }
+                int cells = in.readInt();
+                for (int i = 0; i < cells; i++) {
+                    range.add(readCell(in));
+                }
+            }
+            return new FieldJournal(world, entries, animals, range);
         } catch (IOException | IndexOutOfBoundsException | NegativeArraySizeException e) {
             throw new IllegalArgumentException("the journal can't be read (" + e.getMessage() + ")", e);
         }
+    }
+
+    private static void writeCell(DataOutputStream out, FieldCell cell) throws IOException {
+        out.writeInt(cell.x());
+        out.writeInt(cell.y());
+        out.writeInt(cell.z());
+    }
+
+    private static FieldCell readCell(DataInputStream in) throws IOException {
+        return new FieldCell(in.readInt(), in.readInt(), in.readInt());
     }
 }

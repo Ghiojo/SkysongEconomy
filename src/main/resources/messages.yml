@@ -854,6 +854,9 @@ node:
     info-unusable: "<gray>Usable blocks now: <red>the field can't be used."
     info-drawn: "<gray>Showing: <white><look></white> for <white><resource></white>, <white><blocks></white> block(s) placed"
     info-not-drawn: "<gray>Showing: <white>nothing"
+    info-animals: "<gray>Animals: <white><present></white> of <white><count></white> in the world now <dark_gray>(the rest arrive when their chunk loads, or at the next respawn check)"
+    # Sent to staff online when the server refuses to spawn a field's animals. The blocks are still placed.
+    animals-refused: "<red>The animals of <yellow><id></yellow>'s field could not be spawned: plugin spawns are cancelled in the region <yellow><region></yellow>. Allow its <white>mob-spawning</white> flag, or set <white>mobs.block-plugin-spawning: false</white> in WorldGuard's config."
     shown: "<green>Showing the <white><cells></white> usable block(s) of <yellow><node></yellow> for <seconds> seconds. <gold>Orange</gold> is the edge."
     none: "<red>The node <yellow><id></yellow> has no field. Give it one with <command> node field set."
     not-a-farm: "<red><yellow><id></yellow> isn't a farm node. Only farm nodes have fields."
