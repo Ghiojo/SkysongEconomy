@@ -17,6 +17,7 @@ import org.skysongdev.skysongEconomy.data.database.SqlFieldRepository;
 import org.skysongdev.skysongEconomy.data.database.SqlPlantedFieldRepository;
 import org.skysongdev.skysongEconomy.data.database.StorageException;
 import org.skysongdev.skysongEconomy.integration.worldguard.WorldGuardRegions;
+import org.skysongdev.skysongEconomy.listeners.FieldGuardListener;
 import org.skysongdev.skysongEconomy.messaging.Messenger;
 import org.skysongdev.skysongEconomy.nodes.NodeService;
 import org.skysongdev.skysongEconomy.nodes.NodeTables;
@@ -30,6 +31,7 @@ import org.skysongdev.skysongEconomy.nodes.field.FieldSettingsParser;
 import org.skysongdev.skysongEconomy.nodes.field.block.BlockChecker;
 import org.skysongdev.skysongEconomy.nodes.field.look.FieldFiles;
 import org.skysongdev.skysongEconomy.nodes.field.render.FieldDisplay;
+import org.skysongdev.skysongEconomy.nodes.field.render.FieldGuard;
 import org.skysongdev.skysongEconomy.nodes.field.render.FieldRenderer;
 import org.skysongdev.skysongEconomy.nodes.field.server.FieldOutline;
 import org.skysongdev.skysongEconomy.nodes.field.server.ServerBlockChecker;
@@ -44,7 +46,8 @@ import java.util.logging.Logger;
 
 /**
  * Builds farm node fields and connects them to the server: {@code nodes/fields/settings.yml}, the
- * looks and schematics, the WorldGuard regions, storage, drawing what is planted, and the
+ * looks and schematics, the WorldGuard regions, storage, drawing what is planted, keeping the
+ * drawn blocks as placed, and the
  * {@code /skyeco node field} commands. Fields are optional: they stay off, and everything else
  * about nodes works as usual, when the settings turn them off or can't be read, or when
  * WorldGuard is not installed.
@@ -138,6 +141,9 @@ public final class FieldFeature {
         inputs.nodes().addListener(fields);
         fields.addListener(display::redraw);
         inputs.plots().addListener(display::sync);
+        // Field blocks stay as placed: nothing grows, decays, flows or is broken.
+        plugin.getServer().getPluginManager().registerEvents(
+                new FieldGuardListener(new FieldGuard(renderer, settings::get), inputs.messenger()), plugin);
         display.start();
 
         Runnable reload = () -> {

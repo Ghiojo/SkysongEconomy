@@ -866,6 +866,8 @@ node:
     invalid-block: "<red><yellow><block></yellow> can't be a base block: <reason>."
     world-needed: "<red>Write the world after the blocks when you aren't in it."
     other-world: "<red>That field is in the world <yellow><world></yellow>. Go there to see it."
+    # Shown when a player tries to break, replace, bone meal or bucket a block a planted field placed.
+    protected: "<red>This is part of a planted field. It is harvested at the farm's node."
   list-header: "<gold>Nodes (<count>):"
   list-entry: "<gray>- <white><node></white> <dark_gray>(<id>, <kind>, tier <tier>, <owner>)"
   odds:

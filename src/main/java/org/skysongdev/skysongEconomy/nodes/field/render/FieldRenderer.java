@@ -8,7 +8,6 @@ import org.skysongdev.skysongEconomy.nodes.field.plan.Placement;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -38,12 +37,7 @@ public final class FieldRenderer {
     private final Predicate<BlockText> isEmpty;
     private final PlantedFieldRepository repository;
     private final Map<String, PlantedField> planted = new TreeMap<>();
-    /** Every journaled block of every planted field, by where it is, for {@link #entryAt}. */
-    private final Map<Spot, FieldJournal.Entry> spots = new HashMap<>();
-
-    /** A block position in a named world. */
-    private record Spot(String world, int x, int y, int z) {
-    }
+    private final JournalIndex index = new JournalIndex();
 
     /**
      * @param canvas  the world to draw in
@@ -74,7 +68,7 @@ public final class FieldRenderer {
      */
     public int loadAll() {
         planted.clear();
-        spots.clear();
+        index.clear();
         for (PlantedField field : repository.loadAll()) {
             remember(field);
         }
@@ -83,18 +77,12 @@ public final class FieldRenderer {
 
     private void remember(PlantedField field) {
         planted.put(field.nodeId(), field);
-        FieldJournal journal = field.journal();
-        for (FieldJournal.Entry entry : journal.entries()) {
-            spots.put(new Spot(journal.world(), entry.x(), entry.y(), entry.z()), entry);
-        }
+        index.add(field.journal());
     }
 
     private void forget(PlantedField field) {
         planted.remove(field.nodeId());
-        FieldJournal journal = field.journal();
-        for (FieldJournal.Entry entry : journal.entries()) {
-            spots.remove(new Spot(journal.world(), entry.x(), entry.y(), entry.z()));
-        }
+        index.remove(field.journal());
     }
 
     /**
@@ -102,7 +90,17 @@ public final class FieldRenderer {
      * @return the journal entry of the block there, empty when no planted field changed that block
      */
     public Optional<FieldJournal.Entry> entryAt(String world, int x, int y, int z) {
-        return Optional.ofNullable(spots.get(new Spot(world, x, y, z)));
+        return index.entryAt(world, x, y, z);
+    }
+
+    /**
+     * Whether a planted field changed that block, from the moment its journal is saved until the
+     * field is cleared. Cheap enough to ask for every block update on the server.
+     *
+     * @param world the world's name
+     */
+    public boolean isFieldBlock(String world, int x, int y, int z) {
+        return index.contains(world, x, y, z);
     }
 
     /**
@@ -113,8 +111,8 @@ public final class FieldRenderer {
     public FieldWorld underneath() {
         return (world, x, y, z) -> {
             BlockText now = canvas.blockAt(world, x, y, z);
-            FieldJournal.Entry entry = spots.get(new Spot(world, x, y, z));
-            return entry != null && now.equals(entry.after()) ? entry.before() : now;
+            return index.entryAt(world, x, y, z).filter(entry -> now.equals(entry.after()))
+                    .map(FieldJournal.Entry::before).orElse(now);
         };
     }
 
