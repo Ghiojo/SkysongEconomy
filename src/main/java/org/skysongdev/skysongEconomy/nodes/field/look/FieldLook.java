@@ -1,0 +1,32 @@
+package org.skysongdev.skysongEconomy.nodes.field.look;
+
+import org.skysongdev.skysongEconomy.config.FileEntry;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * What a field shows while a primer is planted, from {@code nodes/fields/looks/<id>.yml}. A farm
+ * resource names its look; several resources may share one.
+ *
+ * @param id       the file name
+ * @param ground   the blocks the floor turns into, picked by weight; none to keep the base blocks
+ * @param features the counted pieces, in the order they are placed
+ * @param fill     the pieces packed over the rest of the floor
+ * @param animals  the animals
+ */
+public record FieldLook(String id, List<GroundBlock> ground, List<Feature> features, Fill fill,
+                        List<AnimalSpec> animals) implements FileEntry {
+    public FieldLook {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(fill, "fill");
+        ground = List.copyOf(ground);
+        features = List.copyOf(features);
+        animals = List.copyOf(animals);
+    }
+
+    /** @return whether the look changes nothing at all */
+    public boolean isEmpty() {
+        return ground.isEmpty() && features.isEmpty() && fill.variants().isEmpty() && animals.isEmpty();
+    }
+}
