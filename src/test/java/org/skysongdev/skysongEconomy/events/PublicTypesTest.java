@@ -1,5 +1,9 @@
 package org.skysongdev.skysongEconomy.events;
 
+import org.skysongdev.skysongEconomy.nodes.field.block.BlockText;
+import org.skysongdev.skysongEconomy.nodes.field.render.FieldJournal;
+import org.skysongdev.skysongEconomy.nodes.field.render.PlantedField;
+import org.skysongdev.skysongEconomy.api.nodes.FarmFieldInfo;
 import org.junit.jupiter.api.Test;
 import org.skysongdev.skysongEconomy.api.business.BusinessNpcInfo;
 import org.skysongdev.skysongEconomy.api.business.ModulePickInfo;
@@ -129,5 +133,17 @@ class PublicTypesTest {
         assertEquals(BusinessNpcEvents.RemovalCause.values().length, NpcRemovalCause.values().length);
         assertEquals(BusinessModuleEvents.RemovalCause.values().length, ModuleRemovalCause.values().length);
         assertEquals(UpkeepEvents.Cause.values().length, UpkeepChangeCause.values().length);
+    }
+
+    @Test
+    void copiesAPlantedFieldWithItsBlockCount() {
+        BlockText air = BlockText.parse("air");
+        PlantedField planted = new PlantedField("north", "wheat", "wheat_field", 7L, PlantedField.State.PLANTED,
+                new FieldJournal("farmlands", List.of(
+                        new FieldJournal.Entry(1, 65, 2, air, BlockText.parse("wheat[age=7]"), 1),
+                        new FieldJournal.Entry(2, 65, 2, air, BlockText.parse("wheat[age=7]"), 2))));
+
+        assertEquals(new FarmFieldInfo("north", "wheat", "wheat_field", "farmlands", 2, Instant.ofEpochSecond(90)),
+                PublicTypes.field(planted, Instant.ofEpochSecond(90)));
     }
 }

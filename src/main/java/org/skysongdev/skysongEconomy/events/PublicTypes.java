@@ -1,5 +1,7 @@
 package org.skysongdev.skysongEconomy.events;
 
+import org.skysongdev.skysongEconomy.nodes.field.render.PlantedField;
+import org.skysongdev.skysongEconomy.api.nodes.FarmFieldInfo;
 import org.skysongdev.skysongEconomy.api.business.BusinessNpcInfo;
 import org.skysongdev.skysongEconomy.api.business.ModulePickInfo;
 import org.skysongdev.skysongEconomy.api.business.ModuleRemovalCause;
@@ -108,5 +110,11 @@ public final class PublicTypes {
     /** @return the public cause with the same name */
     public static UpkeepChangeCause cause(UpkeepEvents.Cause cause) {
         return UpkeepChangeCause.valueOf(cause.name());
+    }
+
+    /** @param at when the field finished filling or emptying */
+    public static FarmFieldInfo field(PlantedField field, Instant at) {
+        return new FarmFieldInfo(field.nodeId(), field.resourceId(), field.lookId(), field.journal().world(),
+                field.journal().size(), at);
     }
 }

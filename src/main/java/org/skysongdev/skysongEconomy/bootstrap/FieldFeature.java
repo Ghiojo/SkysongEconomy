@@ -16,6 +16,7 @@ import org.skysongdev.skysongEconomy.data.database.ConnectionProvider;
 import org.skysongdev.skysongEconomy.data.database.SqlFieldRepository;
 import org.skysongdev.skysongEconomy.data.database.SqlPlantedFieldRepository;
 import org.skysongdev.skysongEconomy.data.database.StorageException;
+import org.skysongdev.skysongEconomy.events.BukkitFieldEvents;
 import org.skysongdev.skysongEconomy.integration.worldguard.WorldGuardRegions;
 import org.skysongdev.skysongEconomy.listeners.FieldGuardListener;
 import org.skysongdev.skysongEconomy.messaging.Messenger;
@@ -40,6 +41,7 @@ import org.skysongdev.skysongEconomy.nodes.field.server.ServerFieldCanvas;
 import org.skysongdev.skysongEconomy.nodes.field.server.ServerFieldEffects;
 
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
@@ -142,6 +144,8 @@ public final class FieldFeature {
         } catch (StorageException e) {
             logger.log(Level.SEVERE, "Farm node fields could not be loaded from the database", e);
         }
+        // Other plugins hear when a field has finished filling or emptying.
+        renderer.addListener(new BukkitFieldEvents(plugin.getServer().getPluginManager(), Clock.systemUTC()));
         // A deleted node's field goes with it; a field that changes is drawn anew; a planting that
         // changes shows in the field.
         inputs.nodes().addListener(fields);
