@@ -23,7 +23,7 @@ public final class ServerBlockChecker implements BlockChecker {
             return Optional.of("blocks of '" + block.source() + "' can't be used: its plugin is not connected");
         }
         try {
-            server.createBlockData(BlockText.VANILLA + ":" + block);
+            server.createBlockData(block.toString());
             return Optional.empty();
         } catch (IllegalArgumentException e) {
             return Optional.of("the server has no block '" + block + "'");

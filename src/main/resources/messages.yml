@@ -852,6 +852,8 @@ node:
       <gray>Base blocks: <white><blocks></white>
     info-cells: "<gray>Usable blocks now: <white><cells></white> on <white><floors></white> floor height(s)"
     info-unusable: "<gray>Usable blocks now: <red>the field can't be used."
+    info-drawn: "<gray>Showing: <white><look></white> for <white><resource></white>, <white><blocks></white> block(s) placed"
+    info-not-drawn: "<gray>Showing: <white>nothing"
     shown: "<green>Showing the <white><cells></white> usable block(s) of <yellow><node></yellow> for <seconds> seconds. <gold>Orange</gold> is the edge."
     none: "<red>The node <yellow><id></yellow> has no field. Give it one with <command> node field set."
     not-a-farm: "<red><yellow><id></yellow> isn't a farm node. Only farm nodes have fields."

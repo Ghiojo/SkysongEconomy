@@ -20,9 +20,18 @@ import java.util.TreeMap;
  * @param primer the item planting takes, and how many; an item with the {@code node_primer} tag
  *               set to this resource's id is accepted too
  * @param tiers  the tiers the file lists, by tier number; at least one
+ * @param field  the id of the look ({@code nodes/fields/looks}) a farm node's field shows while this
+ *               is planted; empty when planting it shows nothing
  */
-public record FarmResource(String id, String name, ItemAmount primer, Map<Integer, FarmTier> tiers) implements FileEntry {
+public record FarmResource(String id, String name, ItemAmount primer, Map<Integer, FarmTier> tiers,
+                           Optional<String> field) implements FileEntry {
+    /** A resource whose planting shows nothing in the node's field. */
+    public FarmResource(String id, String name, ItemAmount primer, Map<Integer, FarmTier> tiers) {
+        this(id, name, primer, tiers, Optional.empty());
+    }
+
     public FarmResource {
+        Objects.requireNonNull(field, "field");
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(primer, "primer");

@@ -9,6 +9,7 @@ import org.skysongdev.skysongEconomy.trade.ItemAmount;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
@@ -16,6 +17,7 @@ import java.util.function.Predicate;
  * <pre>{@code
  * name: "<white>Sheep"                      # what players see; default the file name
  * primer: {item: sheep_token, amount: 2}    # what planting takes; amount default 1
+ * field: sheep_pasture                      # optional: the look (nodes/fields/looks) the node's field shows
  * tiers:                                    # only the tiers listed exist, from 1 to 5
  *   3:
  *     cost: 3                               # Harvest Tokens per harvest
@@ -49,7 +51,19 @@ public final class FarmResourceParser {
         ItemAmount primer = primer(root);
         Map<Integer, FarmTier> tiers = TierKeys.readTiers(root,
                 (number, section) -> new FarmTier(number, TierKeys.cost(section), loot.parseOutput(section, groups)));
-        return new FarmResource(id, root.string("name", id), primer, tiers);
+        return new FarmResource(id, root.string("name", id), primer, tiers, field(root));
+    }
+
+    /** @return the look id, in lower case as look files are named; empty when the key is absent */
+    private static Optional<String> field(ConfigSection root) {
+        if (!root.contains("field")) {
+            return Optional.empty();
+        }
+        String look = root.requireString("field").strip().toLowerCase(Locale.ROOT);
+        if (look.isEmpty()) {
+            throw root.error("field", "must name a look in nodes/fields/looks, or be left out");
+        }
+        return Optional.of(look);
     }
 
     private ItemAmount primer(ConfigSection root) {

@@ -1,5 +1,7 @@
 package org.skysongdev.skysongEconomy.bootstrap;
 
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.skysongdev.skysongEconomy.business.BusinessService;
@@ -8,31 +10,44 @@ import org.skysongdev.skysongEconomy.commands.node.FieldCommand;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.YamlFiles;
 import org.skysongdev.skysongEconomy.data.database.AsyncFieldRepository;
+import org.skysongdev.skysongEconomy.data.database.AsyncPlantedFieldRepository;
 import org.skysongdev.skysongEconomy.data.database.BackgroundWriter;
 import org.skysongdev.skysongEconomy.data.database.ConnectionProvider;
 import org.skysongdev.skysongEconomy.data.database.SqlFieldRepository;
+import org.skysongdev.skysongEconomy.data.database.SqlPlantedFieldRepository;
 import org.skysongdev.skysongEconomy.data.database.StorageException;
 import org.skysongdev.skysongEconomy.integration.worldguard.WorldGuardRegions;
 import org.skysongdev.skysongEconomy.messaging.Messenger;
 import org.skysongdev.skysongEconomy.nodes.NodeService;
+import org.skysongdev.skysongEconomy.nodes.NodeTables;
+import org.skysongdev.skysongEconomy.nodes.farm.FarmPlots;
+import org.skysongdev.skysongEconomy.nodes.farm.FarmResource;
+import org.skysongdev.skysongEconomy.nodes.farm.Planting;
 import org.skysongdev.skysongEconomy.nodes.field.FieldRegions;
 import org.skysongdev.skysongEconomy.nodes.field.FieldService;
 import org.skysongdev.skysongEconomy.nodes.field.FieldSettings;
 import org.skysongdev.skysongEconomy.nodes.field.FieldSettingsParser;
 import org.skysongdev.skysongEconomy.nodes.field.block.BlockChecker;
+import org.skysongdev.skysongEconomy.nodes.field.look.FieldFiles;
+import org.skysongdev.skysongEconomy.nodes.field.render.FieldDisplay;
+import org.skysongdev.skysongEconomy.nodes.field.render.FieldRenderer;
 import org.skysongdev.skysongEconomy.nodes.field.server.FieldOutline;
 import org.skysongdev.skysongEconomy.nodes.field.server.ServerBlockChecker;
-import org.skysongdev.skysongEconomy.nodes.field.server.ServerFieldWorld;
+import org.skysongdev.skysongEconomy.nodes.field.server.ServerFieldCanvas;
 
+import java.security.SecureRandom;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * Builds farm node fields and connects them to the server: {@code nodes/fields/settings.yml}, the
- * WorldGuard regions, storage and the {@code /skyeco node field} commands. Fields are optional:
- * they stay off, and everything else about nodes works as usual, when the settings turn them off
- * or can't be read, or when WorldGuard is not installed.
+ * looks and schematics, the WorldGuard regions, storage, drawing what is planted, and the
+ * {@code /skyeco node field} commands. Fields are optional: they stay off, and everything else
+ * about nodes works as usual, when the settings turn them off or can't be read, or when
+ * WorldGuard is not installed.
  * <p>
  * No WorldGuard class is loaded until WorldGuard is known to be enabled, so the plugin starts
  * without it.
@@ -45,33 +60,48 @@ public final class FieldFeature {
     }
 
     /**
-     * What fields need from the nodes system they are part of.
+     * What fields need from the nodes system they are part of. Nodes, plantings and node files
+     * must be loaded already.
      *
      * @param connections the nodes' database connection, which fields share
      * @param writer      runs saves off the server thread
+     * @param plots       what is planted in each farm node
+     * @param tables      the farm resources, which name their looks
      */
     public record Inputs(JavaPlugin plugin, YamlFiles configFiles, ConnectionProvider connections,
-                         BackgroundWriter writer, NodeService nodes, BusinessService businesses, Messenger messenger) {
+                         BackgroundWriter writer, NodeService nodes, BusinessService businesses, Messenger messenger,
+                         FarmPlots plots, NodeTables tables) {
     }
 
     /**
-     * Reads the settings, loads every field and starts following the nodes.
+     * The running fields.
      *
-     * @return the {@code field} command to put under {@code /skyeco node}; empty, with a console
-     *         line saying why, when fields are off
+     * @param command the {@code field} command to put under {@code /skyeco node}
+     * @param reload  reads the settings, looks and schematics again, for {@code /skyeco node reload}.
+     *                Fields already drawn keep what they show; planted ones with nothing drawn are drawn.
      */
-    public static Optional<SubCommand> start(Inputs inputs) {
+    public record Running(SubCommand command, Runnable reload) {
+    }
+
+    /**
+     * Reads the settings and the look files, loads every field and what is drawn in it, finishes
+     * drawings a restart interrupted, and starts following plantings.
+     *
+     * @return the running fields; empty, with a console line saying why, when fields are off
+     */
+    public static Optional<Running> start(Inputs inputs) {
         JavaPlugin plugin = inputs.plugin();
         Logger logger = plugin.getLogger();
         BlockChecker blocks = new ServerBlockChecker(plugin.getServer());
-        FieldSettings settings;
+        FieldSettingsParser settingsParser = new FieldSettingsParser(blocks);
+        AtomicReference<FieldSettings> settings = new AtomicReference<>();
         try {
-            settings = new FieldSettingsParser(blocks).parse(inputs.configFiles().load(FieldSettingsParser.FILE));
+            settings.set(settingsParser.parse(inputs.configFiles().load(FieldSettingsParser.FILE)));
         } catch (ConfigException e) {
             logger.severe("Farm node fields are off until this is fixed: " + e.getMessage());
             return Optional.empty();
         }
-        if (!settings.enabled()) {
+        if (!settings.get().enabled()) {
             logger.info("Farm node fields are turned off in " + FieldSettingsParser.FILE);
             return Optional.empty();
         }
@@ -79,17 +109,68 @@ public final class FieldFeature {
         if (regions.isEmpty()) {
             return Optional.empty();
         }
-        FieldService fields = new FieldService(regions.get(), new ServerFieldWorld(plugin.getServer()), () -> settings,
-                blocks, new AsyncFieldRepository(new SqlFieldRepository(inputs.connections(), logger), inputs.writer()));
+
+        FieldFiles files = new FieldFiles(plugin.getDataFolder().toPath(), blocks, FieldFeature::entityExists,
+                logger::warning);
+        AtomicReference<FieldFiles.Loaded> loaded = new AtomicReference<>(files.load());
+        logLoaded(logger, loaded.get(), inputs.tables());
+
+        ServerFieldCanvas canvas = new ServerFieldCanvas(plugin.getServer());
+        FieldRenderer renderer = new FieldRenderer(canvas, block -> settings.get().isEmpty(block),
+                new AsyncPlantedFieldRepository(new SqlPlantedFieldRepository(inputs.connections(), logger),
+                        inputs.writer()));
+        // Fields are scanned as if nothing were drawn in them, so a planted field keeps its cells.
+        FieldService fields = new FieldService(regions.get(), renderer.underneath(), settings::get, blocks,
+                new AsyncFieldRepository(new SqlFieldRepository(inputs.connections(), logger), inputs.writer()));
+        FieldDisplay display = new FieldDisplay(fields, renderer, settings::get,
+                new FieldDisplay.Sources(
+                        nodeId -> inputs.nodes().find(nodeId).flatMap(inputs.plots()::planting).map(Planting::resourceId),
+                        resourceId -> inputs.tables().farmResources().find(resourceId).flatMap(FarmResource::field),
+                        lookId -> loaded.get().looks().find(lookId)),
+                new SecureRandom()::nextLong, logger::warning);
         try {
-            logger.info("Loaded " + fields.loadAll() + " farm node field(s)");
+            logger.info("Loaded " + fields.loadAll() + " farm node field(s), " + renderer.loadAll() + " of them drawn");
         } catch (StorageException e) {
             logger.log(Level.SEVERE, "Farm node fields could not be loaded from the database", e);
         }
-        // A deleted node's field goes with it.
+        // A deleted node's field goes with it; a field that changes is drawn anew; a planting that
+        // changes shows in the field.
         inputs.nodes().addListener(fields);
-        return Optional.of(new FieldCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), fields,
-                regions.get(), () -> settings, new FieldOutline(plugin)));
+        fields.addListener(display::redraw);
+        inputs.plots().addListener(display::sync);
+        display.start();
+
+        Runnable reload = () -> {
+            try {
+                settings.set(settingsParser.parse(inputs.configFiles().load(FieldSettingsParser.FILE)));
+            } catch (ConfigException e) {
+                logger.severe("The field settings in use stay as they were: " + e.getMessage());
+            }
+            loaded.set(files.load());
+            logLoaded(logger, loaded.get(), inputs.tables());
+            // A planted field whose look only now exists is drawn; fields already drawn stay.
+            display.syncAll();
+        };
+        SubCommand command = new FieldCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), fields,
+                regions.get(), settings::get, new FieldOutline(plugin), renderer::find);
+        return Optional.of(new Running(command, reload));
+    }
+
+    /** Says what loaded, and warns about each farm resource whose look is missing. */
+    private static void logLoaded(Logger logger, FieldFiles.Loaded loaded, NodeTables tables) {
+        logger.info("Loaded " + loaded.looks().size() + " field look(s) and " + loaded.schematics().size()
+                + " field schematic(s)");
+        for (FarmResource resource : tables.farmResources().all()) {
+            resource.field().filter(look -> loaded.looks().find(look).isEmpty()).ifPresent(look -> logger.warning(
+                    "The farm resource " + resource.id() + " names the field look '" + look
+                            + "', which is not in nodes/fields/looks: planting it shows nothing"));
+        }
+    }
+
+    /** @return whether the server has an entity type of that lower-case name */
+    private static boolean entityExists(String name) {
+        NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ROOT));
+        return key != null && Registry.ENTITY_TYPE.get(key) != null;
     }
 
     /** @return WorldGuard's regions; empty, with an info line or a console error saying why, when it can't be used */
