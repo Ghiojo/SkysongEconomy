@@ -1,5 +1,7 @@
 package org.skysongdev.skysongEconomy.nodes.field.look;
 
+import java.util.Optional;
+import org.skysongdev.skysongEconomy.calendar.CalendarNamesTest;
 import org.junit.jupiter.api.Test;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.FileRegistry;
@@ -135,5 +137,71 @@ class FieldLookParserTest {
         assertTrue(error("animals: [{entity: sheep, count: {per-cells: 5}, baby-chance: 150}]").contains("0 to 100"));
         assertTrue(error("ground: [{block: 'dirt[', weight: 1}]").contains("ground[0].block"));
         assertTrue(error("ground: [{block: dirt, weight: 0}]").contains("1 or more"));
+    }
+
+    private FieldLookParser withCalendar() {
+        return new FieldLookParser(new FileRegistry<>(List.of(HAYSTACK)), BlockChecker.ANY, Set.of("sheep")::contains,
+                Optional.of(CalendarNamesTest.atmos()));
+    }
+
+    private static final String WHEAT_WITH_WINTER = """
+            fill:
+              pieces: [{block: 'wheat[age=7]', density: 80}]
+            seasonal:
+              - when: {seasons: ["Vinse'er"]}
+                look: Wheat-Winter
+              - when:
+                  dates: [{from: "Celestine 1", to: "Celestine 10"}]
+                  festival: true
+                look: wheat-fair
+            """;
+
+    @Test
+    void seasonalEntriesAreReadInOrderWithTheCalendarsNames() {
+        FieldLook wheat = withCalendar().parse("wheat",
+                YamlFiles.parse("wheat.yml", new StringReader(WHEAT_WITH_WINTER)));
+
+        assertEquals(List.of("Wheat-Winter", "wheat-fair"),
+                wheat.seasonal().stream().map(FieldLook.Seasonal::lookId).toList());
+        assertEquals(Set.of("vinse_er"), wheat.seasonal().get(0).when().seasonIds());
+        assertTrue(wheat.seasonal().get(1).when().festival());
+        assertEquals(1, wheat.seasonal().get(1).when().dates().size());
+    }
+
+    @Test
+    void aLookWithoutSeasonalEntriesIsTheSameAllYear() {
+        assertTrue(parse("fill: {pieces: [{block: short_grass, density: 10}]}").seasonal().isEmpty());
+    }
+
+    @Test
+    void withoutACalendarSeasonalEntriesAreLeftUnreadAndThatIsRemembered() {
+        FieldLook wheat = parser.parse("wheat", YamlFiles.parse("wheat.yml", new StringReader(WHEAT_WITH_WINTER)));
+
+        assertTrue(wheat.seasonal().isEmpty());
+        assertTrue(parser.leftSeasonalUnread());
+    }
+
+    @Test
+    void aSeasonTheCalendarDoesNotHaveIsRefused() {
+        ConfigException refused = assertThrows(ConfigException.class, () -> withCalendar().parse("wheat",
+                YamlFiles.parse("wheat.yml", new StringReader("""
+                        seasonal:
+                          - when: {seasons: [Winter]}
+                            look: wheat-winter
+                        """))));
+
+        assertTrue(refused.getMessage().contains("has no season 'Winter'"), refused.getMessage());
+    }
+
+    @Test
+    void aSeasonalEntryNeedsALookThatIsNotItself() {
+        ConfigException itself = assertThrows(ConfigException.class, () -> withCalendar().parse("wheat",
+                YamlFiles.parse("wheat.yml", new StringReader("""
+                        seasonal:
+                          - when: {festival: true}
+                            look: wheat
+                        """))));
+
+        assertTrue(itself.getMessage().contains("names the look itself"), itself.getMessage());
     }
 }
