@@ -44,7 +44,7 @@ To add a text: add the key to `src/main/resources/messages.yml` and send it by k
 | `Menu` | A chest inventory made of `MenuButton`s. Subclasses implement `draw()` and call `set(slot, button)`. Each opening is a new object, so it can keep state (its page, the chosen delivery time). `redraw()` draws it again. |
 | `MenuButton` | An icon plus what clicking does (`MenuButton.of(icon, click -> ...)`), or `MenuButton.display(icon)` for information only. |
 | `MenuClick` | Who clicked and how (left, right, shift). |
-| `MenuListener` | Cancels every click and drag while a plugin menu is open, so the server never moves an item by itself; runs the clicked button; handles input slots; gives back held items when a menu closes. `MenuListener.closeAll(server)` runs on shutdown. |
+| `MenuListener` | Cancels every click and drag on a plugin menu, so the server never moves an item in or out of it by itself; in a menu with input slots the player's own inventory stays usable (rules in `gui/MenuMoves`), so an item can be picked up and carried to a slot; runs the clicked button; handles input slots; gives back held items when a menu closes. `MenuListener.closeAll(server)` runs on shutdown. |
 | `BorderedMenu` | A 6-row menu with a border, a header slot, 28 content slots and 4 side buttons (see `gui/layout/BorderedLayout`). |
 | `PagedMenu<T>` | A bordered menu that lists items across pages, with previous, back and next on the bottom row. |
 | `ConfirmMenu` | A summary in the middle, confirm on the left, cancel on the right. Closing counts as cancelling. Used before anything that can't be undone: skill picks, ordering imports, selecting and removing ledgers. |

@@ -331,7 +331,7 @@ public final class BusinessFeature implements AutoCloseable {
         MenuTheme theme = new MenuTheme(icons, messenger, messages, plugin.getLogger());
         ChatPrompts prompts = new ChatPrompts(plugin, messenger, Clock.systemUTC());
         PluginManager events = plugin.getServer().getPluginManager();
-        events.registerEvents(new MenuListener(), plugin);
+        events.registerEvents(new MenuListener(plugin), plugin);
         events.registerEvents(prompts, plugin);
         return new BusinessMenus(businesses, types, skysongStats, theme, prompts, messenger);
     }
