@@ -58,7 +58,8 @@ import org.bukkit.scheduler.BukkitScheduler;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.skysongdev.skysongEconomy.nodes.field.server.BlockSources;
-import org.skysongdev.skysongEconomy.nodes.field.server.BlockSource;
+import org.skysongdev.skysongEconomy.nodes.field.server.CustomContent;
+import org.skysongdev.skysongEconomy.nodes.field.render.FieldFurnishing;
 import org.skysongdev.skysongEconomy.integration.craftengine.CraftEngineFields;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.Locale;
@@ -128,7 +129,9 @@ public final class FieldFeature {
         Logger logger = plugin.getLogger();
         // What CraftEngine's reload does is only known further down, once fields run.
         AtomicReference<Runnable> customBlocksLoaded = new AtomicReference<>(() -> { });
-        BlockSources sources = connectBlockSources(plugin, logger, () -> customBlocksLoaded.get().run());
+        CustomContent custom = connectCustomContent(plugin, logger, inputs.messenger(),
+                () -> customBlocksLoaded.get().run());
+        BlockSources sources = custom.blocks();
         BlockChecker blocks = new ServerBlockChecker(plugin.getServer(), sources);
         FieldSettingsParser settingsParser = new FieldSettingsParser(blocks);
         AtomicReference<FieldSettings> settings = new AtomicReference<>();
@@ -176,6 +179,10 @@ public final class FieldFeature {
         FieldHerds herds = new FieldHerds(new ServerAnimalWorld(plugin), nodeId -> animalsRefused(plugin,
                 inputs.messenger(), nodeId, fields.find(nodeId).map(Field::region).orElse("?")));
         renderer.addListener(herds);
+        // So does its furniture.
+        renderer.addListener(new FieldFurnishing(custom.furniture(), (field, count) -> logger.warning(count
+                + " furniture of node " + field.nodeId() + "'s field could not be placed: the look "
+                + field.lookId() + " names furniture or a variant that " + CRAFT_ENGINE + " does not have")));
         // Other plugins hear when a field has finished filling or emptying.
         renderer.addListener(new BukkitFieldEvents(plugin.getServer().getPluginManager(), Clock.systemUTC()));
         // A deleted node's field goes with it; a field that changes is drawn anew; a planting that
@@ -222,7 +229,7 @@ public final class FieldFeature {
         SubCommand fieldCommand = new FieldCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), fields,
                 regions.get(), settings::get, new FieldOutline(plugin), renderer::find, herds::present);
         SchematicTools tools = new SchematicTools(new SchematicFolder(plugin.getDataFolder().toPath()),
-                new SchematicCapture(canvas, block -> settings.get().isEmpty(block)), connectSelections(plugin, logger),
+                new SchematicCapture(canvas, block -> settings.get().isEmpty(block), custom.finder()), connectSelections(plugin, logger),
                 () -> loaded.get().schematics(), () -> loaded.get().looks(), reloadFiles, canvas);
         SubCommand schematicCommand = new SchematicCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), tools);
         return Optional.of(new Running(List.of(fieldCommand, schematicCommand), reload, () -> {
@@ -233,22 +240,24 @@ public final class FieldFeature {
 
     /**
      * @param loaded run each time a custom block plugin has loaded its blocks
-     * @return the custom block plugins that are installed; none when there is none
+     * @return the blocks and furniture of the custom block plugins that are installed; none when there is none
      */
-    private static BlockSources connectBlockSources(JavaPlugin plugin, Logger logger, Runnable loaded) {
+    private static CustomContent connectCustomContent(JavaPlugin plugin, Logger logger, Messenger messenger,
+                                                      Runnable loaded) {
         Plugin craftEngine = plugin.getServer().getPluginManager().getPlugin(CRAFT_ENGINE);
         if (craftEngine == null || !craftEngine.isEnabled()) {
-            return BlockSources.NONE;
+            return CustomContent.NONE;
         }
         try {
-            BlockSource blocks = CraftEngineFields.connect(plugin, loaded);
+            CustomContent custom = CraftEngineFields.connect(plugin, messenger, loaded);
             logger.info("Connected to " + CRAFT_ENGINE + " " + craftEngine.getPluginMeta().getVersion()
-                    + " for custom blocks in farm node fields"
-                    + (blocks.isReady() ? "" : "; fields are drawn once it has loaded its blocks"));
-            return new BlockSources(List.of(blocks));
+                    + " for custom blocks and furniture in farm node fields"
+                    + (custom.blocks().allReady() ? "" : "; fields are drawn once it has loaded its blocks"));
+            return custom;
         } catch (RuntimeException | LinkageError e) {
-            logger.log(Level.SEVERE, "Fields can't use custom blocks: " + CRAFT_ENGINE + " could not be used", e);
-            return BlockSources.NONE;
+            logger.log(Level.SEVERE, "Fields can't use custom blocks or furniture: " + CRAFT_ENGINE
+                    + " could not be used", e);
+            return CustomContent.NONE;
         }
     }
 

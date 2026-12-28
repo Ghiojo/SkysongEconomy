@@ -387,6 +387,22 @@ class FieldRendererTest {
         assertEquals(List.of("clearing with wheat wheat[age=7]", "cleared"), heard);
     }
 
+    private static Placement bench(int x) {
+        return new Placement(PieceShape.ofFurniture("default:bench", null, 1, 1, 1), x, 64, 0, true, false);
+    }
+
+    @Test
+    void theJournalKeepsTheFurnitureOfThePiecesThatWerePlaced() {
+        // A lantern hangs where the second bench would stand.
+        world.fill(3, 65, 0, 3, 65, 0, "lantern");
+
+        FieldRenderer.Result result = populate(plan(null, bench(1), wheat(2), bench(3)));
+
+        assertEquals(1, result.skipped());
+        assertEquals(List.of(new FieldJournal.Furniture(1.5, 65, 0.5, 0, "default:bench", "")),
+                repository.saved().get("north").journal().furniture());
+    }
+
     @Test
     void anEmptyPlanStillCountsAsPlanted() {
         assertEquals(FieldRenderer.Result.NOTHING, populate(plan(null)));

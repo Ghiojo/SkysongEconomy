@@ -72,6 +72,10 @@ final class SaveSchematic extends NestedNodeSubCommand {
                 Placeholder.unparsed("y", Integer.toString(shape.sizeY())),
                 Placeholder.unparsed("z", Integer.toString(shape.sizeZ())),
                 Placeholder.unparsed("cells", Integer.toString(shape.columns().size())));
+        if (!shape.furniture().isEmpty()) {
+            support.messenger.send(sender, "node.schematic.saved-furniture",
+                    Placeholder.unparsed("count", Integer.toString(shape.furniture().size())));
+        }
         if (captured.leftOut() > 0) {
             support.messenger.send(sender, "node.schematic.left-out",
                     Placeholder.unparsed("count", Integer.toString(captured.leftOut())));

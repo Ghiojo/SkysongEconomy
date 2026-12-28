@@ -5,13 +5,15 @@ import org.skysongdev.skysongEconomy.nodes.field.FieldWorld;
 import org.skysongdev.skysongEconomy.nodes.field.block.BlockText;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
  * Turns a box of the world into a schematic: every block in it that isn't empty, with its exact
- * states, at its place counted from the box's north-west bottom corner. The box is kept as
+ * states, at its place counted from the box's north-west bottom corner, and every furniture
+ * standing in it. The box is kept as
  * selected, so staff decide how much room a piece takes; with the default footprint only the
  * columns that hold a block are reserved on the floor.
  */
@@ -21,14 +23,25 @@ public final class SchematicCapture {
 
     private final FieldWorld world;
     private final Predicate<BlockText> isEmpty;
+    private final FurnitureFinder furniture;
 
     /**
      * @param world   the blocks to read
      * @param isEmpty whether a block counts as empty and is left out, as air is
      */
     public SchematicCapture(FieldWorld world, Predicate<BlockText> isEmpty) {
+        this(world, isEmpty, FurnitureFinder.NONE);
+    }
+
+    /**
+     * @param world     the blocks to read
+     * @param isEmpty   whether a block counts as empty and is left out, as air is
+     * @param furniture finds the furniture standing in a box
+     */
+    public SchematicCapture(FieldWorld world, Predicate<BlockText> isEmpty, FurnitureFinder furniture) {
         this.world = world;
         this.isEmpty = isEmpty;
+        this.furniture = furniture;
     }
 
     /**
@@ -84,10 +97,17 @@ public final class SchematicCapture {
                 }
             }
         }
-        if (blocks.isEmpty()) {
+        // Furniture keeps its exact place and facing, counted from the same corner as the blocks.
+        List<PieceShape.Furniture> items = furniture.within(box).stream()
+                .sorted(Comparator.comparingDouble(FurnitureFinder.Found::y).thenComparingDouble(FurnitureFinder.Found::z)
+                        .thenComparingDouble(FurnitureFinder.Found::x))
+                .map(found -> new PieceShape.Furniture(found.x() - low.x(), found.y() - low.y(), found.z() - low.z(),
+                        found.yaw(), found.id(), found.variant()))
+                .toList();
+        if (blocks.isEmpty() && items.isEmpty()) {
             return new Captured(Optional.empty(), leftOut);
         }
         return new Captured(Optional.of(new PieceShape(id, high.x() - low.x() + 1, high.y() - low.y() + 1,
-                high.z() - low.z() + 1, footprint, blocks, List.of())), leftOut);
+                high.z() - low.z() + 1, footprint, blocks, items)), leftOut);
     }
 }
