@@ -224,10 +224,13 @@ public final class FieldRenderer {
         }
         int piece = 0;
         int skipped = 0;
+        List<FieldJournal.Furniture> furniture = new ArrayList<>();
         for (Placement placement : plan.placements()) {
             Optional<List<FieldJournal.Entry>> blocks = entriesOf(world, placement, piece + 1);
             if (blocks.isPresent()) {
                 entries.addAll(blocks.get());
+                placement.furniture().forEach(item -> furniture.add(new FieldJournal.Furniture(item.x(), item.y(),
+                        item.z(), item.yaw(), item.id(), item.variant())));
                 piece++;
             } else {
                 skipped++;
@@ -237,7 +240,7 @@ public final class FieldRenderer {
                 seat.spec().entity(), seat.baby(), seat.spec().silent(),
                 seat.spec().movement() == AnimalSpec.Movement.STILL)).toList();
         PlantedField field = new PlantedField(nodeId, resourceId, lookId, seed, PlantedField.State.POPULATING,
-                new FieldJournal(world, entries, animals, plan.range()));
+                new FieldJournal(world, entries, animals, plan.range(), furniture));
         repository.save(field);
         remember(field);
         return start(new Work(field, true, WaveSchedule.steps(field.journal(), pace, true), skipped), pace);
@@ -253,6 +256,13 @@ public final class FieldRenderer {
             }
             entries.add(new FieldJournal.Entry(block.x(), block.y(), block.z(), before,
                     canvas.exact(block.block(), block.turns()), piece));
+        }
+        // A furniture needs the block it stands in to be empty too.
+        for (Placement.PlacedFurniture item : placement.furniture()) {
+            if (!isEmpty.test(canvas.blockAt(world, (int) Math.floor(item.x()), (int) Math.floor(item.y()),
+                    (int) Math.floor(item.z())))) {
+                return Optional.empty();
+            }
         }
         return Optional.of(entries);
     }

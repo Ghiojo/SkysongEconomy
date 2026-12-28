@@ -83,6 +83,18 @@ class FieldJournalTest {
     }
 
     @Test
+    void furnitureReadsBackToo() {
+        FieldJournal journal = new FieldJournal("world", List.of(entry(1, 65, 2, "air", "hay_block", 1)), List.of(),
+                List.of(), List.of(new FieldJournal.Furniture(1.5, 65.0, -0.25, 270, "default:salt_lick", "ground"),
+                        new FieldJournal.Furniture(4, 66, 4, 0, "default:bench", null)));
+
+        FieldJournal read = FieldJournal.fromBytes(journal.toBytes());
+
+        assertEquals(journal, read);
+        assertEquals("", read.furniture().get(1).variant());
+    }
+
+    @Test
     void aJournalSavedBeforeAnimalsExistedStillReads() throws IOException {
         // Format 1, written by hand: one block, no animals.
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

@@ -876,6 +876,7 @@ node:
     saved: "<green>Saved the schematic <yellow><id></yellow>: <white><blocks></white> block(s) in <white><x></white> x <white><y></white> x <white><z></white>, standing on <white><cells></white> floor block(s). Looks can use it now."
     left-out: "<yellow><count> block(s) were left out: they belong to a plugin fields can't place blocks of."
     pasted: "<green>Pasted <yellow><id></yellow> (<blocks> block(s)) with its north-west bottom corner where you stand. These are ordinary blocks: remove them by hand."
+    saved-furniture: "<gray>It also holds <white><count></white> furniture. If a model is wider than its block, save with <white>box</white> so the whole selection is reserved."
     pasted-without-furniture: "<yellow>Its <count> furniture were not pasted."
     deleted: "<green>Deleted the schematic <yellow><id></yellow>."
     list-header: "<gold>Field schematics (<count>):"

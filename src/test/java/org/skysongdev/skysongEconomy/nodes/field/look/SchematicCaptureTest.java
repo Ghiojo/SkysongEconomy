@@ -58,6 +58,33 @@ class SchematicCaptureTest {
     }
 
     @Test
+    void furnitureInTheBoxIsCapturedAtItsExactPlaceAndSurvivesTheFile() {
+        world.fill(1, 65, 1, 1, 65, 1, "hay_block[axis=y]");
+        SchematicCapture withFurniture = new SchematicCapture(world, AIR::covers, box -> List.of(
+                new FurnitureFinder.Found(3.5, 65.0, 2.5, 90, "default:salt_lick", "ground"),
+                new FurnitureFinder.Found(1.5, 66.0, 1.5, 0, "default:bucket", "ground")));
+
+        PieceShape shape = withFurniture.capture("trough", box(1, 65, 1, 3, 66, 2), PieceShape.Footprint.COLUMNS)
+                .shape().orElseThrow();
+
+        assertEquals(List.of(new PieceShape.Furniture(2.5, 0.0, 1.5, 90, "default:salt_lick", "ground"),
+                new PieceShape.Furniture(0.5, 1.0, 0.5, 0, "default:bucket", "ground")), shape.furniture());
+        assertEquals(shape, read("trough", SchematicWriter.write(shape)));
+    }
+
+    @Test
+    void aBoxWithOnlyFurnitureIsASchematicToo() {
+        SchematicCapture withFurniture = new SchematicCapture(world, AIR::covers, box -> List.of(
+                new FurnitureFinder.Found(0.5, 65.0, 0.5, 0, "default:scarecrow", "ground")));
+
+        PieceShape shape = withFurniture.capture("scarecrow", box(0, 65, 0, 0, 67, 0), PieceShape.Footprint.BOX)
+                .shape().orElseThrow();
+
+        assertTrue(shape.blocks().isEmpty());
+        assertEquals(1, shape.furniture().size());
+    }
+
+    @Test
     void aBoxOfEmptySpaceGivesNoShape() {
         assertTrue(capture.capture("nothing", box(0, 65, 0, 2, 66, 2), PieceShape.Footprint.COLUMNS).shape().isEmpty());
     }

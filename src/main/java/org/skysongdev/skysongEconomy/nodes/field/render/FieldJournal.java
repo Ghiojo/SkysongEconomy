@@ -18,7 +18,7 @@ import java.util.zip.InflaterInputStream;
 
 /**
  * Everything one planting puts in a field: every block it changes (where, what was there, and what
- * the plugin puts there) and every animal it keeps. It is written before the first block changes
+ * the plugin puts there), every furniture it stands in it and every animal it keeps. It is written before the first block changes
  * and is all that clearing reads, so clearing never depends on the look, the schematics or the
  * region still being what they were.
  *
@@ -27,13 +27,16 @@ import java.util.zip.InflaterInputStream;
  * @param animals the field's animals, each with the cell it starts on
  * @param range   the cells the animals may stand on; they are never let off them. Empty when
  *                there are no animals.
+ * @param furniture the furniture of the pieces that were placed
  */
-public record FieldJournal(String world, List<Entry> entries, List<Animal> animals, List<FieldCell> range) {
+public record FieldJournal(String world, List<Entry> entries, List<Animal> animals, List<FieldCell> range,
+                           List<Furniture> furniture) {
     /**
      * The newest format {@link #toBytes} writes. A new format gets a new number and
-     * {@link #fromBytes} keeps reading the old ones: 1 had blocks only, 2 added animals and their range.
+     * {@link #fromBytes} keeps reading the old ones: 1 had blocks only, 2 added animals and their range,
+     * 3 added furniture.
      */
-    private static final int FORMAT = 2;
+    private static final int FORMAT = 3;
 
     /**
      * One changed block.
@@ -66,6 +69,26 @@ public record FieldJournal(String world, List<Entry> entries, List<Animal> anima
         }
     }
 
+    /**
+     * One furniture a field stands in itself. Furniture is an entity of a custom block plugin, so
+     * its position is exact, not a block.
+     *
+     * @param yaw     the way it faces, in degrees
+     * @param id      the furniture's id in its plugin, such as {@code default:bench}
+     * @param variant its variant, empty for the default one
+     */
+    public record Furniture(double x, double y, double z, float yaw, String id, String variant) {
+        public Furniture {
+            Objects.requireNonNull(id, "id");
+            variant = variant == null ? "" : variant;
+        }
+    }
+
+    /** A journal of blocks and animals, without furniture. */
+    public FieldJournal(String world, List<Entry> entries, List<Animal> animals, List<FieldCell> range) {
+        this(world, entries, animals, range, List.of());
+    }
+
     /** A journal of blocks only. */
     public FieldJournal(String world, List<Entry> entries) {
         this(world, entries, List.of(), List.of());
@@ -76,6 +99,7 @@ public record FieldJournal(String world, List<Entry> entries, List<Animal> anima
         entries = List.copyOf(entries);
         animals = List.copyOf(animals);
         range = List.copyOf(range);
+        furniture = List.copyOf(furniture);
     }
 
     /** @return how many blocks the planting changes */
@@ -128,6 +152,15 @@ public record FieldJournal(String world, List<Entry> entries, List<Animal> anima
             for (FieldCell cell : range) {
                 writeCell(out, cell);
             }
+            out.writeInt(furniture.size());
+            for (Furniture item : furniture) {
+                out.writeDouble(item.x());
+                out.writeDouble(item.y());
+                out.writeDouble(item.z());
+                out.writeFloat(item.yaw());
+                out.writeUTF(item.id());
+                out.writeUTF(item.variant());
+            }
         } catch (IOException e) {
             throw new IllegalStateException("Writing to memory can't fail", e);
         }
@@ -177,7 +210,15 @@ public record FieldJournal(String world, List<Entry> entries, List<Animal> anima
                     range.add(readCell(in));
                 }
             }
-            return new FieldJournal(world, entries, animals, range);
+            List<Furniture> furniture = new ArrayList<>();
+            if (format >= 3) {
+                int items = in.readInt();
+                for (int i = 0; i < items; i++) {
+                    furniture.add(new Furniture(in.readDouble(), in.readDouble(), in.readDouble(), in.readFloat(),
+                            in.readUTF(), in.readUTF()));
+                }
+            }
+            return new FieldJournal(world, entries, animals, range, furniture);
         } catch (IOException | IndexOutOfBoundsException | NegativeArraySizeException e) {
             throw new IllegalArgumentException("the journal can't be read (" + e.getMessage() + ")", e);
         }
