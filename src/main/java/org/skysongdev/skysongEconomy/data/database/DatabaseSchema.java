@@ -153,6 +153,14 @@ public final class DatabaseSchema {
                     + "profile VARCHAR(64) NOT NULL, "
                     + "items MEDIUMBLOB NOT NULL, "
                     + "FOREIGN KEY (node_id) REFERENCES nodes(id) ON DELETE CASCADE) ENGINE=InnoDB",
+            // The field of each farm node: a WorldGuard region and the floor blocks, as the texts
+            // field files write blocks in, one per line.
+            "CREATE TABLE IF NOT EXISTS node_fields ("
+                    + "node_id VARCHAR(64) PRIMARY KEY NOT NULL, "
+                    + "world VARCHAR(255) NOT NULL, "
+                    + "region VARCHAR(255) NOT NULL, "
+                    + "base_blocks TEXT NOT NULL, "
+                    + "FOREIGN KEY (node_id) REFERENCES nodes(id) ON DELETE CASCADE) ENGINE=InnoDB",
             // Primers waiting to go back to a planter who was offline.
             "CREATE TABLE IF NOT EXISTS node_primer_returns ("
                     + "id CHAR(36) PRIMARY KEY NOT NULL, "

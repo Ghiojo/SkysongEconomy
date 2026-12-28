@@ -68,8 +68,8 @@ import java.util.logging.Logger;
 /**
  * Builds the nodes system and connects it to the server: settings, the node files (loot groups,
  * random tables, farm resources and farm types), storage, block protection, nameplates, the
- * random and farm node menus, calendar modifiers, giving primers back, the node item tags and the {@code /skyeco node}
- * commands. Nodes need businesses, so the
+ * random and farm node menus, calendar modifiers, giving primers back, the node item tags, farm
+ * node fields (see {@link FieldFeature}) and the {@code /skyeco node} commands. Nodes need businesses, so the
  * system stays off when businesses are off or {@code nodes/settings.yml} can't be read.
  */
 public final class NodeFeature implements AutoCloseable {
@@ -192,9 +192,12 @@ public final class NodeFeature implements AutoCloseable {
             nodes.refresh();
             return reloaded;
         };
-        List<SubCommand> commands = List.of(new NodeCommand(nodes, system.businesses(), messenger, odds,
-                new ModifierSources(modifiers, calendar, node -> modifiersOnNode(node, harvester, farmHarvester)), reload));
-        return new NodeFeature(Optional.of(nodes), commands, resources, logger);
+        NodeCommand command = new NodeCommand(nodes, system.businesses(), messenger, odds,
+                new ModifierSources(modifiers, calendar, node -> modifiersOnNode(node, harvester, farmHarvester)), reload);
+        // Farm node fields, when WorldGuard is installed: /skyeco node field.
+        FieldFeature.start(new FieldFeature.Inputs(plugin, configFiles, connections, writer, nodes, system.businesses(),
+                messenger)).ifPresent(command::register);
+        return new NodeFeature(Optional.of(nodes), List.of(command), resources, logger);
     }
 
     /** @return the names of the calendar modifiers on the node today, for its nameplate */
