@@ -176,6 +176,21 @@ class FieldRendererTest {
     }
 
     @Test
+    void aPlacedBlockThatChangedItsStateIsStillTakenAway() {
+        populate(plan("farmland", wheat(0), wheat(1)));
+        // Something the guard does not see changed their states: a custom crop grew, the soil dried.
+        world.fill(1, 65, 0, 1, 65, 0, "wheat[age=3]");
+        world.fill(0, 64, 0, 0, 64, 0, "farmland[moisture=0]");
+
+        assertTrue(renderer.isFieldBlock(DrawnWorld.WORLD, 1, 65, 0));
+        FieldRenderer.Result result = renderer.clear("north");
+
+        assertEquals(0, result.leftAlone());
+        assertEquals("air", world.at(1, 65, 0));
+        assertEquals("dirt", world.at(0, 64, 0));
+    }
+
+    @Test
     void aBlockAlreadyBackIsNotCountedAsSomeoneElses() {
         populate(plan(null, wheat(0), wheat(1)));
         world.fill(1, 65, 0, 1, 65, 0, "air");

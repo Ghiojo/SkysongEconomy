@@ -172,7 +172,7 @@ public final class FieldRenderer {
     public FieldWorld underneath() {
         return (world, x, y, z) -> {
             BlockText now = canvas.blockAt(world, x, y, z);
-            return index.entryAt(world, x, y, z).filter(entry -> now.equals(entry.after()))
+            return index.entryAt(world, x, y, z).filter(entry -> now.sameBlock(entry.after()))
                     .map(FieldJournal.Entry::before).orElse(now);
         };
     }
@@ -344,7 +344,8 @@ public final class FieldRenderer {
             BlockText from = work.filling ? entry.before() : entry.after();
             BlockText to = work.filling ? entry.after() : entry.before();
             BlockText now = canvas.blockAt(world, entry.x(), entry.y(), entry.z());
-            if (now.equals(from)) {
+            // The same block in another state is still the one expected: a crop that grew, soil that dried.
+            if (now.sameBlock(from) && !now.equals(to)) {
                 canvas.set(world, entry.x(), entry.y(), entry.z(), to);
                 work.changed++;
             } else if (!now.equals(to)) {

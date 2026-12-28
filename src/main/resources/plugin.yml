@@ -18,6 +18,7 @@ softdepend:
   - SkysongCrafting
   - WorldGuard
   - WorldEdit
+  - CraftEngine
 
 commands:
   skyeco:

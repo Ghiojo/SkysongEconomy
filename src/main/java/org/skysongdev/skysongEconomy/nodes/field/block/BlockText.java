@@ -117,11 +117,23 @@ public record BlockText(String source, String id, Map<String, String> states) {
     /** @return the text again, in one spelling: {@code wheat[age=7]}, {@code ce:default:palm_log[axis=y]} */
     @Override
     public String toString() {
-        String name = isVanilla() ? id : source + ":" + id;
+        return isVanilla() ? inSource() : source + ":" + inSource();
+    }
+
+    /**
+     * @return the block as its own source writes it, without the source in front:
+     *         {@code default:palm_log[axis=y]} for {@code ce:default:palm_log[axis=y]}
+     */
+    public String inSource() {
         if (states.isEmpty()) {
-            return name;
+            return id;
         }
-        return name + states.entrySet().stream().map(state -> state.getKey() + "=" + state.getValue())
+        return id + states.entrySet().stream().map(state -> state.getKey() + "=" + state.getValue())
                 .collect(Collectors.joining(",", "[", "]"));
+    }
+
+    /** @return whether that is the same block, whatever its states: grown wheat is still wheat */
+    public boolean sameBlock(BlockText other) {
+        return source.equals(other.source) && id.equals(other.id);
     }
 }

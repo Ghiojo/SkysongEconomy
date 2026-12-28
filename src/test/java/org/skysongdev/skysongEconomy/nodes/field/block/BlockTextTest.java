@@ -67,4 +67,19 @@ class BlockTextTest {
     private static String error(String text) {
         return assertThrows(IllegalArgumentException.class, () -> BlockText.parse(text)).getMessage();
     }
+
+    @Test
+    void aCustomBlockIsWrittenForItsOwnPluginWithoutThePrefix() {
+        assertEquals("default:palm_log[axis=y]", BlockText.parse("ce:default:palm_log[axis=y]").inSource());
+        assertEquals("default:rich_soil", BlockText.parse("ce:default:rich_soil").inSource());
+        assertEquals("wheat[age=7]", BlockText.parse("minecraft:wheat[age=7]").inSource());
+    }
+
+    @Test
+    void theSameBlockInAnotherStateIsStillTheSameBlock() {
+        assertTrue(BlockText.parse("wheat[age=7]").sameBlock(BlockText.parse("wheat[age=2]")));
+        assertTrue(BlockText.parse("ce:default:corn[age=3]").sameBlock(BlockText.parse("ce:default:corn")));
+        assertFalse(BlockText.parse("wheat").sameBlock(BlockText.parse("carrots")));
+        assertFalse(BlockText.parse("ce:default:corn").sameBlock(BlockText.parse("ce:other:corn")));
+    }
 }
