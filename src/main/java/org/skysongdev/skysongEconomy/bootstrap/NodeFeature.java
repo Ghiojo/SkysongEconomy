@@ -187,7 +187,7 @@ public final class NodeFeature implements AutoCloseable {
                 trade.priceSettings(), wallet);
         // Farm node fields, when WorldGuard is installed: what is planted shows in the node's field.
         Optional<FieldFeature.Running> fields = FieldFeature.start(new FieldFeature.Inputs(plugin, configFiles,
-                connections, writer, nodes, system.businesses(), messenger, plots, tables));
+                connections, writer, nodes, system.businesses(), messenger, plots, tables, calendar));
         Supplier<NodeFiles.Loaded> reload = () -> {
             NodeFiles.Loaded reloaded = files.load();
             logLoaded(logger, reloaded);

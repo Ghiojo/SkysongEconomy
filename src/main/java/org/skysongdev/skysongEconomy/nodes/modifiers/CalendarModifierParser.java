@@ -43,7 +43,7 @@ public final class CalendarModifierParser {
     /** The effect that stops harvests instead of changing them. */
     public static final String DORMANT = "dormant";
 
-    private final CalendarNames calendar;
+    private final CalendarWindowParser windows;
     private final KnownSources known;
     private final Consumer<String> warnings;
 
@@ -53,7 +53,7 @@ public final class CalendarModifierParser {
      * @param warnings told about names in {@code applies-to} that didn't load
      */
     public CalendarModifierParser(CalendarNames calendar, KnownSources known, Consumer<String> warnings) {
-        this.calendar = Objects.requireNonNull(calendar, "calendar");
+        this.windows = new CalendarWindowParser(calendar);
         this.known = Objects.requireNonNull(known, "known");
         this.warnings = Objects.requireNonNull(warnings, "warnings");
     }
@@ -81,7 +81,7 @@ public final class CalendarModifierParser {
      * @throws ConfigException when anything in the file is missing or wrong
      */
     public CalendarModifier parse(String id, ConfigSection root) {
-        CalendarWindow window = window(root.section("when"));
+        CalendarWindow window = windows.parse(root.section("when"));
         NodeTarget target = target(id, root.section("applies-to"));
         String effectText = root.requireString("effect").strip();
         boolean dormant = effectText.equalsIgnoreCase(DORMANT);
@@ -94,44 +94,6 @@ public final class CalendarModifierParser {
             }
         }
         return new CalendarModifier(id, root.string("name", id), window, target, effect, dormant);
-    }
-
-    private CalendarWindow window(ConfigSection when) {
-        Set<String> seasons = new LinkedHashSet<>();
-        for (String written : when.strings("seasons")) {
-            seasons.add(calendar.season(written).orElseThrow(() -> when.error("seasons",
-                    "has no season '" + written.strip() + "'; the seasons are " + calendar.seasonList())).id());
-        }
-        List<CalendarWindow.DateRange> dates = new ArrayList<>();
-        for (ConfigSection range : when.sections("dates")) {
-            dates.add(range(range));
-        }
-        boolean festival = when.bool("festival", false);
-        if (seasons.isEmpty() && dates.isEmpty() && !festival) {
-            throw when.error("seasons", "dates or festival must say when the modifier is on");
-        }
-        return new CalendarWindow(seasons, dates, festival);
-    }
-
-    private CalendarWindow.DateRange range(ConfigSection range) {
-        if (range.contains("day")) {
-            int day = dayOfYear(range, "day");
-            return new CalendarWindow.DateRange(day, day);
-        }
-        if (!range.contains("from") || !range.contains("to")) {
-            throw range.error("from", "and to are both needed, like {from: \"Rana 10\", to: \"Litoria 45\"},"
-                    + " or day for one day, like {day: \"Celestine 1\"}");
-        }
-        return new CalendarWindow.DateRange(dayOfYear(range, "from"), dayOfYear(range, "to"));
-    }
-
-    private int dayOfYear(ConfigSection range, String key) {
-        try {
-            CalendarNames.MonthDay day = calendar.monthDay(range.requireString(key));
-            return calendar.dayOfYear(day.month(), day.day());
-        } catch (IllegalArgumentException e) {
-            throw range.error(key, e.getMessage());
-        }
     }
 
     private NodeTarget target(String id, ConfigSection appliesTo) {

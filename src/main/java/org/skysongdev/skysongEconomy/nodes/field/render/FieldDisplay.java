@@ -11,6 +11,10 @@ import org.skysongdev.skysongEconomy.nodes.field.look.FieldLook;
 import org.skysongdev.skysongEconomy.nodes.field.plan.FieldPlan;
 import org.skysongdev.skysongEconomy.nodes.field.plan.FieldPlanner;
 
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.function.BiFunction;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.TreeSet;
@@ -28,7 +32,7 @@ import java.util.function.Supplier;
  * What should be drawn: the look of the planted resource, when the node has a field, something
  * is planted, the resource names a look and that look is loaded. A field that already shows the
  * planted resource is left as it is, also after its look file changed; {@link #redraw} draws it
- * anew.
+ * anew. The one thing that changes a drawing by itself is the season: see {@link #seasonChanged}.
  * <p>
  * Fields fill and empty at the pace of {@code nodes/fields/settings.yml}'s {@code animation}, as a
  * ripple from the node's block or a sweep. When something new must be drawn while the old drawing
@@ -43,6 +47,8 @@ public final class FieldDisplay implements FieldRenderer.Listener {
     private final Sources sources;
     private final LongSupplier seeds;
     private final Consumer<String> log;
+    /** The nodes whose fields must change with the season once they can: nobody was near, or they were still filling. */
+    private final Set<String> waiting = new TreeSet<>();
 
     /**
      * What the display asks the farm system and the look files.
@@ -52,11 +58,21 @@ public final class FieldDisplay implements FieldRenderer.Listener {
      * @param look            a loaded look, by its id; empty when there is no such look file
      * @param nodeBlock       where a node's block is, by node id, which a ripple starts from; empty
      *                        when the node has no block
+     * @param season          the look a node's field shows today, by node id and the look its
+     *                        resource names: that look, or one of its seasonal looks
+     * @param near            whether a drawn field is in loaded chunks, so players may be looking at it
      */
     public record Sources(Function<String, Optional<String>> plantedResource,
                           Function<String, Optional<String>> lookOf,
                           Function<String, Optional<FieldLook>> look,
-                          Function<String, Optional<BlockPosition>> nodeBlock) {
+                          Function<String, Optional<BlockPosition>> nodeBlock,
+                          BiFunction<String, FieldLook, FieldLook> season,
+                          Predicate<PlantedField> near) {
+        /** Sources without seasons: a look is the same all year. */
+        public Sources(Function<String, Optional<String>> plantedResource, Function<String, Optional<String>> lookOf,
+                       Function<String, Optional<FieldLook>> look, Function<String, Optional<BlockPosition>> nodeBlock) {
+            this(plantedResource, lookOf, look, nodeBlock, (nodeId, named) -> named, drawn -> true);
+        }
     }
 
     /**
@@ -128,6 +144,48 @@ public final class FieldDisplay implements FieldRenderer.Listener {
         nodeIds.forEach(this::sync);
     }
 
+    /**
+     * Checks every drawn field against today's season, for a new IC day, a calendar reload or
+     * look files read again. A field whose look for today is another than the one drawn is drawn
+     * anew with the same seed, so a seasonal look with the same shapes puts every piece where it
+     * was. A field nobody is near waits for {@link #redrawWaiting} instead, so a new season does
+     * not load the whole map.
+     */
+    public void seasonChanged() {
+        renderer.all().forEach(drawn -> followSeason(drawn.nodeId()));
+    }
+
+    /** Draws the waiting fields that someone is near now. Call it every few seconds. */
+    public void redrawWaiting() {
+        List.copyOf(waiting).forEach(this::followSeason);
+    }
+
+    /** @return how many fields wait for someone to come near before they change with the season */
+    public int waiting() {
+        return waiting.size();
+    }
+
+    private void followSeason(String nodeId) {
+        waiting.remove(nodeId);
+        Optional<PlantedField> drawn = renderer.find(nodeId);
+        if (drawn.isEmpty() || drawn.get().state() == PlantedField.State.CLEARING) {
+            return;
+        }
+        Optional<Wanted> wanted = wanted(nodeId);
+        if (wanted.isEmpty() || !wanted.get().resourceId().equals(drawn.get().resourceId())
+                || wanted.get().look().id().equals(drawn.get().lookId())) {
+            return;
+        }
+        if (drawn.get().state() != PlantedField.State.PLANTED || !sources.near().test(drawn.get())) {
+            waiting.add(nodeId);
+            return;
+        }
+        renderer.clear(nodeId);
+        FieldSettings.Animation animation = settings.get().animation();
+        draw(wanted.get(), drawn.get().seed(), new Pace(animation.seasonChange(), animation.piecesPerTick(),
+                pace(drawn.get().journal().world(), nodeId).origin()));
+    }
+
     private Optional<Wanted> wanted(String nodeId) {
         Optional<Field> field = fields.find(nodeId);
         Optional<String> resource = sources.plantedResource().apply(nodeId);
@@ -144,20 +202,23 @@ public final class FieldDisplay implements FieldRenderer.Listener {
                     + " names the look '" + lookId.get() + "', which is not in nodes/fields/looks");
             return Optional.empty();
         }
-        return Optional.of(new Wanted(field.get(), resource.get(), look.get()));
+        return Optional.of(new Wanted(field.get(), resource.get(), sources.season().apply(nodeId, look.get())));
     }
 
     private void draw(Wanted wanted) {
+        draw(wanted, seeds.getAsLong(), pace(wanted.field().world(), wanted.field().nodeId()));
+    }
+
+    private void draw(Wanted wanted, long seed, Pace pace) {
         Field field = wanted.field();
         FieldSettings now = settings.get();
         FieldRenderer.Result result;
         try {
             FieldGrid grid = fields.scan(field);
-            long seed = seeds.getAsLong();
             FieldPlan plan = new FieldPlanner(now.maxHeight(), now.maxAnimals())
                     .plan(grid, wanted.look(), fields.survey(field), seed);
             result = renderer.populate(field.nodeId(), wanted.resourceId(), wanted.look().id(), seed, field.world(),
-                    plan, pace(field.world(), field.nodeId()));
+                    plan, pace);
         } catch (FieldException unusable) {
             log.accept("The field of node " + field.nodeId() + " can't be drawn (" + unusable.messageKey() + " "
                     + unusable.placeholders() + ")");

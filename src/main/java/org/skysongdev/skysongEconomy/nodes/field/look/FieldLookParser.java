@@ -1,5 +1,8 @@
 package org.skysongdev.skysongEconomy.nodes.field.look;
 
+import java.util.Optional;
+import org.skysongdev.skysongEconomy.nodes.modifiers.CalendarWindowParser;
+import org.skysongdev.skysongEconomy.calendar.CalendarNames;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.ConfigSection;
 import org.skysongdev.skysongEconomy.config.FileRegistry;
@@ -41,6 +44,10 @@ import java.util.function.Predicate;
  *     movement: wander                 # wander | still; default wander
  *     baby-chance: 20                  # percent; default 0
  *     silent: false
+ *
+ * seasonal:                            # optional; the first entry that is on today is shown instead
+ *   - when: {seasons: ["Vinse'er"]}    # written like a calendar modifier's when:
+ *     look: wheat-winter               # another look file, shown whole
  * }</pre>
  * A piece is exactly one of {@code schematic}, {@code block} or {@code furniture}.
  */
@@ -52,6 +59,8 @@ public final class FieldLookParser {
     private final FileRegistry<PieceShape> schematics;
     private final BlockChecker blocks;
     private final Predicate<String> entityExists;
+    private final Optional<CalendarWindowParser> windows;
+    private boolean leftSeasonalUnread;
 
     /**
      * @param schematics   the schematic files that loaded
@@ -59,9 +68,27 @@ public final class FieldLookParser {
      * @param entityExists whether an entity type of that lower-case name can be spawned
      */
     public FieldLookParser(FileRegistry<PieceShape> schematics, BlockChecker blocks, Predicate<String> entityExists) {
+        this(schematics, blocks, entityExists, Optional.empty());
+    }
+
+    /**
+     * @param schematics   the schematic files that loaded
+     * @param blocks       whether the server has a block
+     * @param entityExists whether an entity type of that lower-case name can be spawned
+     * @param calendar     the installed SkysongCalendar's seasons and months; empty without one,
+     *                     and {@code seasonal:} is then left unread
+     */
+    public FieldLookParser(FileRegistry<PieceShape> schematics, BlockChecker blocks, Predicate<String> entityExists,
+                           Optional<CalendarNames> calendar) {
         this.schematics = schematics;
         this.blocks = blocks;
         this.entityExists = entityExists;
+        this.windows = calendar.map(CalendarWindowParser::new);
+    }
+
+    /** @return whether a file had {@code seasonal:} entries that were left unread for want of a calendar */
+    public boolean leftSeasonalUnread() {
+        return leftSeasonalUnread;
     }
 
     /**
@@ -85,7 +112,24 @@ public final class FieldLookParser {
         for (ConfigSection entry : root.sections("animals")) {
             animals.add(animal(entry));
         }
-        return new FieldLook(id, ground, features, fill(root.section("fill")), animals);
+        return new FieldLook(id, ground, features, fill(root.section("fill")), animals, seasonal(id, root));
+    }
+
+    private List<FieldLook.Seasonal> seasonal(String id, ConfigSection root) {
+        List<ConfigSection> entries = root.sections("seasonal");
+        if (windows.isEmpty()) {
+            leftSeasonalUnread |= !entries.isEmpty();
+            return List.of();
+        }
+        List<FieldLook.Seasonal> seasonal = new ArrayList<>();
+        for (ConfigSection entry : entries) {
+            String other = entry.requireString("look").strip();
+            if (other.equals(id)) {
+                throw entry.error("look", "names the look itself; leave the entry out to show it");
+            }
+            seasonal.add(new FieldLook.Seasonal(windows.get().parse(entry.section("when")), other));
+        }
+        return seasonal;
     }
 
     private Fill fill(ConfigSection section) {

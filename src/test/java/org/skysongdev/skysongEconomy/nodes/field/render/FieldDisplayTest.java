@@ -48,6 +48,10 @@ class FieldDisplayTest {
     /** Everything at once, so most tests see the result right after the call. */
     private FieldSettings settings = withAnimation(FieldSettings.Style.INSTANT, 1);
     private BlockPosition nodeBlock;
+    /** The look the season asks for instead of the named one; {@code null} outside any season. */
+    private String seasonalLook;
+    /** Whether players are near the field. */
+    private boolean near = true;
 
     private FieldRenderer renderer;
     private FieldService fields;
@@ -85,7 +89,9 @@ class FieldDisplayTest {
                 new FieldDisplay.Sources(node -> Optional.ofNullable(planted.get(node)),
                         resource -> Optional.ofNullable(lookOfResource.get(resource)),
                         id -> Optional.ofNullable(looks.get(id)),
-                        node -> Optional.ofNullable(nodeBlock)),
+                        node -> Optional.ofNullable(nodeBlock),
+                        (node, named) -> seasonalLook == null ? named : looks.get(seasonalLook),
+                        drawn -> near),
                 () -> nextSeed++, log::add);
         fields.addListener(display::redraw);
         looks.putIfAbsent("wheat_field", look("wheat_field", "farmland", "wheat[age=7]"));
@@ -462,5 +468,91 @@ class FieldDisplayTest {
         startServer();
         display.start();
         assertEquals(four("carrots[age=7]"), crops());
+    }
+
+    @Test
+    void aNewSeasonRedrawsTheFieldWithItsSeasonalLookAndTheSameSeed() {
+        looks.put("wheat_winter", look("wheat_winter", "coarse_dirt", "dead_bush"));
+        declareField();
+        plant("wheat");
+        long seed = renderer.find("north").orElseThrow().seed();
+
+        seasonalLook = "wheat_winter";
+        display.seasonChanged();
+
+        assertEquals(List.of("dead_bush", "dead_bush", "dead_bush", "dead_bush"), crops());
+        assertEquals("coarse_dirt", world.at(0, 64, 0));
+        PlantedField drawn = renderer.find("north").orElseThrow();
+        assertEquals("wheat_winter", drawn.lookId());
+        assertEquals("wheat", drawn.resourceId());
+        assertEquals(seed, drawn.seed());
+
+        // And back when the season ends.
+        seasonalLook = null;
+        display.seasonChanged();
+        assertEquals("wheat_field", renderer.find("north").orElseThrow().lookId());
+        assertEquals("wheat[age=7]", world.at(0, 65, 0));
+    }
+
+    @Test
+    void aDayThatBringsNoOtherLookLeavesTheFieldUntouched() {
+        declareField();
+        plant("wheat");
+        int sets = world.sets();
+
+        display.seasonChanged();
+
+        assertEquals(sets, world.sets());
+    }
+
+    @Test
+    void aFieldNobodyIsNearChangesWhenSomeoneComesNear() {
+        looks.put("wheat_winter", look("wheat_winter", "coarse_dirt", "dead_bush"));
+        declareField();
+        plant("wheat");
+        near = false;
+        seasonalLook = "wheat_winter";
+
+        display.seasonChanged();
+        display.redrawWaiting();
+
+        assertEquals("wheat[age=7]", world.at(0, 65, 0));
+        assertEquals(1, display.waiting());
+
+        near = true;
+        display.redrawWaiting();
+
+        assertEquals("dead_bush", world.at(0, 65, 0));
+        assertEquals(0, display.waiting());
+    }
+
+    @Test
+    void aWaitingFieldWhoseSeasonPassedBeforeAnyoneCameIsLeftAsItIs() {
+        looks.put("wheat_winter", look("wheat_winter", "coarse_dirt", "dead_bush"));
+        declareField();
+        plant("wheat");
+        near = false;
+        seasonalLook = "wheat_winter";
+        display.seasonChanged();
+        int sets = world.sets();
+
+        seasonalLook = null;
+        near = true;
+        display.redrawWaiting();
+
+        assertEquals(sets, world.sets());
+        assertEquals(0, display.waiting());
+    }
+
+    @Test
+    void plantingInASeasonDrawsTheSeasonalLookAtOnce() {
+        looks.put("wheat_winter", look("wheat_winter", "coarse_dirt", "dead_bush"));
+        declareField();
+        seasonalLook = "wheat_winter";
+
+        plant("wheat");
+
+        assertEquals("dead_bush", world.at(0, 65, 0));
+        assertEquals("wheat_winter", renderer.find("north").orElseThrow().lookId());
     }
 }

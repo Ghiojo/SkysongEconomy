@@ -62,6 +62,9 @@ import org.skysongdev.skysongEconomy.nodes.field.server.CustomContent;
 import org.skysongdev.skysongEconomy.nodes.field.render.FieldFurnishing;
 import org.skysongdev.skysongEconomy.integration.craftengine.CraftEngineFields;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.skysongdev.skysongEconomy.calendar.CalendarClock;
+import org.skysongdev.skysongEconomy.nodes.field.look.SeasonalLooks;
+import org.bukkit.World;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
@@ -88,6 +91,8 @@ public final class FieldFeature {
     public static final String CRAFT_ENGINE = "CraftEngine";
     /** How often animals whose chunk has loaded are looked for: once a second. */
     private static final long SWEEP_TICKS = 20L;
+    /** How often fields that wait to change with the season are checked for someone near: every 5 seconds. */
+    private static final long SEASON_TICKS = 100L;
 
     private FieldFeature() {
     }
@@ -100,10 +105,11 @@ public final class FieldFeature {
      * @param writer      runs saves off the server thread
      * @param plots       what is planted in each farm node
      * @param tables      the farm resources, which name their looks
+     * @param calendar    the IC calendar, which seasonal looks follow; {@link CalendarClock#NONE} without one
      */
     public record Inputs(JavaPlugin plugin, YamlFiles configFiles, ConnectionProvider connections,
                          BackgroundWriter writer, NodeService nodes, BusinessService businesses, Messenger messenger,
-                         FarmPlots plots, NodeTables tables) {
+                         FarmPlots plots, NodeTables tables, CalendarClock calendar) {
     }
 
     /**
@@ -151,7 +157,7 @@ public final class FieldFeature {
         }
 
         FieldFiles files = new FieldFiles(plugin.getDataFolder().toPath(), blocks, FieldFeature::entityExists,
-                logger::warning);
+                logger::warning, inputs.calendar()::names);
         AtomicReference<FieldFiles.Loaded> loaded = new AtomicReference<>(files.load());
         logLoaded(logger, loaded.get(), inputs.tables());
 
@@ -168,7 +174,13 @@ public final class FieldFeature {
                         nodeId -> inputs.nodes().find(nodeId).flatMap(inputs.plots()::planting).map(Planting::resourceId),
                         resourceId -> inputs.tables().farmResources().find(resourceId).flatMap(FarmResource::field),
                         lookId -> loaded.get().looks().find(lookId),
-                        nodeId -> inputs.nodes().find(nodeId).flatMap(Node::position)),
+                        nodeId -> inputs.nodes().find(nodeId).flatMap(Node::position),
+                        // A node with calendar modifiers switched off is a greenhouse: no seasons there.
+                        (nodeId, look) -> inputs.nodes().find(nodeId).filter(Node::modifiersEnabled)
+                                .map(node -> SeasonalLooks.showing(look, inputs.calendar().today(),
+                                        inputs.calendar().names(), id -> loaded.get().looks().find(id)))
+                                .orElse(look),
+                        drawn -> isNear(plugin, drawn)),
                 new SecureRandom()::nextLong, logger::warning);
         try {
             logger.info("Loaded " + fields.loadAll() + " farm node field(s), " + renderer.loadAll() + " of them drawn");
@@ -198,12 +210,22 @@ public final class FieldFeature {
         Runnable startDrawing = () -> {
             if (sources.allReady() && started.compareAndSet(false, true)) {
                 display.start();
+                // The season may have changed while the server was off.
+                display.seasonChanged();
             }
         };
         startDrawing.run();
         // Fields fill and empty a few pieces per tick.
         plugin.getServer().getScheduler().runTaskTimer(plugin, renderer::tick, 1L, 1L);
         startAnimals(plugin, renderer, herds, settings.get().animals());
+        // A new IC day, or a calendar reload, can bring another seasonal look. Fields nobody is
+        // near change when someone comes near.
+        inputs.calendar().whenDayChanges(() -> {
+            if (started.get()) {
+                display.seasonChanged();
+            }
+        });
+        plugin.getServer().getScheduler().runTaskTimer(plugin, display::redrawWaiting, SEASON_TICKS, SEASON_TICKS);
 
         Runnable reloadFiles = () -> {
             loaded.set(files.load());
@@ -211,6 +233,7 @@ public final class FieldFeature {
             // A planted field whose look only now exists is drawn; fields already drawn stay.
             if (started.get()) {
                 display.syncAll();
+                display.seasonChanged();
             }
         };
         Runnable reload = () -> {
@@ -305,6 +328,16 @@ public final class FieldFeature {
         plugin.getServer().getOnlinePlayers().stream()
                 .filter(player -> player.hasPermission(FieldGuard.STAFF_PERMISSION))
                 .forEach(player -> messenger.send(player, message));
+    }
+
+    /** @return whether a chunk that holds a block of the drawing is loaded; a drawing without blocks counts as near */
+    private static boolean isNear(JavaPlugin plugin, PlantedField drawn) {
+        World world = plugin.getServer().getWorld(drawn.journal().world());
+        if (world == null) {
+            return false;
+        }
+        return drawn.journal().entries().isEmpty() || drawn.journal().entries().stream()
+                .anyMatch(entry -> world.isChunkLoaded(entry.x() >> 4, entry.z() >> 4));
     }
 
     /** Says what loaded, and warns about each farm resource whose look is missing. */
