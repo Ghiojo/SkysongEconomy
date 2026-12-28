@@ -30,6 +30,7 @@ If you are new to the code, read these in order:
 | [NPC upkeep](14-npc-upkeep.md) | Items NPCs eat every cycle, the Upkeep chest, Unmaintained (name line, sheet line, menu, item trait), the crafting repair, `/skyeco upkeep` |
 | [Economy journal](17-economy-journal.md) | The record of every movement of money and goods: record kinds, where the money goes, IC weeks, `journal.yml`, `EconomyRecordedEvent` |
 | [Wiki prices](18-wiki-prices.md) | Publishing every base value as JSON files to GitHub for the wiki: the files, when and how it publishes, `wiki-prices.yml`, the token, `/skyeco wiki publish` |
+| [Farm fields](19-farm-fields.md) | A WorldGuard region that shows what is planted in a farm node: looks, schematics, animals, CraftEngine blocks and furniture, seasonal looks, `/skyeco node field` and `schematic` |
 
 ## Reference
 

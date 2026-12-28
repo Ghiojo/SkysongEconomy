@@ -7,9 +7,11 @@ import org.skysongdev.skysongEconomy.nodes.NodeService;
 import org.skysongdev.skysongEconomy.nodes.field.FieldRegions;
 import org.skysongdev.skysongEconomy.nodes.field.FieldService;
 import org.skysongdev.skysongEconomy.nodes.field.FieldSettings;
+import org.skysongdev.skysongEconomy.nodes.field.render.FieldDisplay;
 import org.skysongdev.skysongEconomy.nodes.field.render.PlantedField;
 import org.skysongdev.skysongEconomy.nodes.field.server.FieldOutline;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -29,15 +31,20 @@ public final class FieldCommand extends CommandGroup {
      * @param outline  shows a field's cells to a player
      * @param drawn    what is drawn in a node's field, by node id
      * @param animals  how many animals of a node's field are in the world right now, by node id
+     * @param display  draws fields, for previews and refreshes
+     * @param previewable the ids of the farm resources that name a look, for tab completion
      */
     public FieldCommand(NodeService nodes, BusinessService businesses, Messenger messenger, FieldService fields,
                         FieldRegions regions, Supplier<FieldSettings> settings, FieldOutline outline,
-                        Function<String, Optional<PlantedField>> drawn, ToIntFunction<String> animals) {
+                        Function<String, Optional<PlantedField>> drawn, ToIntFunction<String> animals,
+                        FieldDisplay display, Supplier<Collection<String>> previewable) {
         super(NAME, null, messenger);
         NodeCommandSupport support = new NodeCommandSupport(nodes, businesses, messenger);
         register(new SetField(support, fields, regions, settings));
         register(new UnsetField(support, fields));
         register(new FieldInfo(support, fields, drawn, animals));
         register(new ShowField(support, fields, outline));
+        register(new PreviewField(support, fields, display, previewable));
+        register(new RefreshField(support, fields, display));
     }
 }

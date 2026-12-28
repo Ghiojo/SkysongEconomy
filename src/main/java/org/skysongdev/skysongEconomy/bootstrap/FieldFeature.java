@@ -250,7 +250,9 @@ public final class FieldFeature {
             startDrawing.run();
         });
         SubCommand fieldCommand = new FieldCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), fields,
-                regions.get(), settings::get, new FieldOutline(plugin), renderer::find, herds::present);
+                regions.get(), settings::get, new FieldOutline(plugin), renderer::find, herds::present, display,
+                () -> inputs.tables().farmResources().all().stream().filter(resource -> resource.field().isPresent())
+                        .map(FarmResource::id).toList());
         SchematicTools tools = new SchematicTools(new SchematicFolder(plugin.getDataFolder().toPath()),
                 new SchematicCapture(canvas, block -> settings.get().isEmpty(block), custom.finder()), connectSelections(plugin, logger),
                 () -> loaded.get().schematics(), () -> loaded.get().looks(), reloadFiles, canvas);

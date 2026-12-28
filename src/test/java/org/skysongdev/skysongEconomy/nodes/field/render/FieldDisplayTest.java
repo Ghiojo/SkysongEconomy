@@ -555,4 +555,74 @@ class FieldDisplayTest {
         assertEquals("dead_bush", world.at(0, 65, 0));
         assertEquals("wheat_winter", renderer.find("north").orElseThrow().lookId());
     }
+
+    @Test
+    void aPreviewDrawsAResourcesLookWithoutAnythingPlanted() {
+        declareField();
+
+        PlantedField preview = display.preview("north", "carrot").orElseThrow();
+
+        assertEquals("carrot_field", preview.lookId());
+        assertEquals("carrots[age=7]", world.at(0, 65, 0));
+        assertTrue(planted.isEmpty());
+
+        // Another preview replaces it, and clearing leaves the floor as it was.
+        display.preview("north", "wheat");
+        assertEquals("wheat[age=7]", world.at(0, 65, 0));
+        display.clearPreview("north");
+        assertEquals(List.of("air", "air", "air", "air"), crops());
+        assertEquals("dirt", world.at(0, 64, 0));
+    }
+
+    @Test
+    void aPreviewIsRefusedWhileSomethingIsPlantedOrWithoutALook() {
+        declareField();
+        assertEquals("node.field.preview-no-look",
+                assertThrows(FieldException.class, () -> display.preview("north", "turnip")).messageKey());
+        plant("wheat");
+
+        assertEquals("node.field.preview-planted",
+                assertThrows(FieldException.class, () -> display.preview("north", "carrot")).messageKey());
+        assertEquals("wheat[age=7]", world.at(0, 65, 0));
+        assertEquals("node.field.none",
+                assertThrows(FieldException.class, () -> display.preview("south", "carrot")).messageKey());
+    }
+
+    @Test
+    void clearingAPreviewNeverTouchesAPlantedField() {
+        declareField();
+        plant("wheat");
+
+        display.clearPreview("north");
+
+        assertEquals("wheat[age=7]", world.at(0, 65, 0));
+    }
+
+    @Test
+    void plantingSomethingElseReplacesThePreviewAndSyncingTakesAPreviewAway() {
+        declareField();
+        display.preview("north", "carrot");
+
+        plant("wheat");
+        assertEquals("wheat[age=7]", world.at(0, 65, 0));
+
+        takeOut();
+        display.preview("north", "carrot");
+        display.syncAll();
+        assertEquals(List.of("air", "air", "air", "air"), crops());
+    }
+
+    @Test
+    void refreshingDrawsAPlantedFieldAgainFromTheFilesAsTheyAreNow() {
+        declareField();
+        plant("wheat");
+        // The look file was edited: wheat is now shown half grown.
+        looks.put("wheat_field", look("wheat_field", "farmland", "wheat[age=3]"));
+        display.syncAll();
+        assertEquals("wheat[age=7]", world.at(0, 65, 0));
+
+        assertEquals(1, display.refreshAll());
+
+        assertEquals("wheat[age=3]", world.at(0, 65, 0));
+    }
 }

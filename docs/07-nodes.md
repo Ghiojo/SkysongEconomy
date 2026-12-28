@@ -160,6 +160,7 @@ primer stays until someone takes it out.
 ```yaml
 name: "<white>Sheep"                       # default the file name
 primer: {item: sheep_token, amount: 2}     # required: what planting takes; amount default 1
+field: sheep_pasture                       # optional: what the node's field shows while it is planted
 tiers:                                     # only the tiers listed exist
   3:
     cost: 3                                # Harvest Tokens per harvest
@@ -168,6 +169,8 @@ tiers:                                     # only the tiers listed exist
 ```
 
 A resource that only lists tier 3 and up can only be harvested by characters at the tier 3 level or more.
+
+`field:` names a look in `nodes/fields/looks`. See [Farm fields](19-farm-fields.md).
 
 ### Farm types: `nodes/farm/types/<id>.yml`
 
