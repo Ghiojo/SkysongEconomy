@@ -48,7 +48,7 @@ import java.util.function.Predicate;
 public final class LootParser {
     private final Predicate<String> itemExists;
 
-    /** @param itemExists whether a material id has an item file */
+    /** @param itemExists whether Skysong_Items has an item saved with that material id */
     public LootParser(Predicate<String> itemExists) {
         this.itemExists = itemExists;
     }
@@ -103,7 +103,7 @@ public final class LootParser {
     private LootEntry.Item item(ConfigSection section) {
         String id = section.requireString("item").strip().toLowerCase(Locale.ROOT);
         if (!itemExists.test(id)) {
-            throw section.error("item", "'" + id + "' has no item file in the items folder");
+            throw section.error("item", "'" + id + "' is not the material id of any item saved in Skysong_Items");
         }
         return new LootEntry.Item(id, IntRange.parse(section, "amount", IntRange.exactly(1)));
     }

@@ -35,7 +35,7 @@ public final class FarmResourceParser {
 
     /**
      * @param loot       reads each tier's output
-     * @param itemExists whether a material id has an item file, for the primer
+     * @param itemExists whether Skysong_Items has an item saved with that material id, for the primer
      */
     public FarmResourceParser(LootParser loot, Predicate<String> itemExists) {
         this.loot = loot;
@@ -73,7 +73,7 @@ public final class FarmResourceParser {
         ConfigSection primer = root.section("primer");
         String item = primer.requireString("item").strip().toLowerCase(Locale.ROOT);
         if (!itemExists.test(item)) {
-            throw primer.error("item", "'" + item + "' has no item file in the items folder");
+            throw primer.error("item", "'" + item + "' is not the material id of any item saved in Skysong_Items");
         }
         int amount = primer.integer("amount", 1);
         if (amount < 1) {

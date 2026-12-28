@@ -6,7 +6,8 @@ import org.skysongdev.skysongitems.api.ItemTemplates;
 import java.nio.file.Path;
 
 /**
- * Builds Skysong items from the {@code <materialId>.yml} template files in one folder, through
+ * Builds Skysong items from the {@code <materialId>.yml} template files in one folder of this
+ * plugin (the bundled coins, and the optional {@code items} fallback folder), through
  * the public SkysongItems API, so it keeps working when the plugin's internal classes change.
  */
 public final class FileSkysongItemFactory implements SkysongItemFactory {

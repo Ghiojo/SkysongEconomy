@@ -5,7 +5,7 @@
 | Plugin | Required? | What SkysongEconomy uses it for | Code that touches it |
 | --- | --- | --- | --- |
 | Gringotts 3.0.1 | Yes (`depend`) | Money: balances, paying, charging, formatting amounts. The Architite coins are registered as its denominations. | `integration/gringotts/GringottsWallet`, `currency/ArchititeCurrency` |
-| Skysong_Items (1.8.0 on the server) | Yes (`depend`) | Building items from template files, reading the `material_id` tag and other item tags, registering the `node_primer` tag. Only the public API in `org.skysongdev.skysongitems.api` is used. | `items/*`, `listeners/NodeItemTags` |
+| Skysong_Items (1.8.0 on the server) | Yes (`depend`) | Building its saved items by material id, reading the `material_id` tag and other item tags, registering the `node_primer` tag. Only the public API in `org.skysongdev.skysongitems.api` is used. | `items/*`, `listeners/NodeItemTags` |
 | SkysongStats | Yes (`depend`) | Characters (profiles), skills and skill levels, XP, proficiency training, downtime. | `integration/skysongstats/SkysongStatsAdapter` (the only class that calls its API) |
 | SkysongNPCs (API 0.23.0 or newer; 0.24.0 for the upkeep sheet line) | Optional (`softdepend`) | Business NPCs, NPC upkeep, and letting NPC access name business groups as `economy:<business>/<group>`. Without it the console says "SkysongNPCs is not installed: business NPCs are off" and everything else works. An older SkysongNPCs is refused with a console error that names the API it has. | `integration/skysongnpcs/SkysongNpcsAdapter` (the only class that calls its API), `integration/skysongnpcs/BusinessGroupProvider` |
 | Citizens 2.0.43 | Optional (`softdepend`) | NPC upkeep only: finding the NPC a player looks at, where an NPC stands, and its body for the Unmaintained line under its name. SkysongNPCs needs it anyway. | `integration/citizens/CitizensNpcs`, `integration/citizens/UpkeepNameLines` |
@@ -52,7 +52,7 @@ plugins/SkysongEconomy/
 │   ├── architite_pinch.yml
 │   ├── architite_pouch.yml
 │   └── architite_pound.yml
-├── items/                          yours    one Skysong item template per material id
+├── items/                          optional fallback item templates, see below
 │   └── <material_id>.yml
 ├── ledgers/                        example  one trade ledger per file
 │   └── smugglers.yml                        only created when the folder doesn't exist
@@ -76,9 +76,15 @@ plugins/SkysongEconomy/
         └── types/<id>.yml          yours    farm types (which resources a farm node takes)
 ```
 
-- **`items/`** is important: imports, exports, loot and primers can only name items that have a template file
-  here (`<material_id>.yml`, in the Skysong_Items template format). The plugin checks this when it reads ledgers
-  and node files, and skips entries that name a missing item, with a console warning. The folder is
+- **Items come from Skysong_Items.** Imports, exports, loot, primers and upkeep name items by **material id**, and
+  the plugin asks Skysong_Items for the item saved (`/si saveitem`) with that `material_id` tag
+  (`items/SavedSkysongItemFactory`). Nothing is copied into this plugin's folder. When several saved items share a
+  material id, the first in alphabetical order is used. Ids in this plugin's files are read in lower case, so
+  material ids must be lower case. The plugin checks each id when it reads ledgers and node files, and skips
+  entries that name an unknown one, with a console warning. This needs a Skysong_Items with API 1.27.0 or newer
+  (git tag 1.5.4 and up); with an older one the console says so at startup and only `items/` is read.
+- **`items/`** is an optional fallback and can stay empty: a `<material_id>.yml` template here (Skysong_Items
+  template format) is used only for a material id that Skysong_Items has no saved item for. The folder is
   `PluginPaths.items()`.
 - The node folders have no bundled examples. Until you create files there, no random table or farm type exists
   and `/skyeco node create` has nothing to use. See [Nodes](07-nodes.md) for each file's format.
@@ -92,7 +98,7 @@ plugins/SkysongEconomy/
 | `nodes/settings.yml` | Restart |
 | Anything in `businesses/`, `economy-and-logistics.yml`, `ledgers/` | Restart |
 | `messages.yml`, `menus.yml`, `prices.yml`, `config.yml` | Restart |
-| `items/` templates | Read when an item is made, so new templates work at once; but ledgers and node files only accept an item if its file existed when they were read, so reload or restart after adding one |
+| Items saved in Skysong_Items (and `items/` templates) | Read when an item is made, so changes to a saved item show at once; but ledgers and node files only accept an item if it existed when they were read, so reload or restart after saving a new one |
 
 ## Database connections
 

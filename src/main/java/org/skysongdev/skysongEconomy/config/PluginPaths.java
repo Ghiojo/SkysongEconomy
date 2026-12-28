@@ -12,7 +12,10 @@ public record PluginPaths(Path dataFolder) {
     /** Folder in the jar and in the data folder that holds the business modules. */
     public static final String MODULES_FOLDER = "modules";
 
-    /** Skysong item files ({@code <materialId>.yml}) that imports deliver and exports buy. */
+    /**
+     * Optional Skysong item files ({@code <materialId>.yml}), used only for material ids that
+     * Skysong_Items itself has no saved item for.
+     */
     public Path items() {
         return dataFolder.resolve("items");
     }

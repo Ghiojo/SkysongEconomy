@@ -60,7 +60,7 @@ public final class LedgerParser {
 
     /**
      * @param deliveryTimes the ids of the server's delivery times
-     * @param itemExists    whether a material id has an item file
+     * @param itemExists    whether Skysong_Items has an item saved with that material id
      * @param warnings      told about each skipped entry
      */
     public LedgerParser(Set<String> deliveryTimes, Predicate<String> itemExists, Consumer<String> warnings) {
@@ -183,7 +183,7 @@ public final class LedgerParser {
     private String materialId(ConfigSection section) {
         String id = section.requireString("item").strip().toLowerCase(Locale.ROOT);
         if (!itemExists.test(id)) {
-            throw section.error("item", "'" + id + "' has no item file in the items folder");
+            throw section.error("item", "'" + id + "' is not the material id of any item saved in Skysong_Items");
         }
         return id;
     }

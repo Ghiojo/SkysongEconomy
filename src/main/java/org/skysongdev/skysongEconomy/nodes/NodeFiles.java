@@ -46,7 +46,7 @@ public final class NodeFiles {
 
     /**
      * @param dataFolder  the plugin's data folder
-     * @param itemExists  whether a material id has an item file
+     * @param itemExists  whether Skysong_Items has an item saved with that material id
      * @param skillExists whether a skill id exists in SkysongStats
      * @param calendar    SkysongCalendar's seasons and months; empty without SkysongCalendar, and
      *                    then no calendar modifier is read
