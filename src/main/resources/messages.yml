@@ -868,6 +868,27 @@ node:
     other-world: "<red>That field is in the world <yellow><world></yellow>. Go there to see it."
     # Shown when a player tries to break, replace, bone meal or bucket a block a planted field placed.
     protected: "<red>This is part of a planted field. It is harvested at the farm's node."
+  # /skyeco node schematic: the pieces field looks place, saved from a WorldEdit selection (nodes/fields/schematics).
+  schematic:
+    saved: "<green>Saved the schematic <yellow><id></yellow>: <white><blocks></white> block(s) in <white><x></white> x <white><y></white> x <white><z></white>, standing on <white><cells></white> floor block(s). Looks can use it now."
+    left-out: "<yellow><count> block(s) were left out: they belong to a plugin fields can't place blocks of."
+    pasted: "<green>Pasted <yellow><id></yellow> (<blocks> block(s)) with its north-west bottom corner where you stand. These are ordinary blocks: remove them by hand."
+    pasted-without-furniture: "<yellow>Its <count> furniture were not pasted."
+    deleted: "<green>Deleted the schematic <yellow><id></yellow>."
+    list-header: "<gold>Field schematics (<count>):"
+    list-entry: "<gray>- <white><id></white> <dark_gray>(<x> x <y> x <z>, <blocks> block(s), used by <looks> look(s))"
+    list-empty: "<gray>There are no field schematics yet. Select one with the WorldEdit wand and run <command> node schematic save <id>."
+    not-found: "<red>There is no schematic <yellow><id></yellow>. See <command> node schematic list."
+    invalid-id: "<red><yellow><id></yellow> isn't a valid schematic id. Use lower-case letters, digits, - and _."
+    no-worldedit: "<red>WorldEdit isn't installed, so there is no selection to save. A schematic can still be written by hand in nodes/fields/schematics."
+    no-selection: "<red>Select the piece first: both corners, with the WorldEdit wand."
+    too-large: "<red>Your selection holds <found> blocks. A schematic may hold <allowed> at most."
+    empty: "<red>Your selection holds nothing to save: only air."
+    exists: "<red>There already is a schematic <yellow><id></yellow>. Add <white>replace</white> to overwrite it."
+    in-use: "<red>The schematic <yellow><id></yellow> is still used by the look(s) <yellow><looks></yellow>. Take it out of them first."
+    no-room: "<red><yellow><id></yellow> needs <x> x <y> x <z> of air from where you stand, towards the south-east. Something is in the way."
+    not-saved: "<red>The schematic <yellow><id></yellow> could not be saved: <reason>"
+    not-deleted: "<red>The schematic <yellow><id></yellow> could not be deleted: <reason>"
   list-header: "<gold>Nodes (<count>):"
   list-entry: "<gray>- <white><node></white> <dark_gray>(<id>, <kind>, tier <tier>, <owner>)"
   odds:

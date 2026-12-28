@@ -75,6 +75,9 @@ dependencies {
     // and WorldEdit, when they are installed. 7.0.17 is the last WorldGuard built for Java 21, which
     // this plugin targets; the region API used here is the same in the newer ones.
     compileOnly 'com.sk89q.worldguard:worldguard-bukkit:7.0.17'
+    // Optional: saving a field schematic from a WorldEdit selection. 7.3.18 is the WorldEdit that
+    // WorldGuard 7.0.17 is built against; the selection API used here is the same in the newer ones.
+    compileOnly 'com.sk89q.worldedit:worldedit-bukkit:7.3.18'
     // Optional: the Gathering Token placeholders, when PlaceholderAPI is installed.
     compileOnly 'me.clip:placeholderapi:2.11.6'
 
