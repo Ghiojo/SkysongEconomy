@@ -19,6 +19,7 @@ import org.skysongdev.skysongEconomy.data.database.StorageException;
 import org.skysongdev.skysongEconomy.integration.worldguard.WorldGuardRegions;
 import org.skysongdev.skysongEconomy.listeners.FieldGuardListener;
 import org.skysongdev.skysongEconomy.messaging.Messenger;
+import org.skysongdev.skysongEconomy.nodes.Node;
 import org.skysongdev.skysongEconomy.nodes.NodeService;
 import org.skysongdev.skysongEconomy.nodes.NodeTables;
 import org.skysongdev.skysongEconomy.nodes.farm.FarmPlots;
@@ -36,6 +37,7 @@ import org.skysongdev.skysongEconomy.nodes.field.render.FieldRenderer;
 import org.skysongdev.skysongEconomy.nodes.field.server.FieldOutline;
 import org.skysongdev.skysongEconomy.nodes.field.server.ServerBlockChecker;
 import org.skysongdev.skysongEconomy.nodes.field.server.ServerFieldCanvas;
+import org.skysongdev.skysongEconomy.nodes.field.server.ServerFieldEffects;
 
 import java.security.SecureRandom;
 import java.util.Locale;
@@ -82,8 +84,10 @@ public final class FieldFeature {
      * @param command the {@code field} command to put under {@code /skyeco node}
      * @param reload  reads the settings, looks and schematics again, for {@code /skyeco node reload}.
      *                Fields already drawn keep what they show; planted ones with nothing drawn are drawn.
+     * @param stop    finishes at once every field that is still filling or emptying; call it on
+     *                shutdown, before the database connection closes
      */
-    public record Running(SubCommand command, Runnable reload) {
+    public record Running(SubCommand command, Runnable reload, Runnable stop) {
     }
 
     /**
@@ -121,7 +125,8 @@ public final class FieldFeature {
         ServerFieldCanvas canvas = new ServerFieldCanvas(plugin.getServer());
         FieldRenderer renderer = new FieldRenderer(canvas, block -> settings.get().isEmpty(block),
                 new AsyncPlantedFieldRepository(new SqlPlantedFieldRepository(inputs.connections(), logger),
-                        inputs.writer()));
+                        inputs.writer()),
+                new ServerFieldEffects(plugin.getServer(), settings::get));
         // Fields are scanned as if nothing were drawn in them, so a planted field keeps its cells.
         FieldService fields = new FieldService(regions.get(), renderer.underneath(), settings::get, blocks,
                 new AsyncFieldRepository(new SqlFieldRepository(inputs.connections(), logger), inputs.writer()));
@@ -129,7 +134,8 @@ public final class FieldFeature {
                 new FieldDisplay.Sources(
                         nodeId -> inputs.nodes().find(nodeId).flatMap(inputs.plots()::planting).map(Planting::resourceId),
                         resourceId -> inputs.tables().farmResources().find(resourceId).flatMap(FarmResource::field),
-                        lookId -> loaded.get().looks().find(lookId)),
+                        lookId -> loaded.get().looks().find(lookId),
+                        nodeId -> inputs.nodes().find(nodeId).flatMap(Node::position)),
                 new SecureRandom()::nextLong, logger::warning);
         try {
             logger.info("Loaded " + fields.loadAll() + " farm node field(s), " + renderer.loadAll() + " of them drawn");
@@ -145,6 +151,8 @@ public final class FieldFeature {
         plugin.getServer().getPluginManager().registerEvents(
                 new FieldGuardListener(new FieldGuard(renderer, settings::get), inputs.messenger()), plugin);
         display.start();
+        // Fields fill and empty a few pieces per tick.
+        plugin.getServer().getScheduler().runTaskTimer(plugin, renderer::tick, 1L, 1L);
 
         Runnable reload = () -> {
             try {
@@ -159,7 +167,7 @@ public final class FieldFeature {
         };
         SubCommand command = new FieldCommand(inputs.nodes(), inputs.businesses(), inputs.messenger(), fields,
                 regions.get(), settings::get, new FieldOutline(plugin), renderer::find);
-        return Optional.of(new Running(command, reload));
+        return Optional.of(new Running(command, reload, renderer::finishAll));
     }
 
     /** Says what loaded, and warns about each farm resource whose look is missing. */

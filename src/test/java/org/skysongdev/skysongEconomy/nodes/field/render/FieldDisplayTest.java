@@ -2,6 +2,7 @@ package org.skysongdev.skysongEconomy.nodes.field.render;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.skysongdev.skysongEconomy.business.BlockPosition;
 import org.skysongdev.skysongEconomy.nodes.Node;
 import org.skysongdev.skysongEconomy.nodes.NodeKind;
 import org.skysongdev.skysongEconomy.nodes.field.DrawnWorld;
@@ -44,6 +45,9 @@ class FieldDisplayTest {
     private final Map<String, FieldLook> looks = new HashMap<>();
     private final List<String> log = new ArrayList<>();
     private long nextSeed = 1;
+    /** Everything at once, so most tests see the result right after the call. */
+    private FieldSettings settings = withAnimation(FieldSettings.Style.INSTANT, 1);
+    private BlockPosition nodeBlock;
 
     private FieldRenderer renderer;
     private FieldService fields;
@@ -54,6 +58,15 @@ class FieldDisplayTest {
         Piece piece = new Piece(List.of(PieceShape.ofBlock(BlockText.parse(crop))), false, 0, true);
         return new FieldLook(id, List.of(new GroundBlock(BlockText.parse(ground), 1)), List.of(),
                 new Fill(Fill.Order.ROWS, List.of(new Fill.Variant(piece, 100))), List.of());
+    }
+
+    private static FieldSettings withAnimation(FieldSettings.Style style, int piecesPerTick) {
+        FieldSettings base = FieldSettings.DEFAULT;
+        FieldSettings.Animation animation = base.animation();
+        return new FieldSettings(base.enabled(), base.baseSets(), base.emptyBlocks(), base.limits(), base.maxHeight(),
+                base.maxAnimals(), new FieldSettings.Animation(style, piecesPerTick, animation.seasonChange(),
+                animation.populateSound(), animation.clearSound(), animation.volume(), animation.populateParticle(),
+                animation.clearParticle()), base.playersMayBreak(), base.animals());
     }
 
     private static Node farm(String id) {
@@ -68,10 +81,11 @@ class FieldDisplayTest {
         fields = new FieldService(world, renderer.underneath(), () -> FieldSettings.DEFAULT, BlockChecker.ANY,
                 savedFields);
         fields.loadAll();
-        display = new FieldDisplay(fields, renderer, () -> FieldSettings.DEFAULT,
+        display = new FieldDisplay(fields, renderer, () -> settings,
                 new FieldDisplay.Sources(node -> Optional.ofNullable(planted.get(node)),
                         resource -> Optional.ofNullable(lookOfResource.get(resource)),
-                        id -> Optional.ofNullable(looks.get(id))),
+                        id -> Optional.ofNullable(looks.get(id)),
+                        node -> Optional.ofNullable(nodeBlock)),
                 () -> nextSeed++, log::add);
         fields.addListener(display::redraw);
         looks.putIfAbsent("wheat_field", look("wheat_field", "farmland", "wheat[age=7]"));
@@ -313,6 +327,93 @@ class FieldDisplayTest {
 
         assertEquals(List.of("bamboo", "air", "bamboo", "bamboo"), crops());
         assertEquals("oak_planks", world.at(1, 66, 0));
+    }
+
+    @Test
+    void aFieldFillsFromTheNodesBlockOutwardAFewPiecesPerTick() {
+        settings = withAnimation(FieldSettings.Style.RIPPLE, 1);
+        nodeBlock = new BlockPosition(DrawnWorld.WORLD, 4, 65, 0);
+        declareField();
+
+        plant("wheat");
+        assertEquals(four("air"), crops());
+        assertEquals(PlantedField.State.POPULATING, renderer.find("north").orElseThrow().state());
+
+        renderer.tick();
+        assertEquals(List.of("air", "air", "air", "wheat[age=7]"), crops());
+        renderer.tick();
+        assertEquals(List.of("air", "air", "wheat[age=7]", "wheat[age=7]"), crops());
+        renderer.tick();
+        renderer.tick();
+
+        assertEquals(four("wheat[age=7]"), crops());
+        assertEquals(four("farmland"), ground());
+        assertEquals(PlantedField.State.PLANTED, renderer.find("north").orElseThrow().state());
+    }
+
+    @Test
+    void takingThePrimerOutMidFillEmptiesFromWhereItIs() {
+        settings = withAnimation(FieldSettings.Style.SWEEP, 1);
+        declareField();
+        plant("wheat");
+        renderer.tick();
+        renderer.tick();
+
+        takeOut();
+        while (renderer.isWorking("north")) {
+            renderer.tick();
+        }
+
+        assertEquals(four("air"), crops());
+        assertEquals(four("dirt"), ground());
+        assertTrue(renderer.find("north").isEmpty());
+        assertTrue(journals.saved().isEmpty());
+    }
+
+    @Test
+    void plantingAgainWhileTheFieldEmptiesFinishesTheEmptyingAtOnce() {
+        settings = withAnimation(FieldSettings.Style.SWEEP, 1);
+        declareField();
+        plant("wheat");
+        renderer.finishAll();
+        takeOut();
+        renderer.tick();
+        assertEquals(PlantedField.State.CLEARING, renderer.find("north").orElseThrow().state());
+
+        plant("carrot");
+        renderer.finishAll();
+
+        assertEquals(four("carrots[age=7]"), crops());
+        assertEquals("carrot", renderer.find("north").orElseThrow().resourceId());
+    }
+
+    @Test
+    void aFieldThatIsEmptyingIsNotStartedOverBySyncingAgain() {
+        settings = withAnimation(FieldSettings.Style.SWEEP, 1);
+        declareField();
+        plant("wheat");
+        renderer.finishAll();
+        takeOut();
+        renderer.tick();
+        int sets = world.sets();
+
+        display.sync("north");
+
+        assertEquals(sets, world.sets());
+        assertTrue(renderer.isWorking("north"));
+    }
+
+    @Test
+    void aBlockTakenWhileTheFieldFillsIsLeftAloneAndNoted() {
+        settings = withAnimation(FieldSettings.Style.SWEEP, 1);
+        declareField();
+        plant("wheat");
+        world.fill(3, 65, 0, 3, 65, 0, "chest");
+
+        renderer.finishAll();
+
+        assertEquals("chest", world.at(3, 65, 0));
+        assertEquals(1, log.size());
     }
 
     @Test

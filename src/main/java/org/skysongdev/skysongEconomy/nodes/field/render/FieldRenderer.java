@@ -6,8 +6,11 @@ import org.skysongdev.skysongEconomy.nodes.field.block.BlockText;
 import org.skysongdev.skysongEconomy.nodes.field.plan.FieldPlan;
 import org.skysongdev.skysongEconomy.nodes.field.plan.Placement;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -21,6 +24,10 @@ import java.util.function.Predicate;
  * </pre>
  * The journal is saved before the first block changes, and each later state is saved as it is
  * reached, so {@link #recover} can finish whatever a restart or crash interrupted.
+ * <p>
+ * Populating and clearing take a {@link Pace}. An instant pace does everything within the call.
+ * Any other pace splits the work into steps (see {@link WaveSchedule}) and {@link #tick} does one
+ * step of every field at work each server tick.
  * <p>
  * Three rules keep the world safe:
  * <ul>
@@ -36,17 +43,29 @@ public final class FieldRenderer {
     private final FieldCanvas canvas;
     private final Predicate<BlockText> isEmpty;
     private final PlantedFieldRepository repository;
+    private final FieldEffects effects;
     private final Map<String, PlantedField> planted = new TreeMap<>();
     private final JournalIndex index = new JournalIndex();
+    /** The fields that are filling or emptying step by step, by node id, oldest first. */
+    private final Map<String, Work> working = new LinkedHashMap<>();
+    private final List<Listener> listeners = new ArrayList<>();
 
     /**
      * @param canvas  the world to draw in
      * @param isEmpty whether a block in the world counts as empty space, which pieces may go into
+     * @param effects the sounds and particles of pieces appearing and going
      */
-    public FieldRenderer(FieldCanvas canvas, Predicate<BlockText> isEmpty, PlantedFieldRepository repository) {
+    public FieldRenderer(FieldCanvas canvas, Predicate<BlockText> isEmpty, PlantedFieldRepository repository,
+                         FieldEffects effects) {
         this.canvas = canvas;
         this.isEmpty = isEmpty;
         this.repository = repository;
+        this.effects = effects;
+    }
+
+    /** A renderer without sounds or particles. */
+    public FieldRenderer(FieldCanvas canvas, Predicate<BlockText> isEmpty, PlantedFieldRepository repository) {
+        this(canvas, isEmpty, repository, FieldEffects.NONE);
     }
 
     /**
@@ -61,6 +80,42 @@ public final class FieldRenderer {
         public static final Result NOTHING = new Result(0, 0, 0);
     }
 
+    /** Told when a field has finished filling or emptying, at once or after its last step. */
+    public interface Listener {
+        /** The last block of a field was placed. */
+        default void populated(PlantedField field, Result result) {
+        }
+
+        /** The last block of a field was put back, and the field forgotten. */
+        default void cleared(PlantedField field, Result result) {
+        }
+    }
+
+    /** A field filling or emptying step by step. */
+    private static final class Work {
+        private final PlantedField field;
+        private final boolean filling;
+        private final Deque<WaveSchedule.Step> steps;
+        private final int skipped;
+        private int changed;
+        private int leftAlone;
+
+        Work(PlantedField field, boolean filling, List<WaveSchedule.Step> steps, int skipped) {
+            this.field = field;
+            this.filling = filling;
+            this.steps = new ArrayDeque<>(steps);
+            this.skipped = skipped;
+        }
+
+        Result result() {
+            return new Result(changed, leftAlone, skipped);
+        }
+    }
+
+    public void addListener(Listener listener) {
+        listeners.add(listener);
+    }
+
     /**
      * Loads every saved planted field, replacing what is in memory.
      *
@@ -69,6 +124,7 @@ public final class FieldRenderer {
     public int loadAll() {
         planted.clear();
         index.clear();
+        working.clear();
         for (PlantedField field : repository.loadAll()) {
             remember(field);
         }
@@ -126,15 +182,29 @@ public final class FieldRenderer {
         return List.copyOf(planted.values());
     }
 
+    /** @return whether that node's field is filling or emptying step by step right now */
+    public boolean isWorking(String nodeId) {
+        return working.containsKey(nodeId);
+    }
+
+    /** Draws a plan into the node's field at once. See {@link #populate(String, String, String, long, String, FieldPlan, Pace)}. */
+    public Result populate(String nodeId, String resourceId, String lookId, long seed, String world, FieldPlan plan) {
+        return populate(nodeId, resourceId, lookId, seed, world, plan, Pace.INSTANT);
+    }
+
     /**
      * Draws a plan into the node's field. The journal is written and saved first; if saving fails
      * the exception leaves here and no block has changed.
      *
      * @param world the name of the world the field is in
      * @param seed  the seed the plan was made with, kept so the same field can be drawn again
+     * @param pace  at once, or step by step with {@link #tick}
+     * @return what was done within this call: everything for an instant pace, otherwise only how
+     *         many pieces were left out; listeners get the full result when the last block is placed
      * @throws IllegalStateException when the node's field already has something drawn; clear it first
      */
-    public Result populate(String nodeId, String resourceId, String lookId, long seed, String world, FieldPlan plan) {
+    public Result populate(String nodeId, String resourceId, String lookId, long seed, String world, FieldPlan plan,
+                           Pace pace) {
         if (planted.containsKey(nodeId)) {
             throw new IllegalStateException("The field of node " + nodeId + " is already planted");
         }
@@ -162,9 +232,7 @@ public final class FieldRenderer {
                 new FieldJournal(world, entries));
         repository.save(field);
         remember(field);
-        Result placed = place(field.journal());
-        reached(field, PlantedField.State.PLANTED);
-        return new Result(placed.changed(), placed.leftAlone(), skipped);
+        return start(new Work(field, true, WaveSchedule.steps(field.journal(), pace, true), skipped), pace);
     }
 
     /** @return the piece's blocks as journal entries; empty when one of them would not go into empty space */
@@ -181,28 +249,120 @@ public final class FieldRenderer {
         return Optional.of(entries);
     }
 
-    /**
-     * Takes out what is drawn in the node's field and forgets it.
-     *
-     * @return what was done; {@link Result#NOTHING} when nothing was drawn
-     */
+    /** Takes out what is drawn in the node's field at once. See {@link #clear(String, Pace)}. */
     public Result clear(String nodeId) {
+        return clear(nodeId, Pace.INSTANT);
+    }
+
+    /**
+     * Takes out what is drawn in the node's field and forgets it. A field that is still filling
+     * stops filling and empties from where it is.
+     *
+     * @param pace at once, or step by step with {@link #tick}
+     * @return what was done within this call: everything for an instant pace, otherwise
+     *         {@link Result#NOTHING}; listeners get the full result when the last block is back
+     */
+    public Result clear(String nodeId, Pace pace) {
         PlantedField field = planted.get(nodeId);
         if (field == null) {
             return Result.NOTHING;
         }
+        working.remove(nodeId);
         if (field.state() != PlantedField.State.CLEARING) {
             field = reached(field, PlantedField.State.CLEARING);
         }
-        Result result = putBack(field.journal());
-        forget(field);
-        repository.delete(nodeId);
-        return result;
+        return start(new Work(field, false, WaveSchedule.steps(field.journal(), pace, false), 0), pace);
+    }
+
+    /** Does the work now for an instant pace, and otherwise leaves it to {@link #tick}. */
+    private Result start(Work work, Pace pace) {
+        if (pace.isInstant()) {
+            return finish(work);
+        }
+        working.put(work.field.nodeId(), work);
+        return work.result();
     }
 
     /**
-     * Finishes what a restart or crash interrupted: a field caught while populating gets the rest
-     * of its blocks, one caught while clearing is cleared. Call it once after {@link #loadAll}.
+     * Does one step of every field that is filling or emptying. Call it once every server tick.
+     * If a step fails, that field's work stops and the exception leaves here; its state stays
+     * saved, so the next start finishes it.
+     */
+    public void tick() {
+        for (Work work : List.copyOf(working.values())) {
+            try {
+                step(work);
+            } catch (RuntimeException e) {
+                working.remove(work.field.nodeId());
+                throw e;
+            }
+            if (work.steps.isEmpty()) {
+                working.remove(work.field.nodeId());
+                complete(work);
+            }
+        }
+    }
+
+    /** Does the rest of that node's field's work at once; nothing when it has none. */
+    public void finish(String nodeId) {
+        Work work = working.remove(nodeId);
+        if (work != null) {
+            finish(work);
+        }
+    }
+
+    /** Does the rest of every field's work at once, for example before the server stops. */
+    public void finishAll() {
+        List.copyOf(working.keySet()).forEach(this::finish);
+    }
+
+    private Result finish(Work work) {
+        while (!work.steps.isEmpty()) {
+            step(work);
+        }
+        complete(work);
+        return work.result();
+    }
+
+    private void step(Work work) {
+        WaveSchedule.Step step = work.steps.peek();
+        if (step == null) {
+            return;
+        }
+        String world = work.field.journal().world();
+        for (FieldJournal.Entry entry : step.entries()) {
+            BlockText from = work.filling ? entry.before() : entry.after();
+            BlockText to = work.filling ? entry.after() : entry.before();
+            BlockText now = canvas.blockAt(world, entry.x(), entry.y(), entry.z());
+            if (now.equals(from)) {
+                canvas.set(world, entry.x(), entry.y(), entry.z(), to);
+                work.changed++;
+            } else if (!now.equals(to)) {
+                // Someone changed it since: it is theirs and stays.
+                work.leftAlone++;
+            }
+        }
+        work.steps.remove();
+        if (!step.pieces().isEmpty()) {
+            effects.changed(world, step.pieces(), work.filling);
+        }
+    }
+
+    private void complete(Work work) {
+        Result result = work.result();
+        if (work.filling) {
+            PlantedField done = reached(work.field, PlantedField.State.PLANTED);
+            listeners.forEach(listener -> listener.populated(done, result));
+        } else {
+            forget(work.field);
+            repository.delete(work.field.nodeId());
+            listeners.forEach(listener -> listener.cleared(work.field, result));
+        }
+    }
+
+    /**
+     * Finishes what a restart or crash interrupted, at once: a field caught while populating gets
+     * the rest of its blocks, one caught while clearing is cleared. Call it once after {@link #loadAll}.
      *
      * @return the ids of the nodes whose fields were finished
      */
@@ -211,8 +371,7 @@ public final class FieldRenderer {
         for (PlantedField field : List.copyOf(planted.values())) {
             switch (field.state()) {
                 case POPULATING -> {
-                    place(field.journal());
-                    reached(field, PlantedField.State.PLANTED);
+                    finish(new Work(field, true, WaveSchedule.steps(field.journal(), Pace.INSTANT, true), 0));
                     finished.add(field.nodeId());
                 }
                 case CLEARING -> {
@@ -231,46 +390,5 @@ public final class FieldRenderer {
         planted.put(next.nodeId(), next);
         repository.saveState(next.nodeId(), state);
         return next;
-    }
-
-    /**
-     * Places the journal's blocks, in order. A block already placed is skipped, so this also
-     * finishes a populate that was interrupted. A spot that holds neither what was there before
-     * nor the plugin's block was changed by someone else and is left alone.
-     */
-    private Result place(FieldJournal journal) {
-        int changed = 0;
-        int leftAlone = 0;
-        for (FieldJournal.Entry entry : journal.entries()) {
-            BlockText now = canvas.blockAt(journal.world(), entry.x(), entry.y(), entry.z());
-            if (now.equals(entry.before())) {
-                canvas.set(journal.world(), entry.x(), entry.y(), entry.z(), entry.after());
-                changed++;
-            } else if (!now.equals(entry.after())) {
-                leftAlone++;
-            }
-        }
-        return new Result(changed, leftAlone, 0);
-    }
-
-    /**
-     * Puts the journal's blocks back, last placed first, so a block that rests on another goes
-     * before the one below it.
-     */
-    private Result putBack(FieldJournal journal) {
-        int changed = 0;
-        int leftAlone = 0;
-        List<FieldJournal.Entry> entries = journal.entries();
-        for (int i = entries.size() - 1; i >= 0; i--) {
-            FieldJournal.Entry entry = entries.get(i);
-            BlockText now = canvas.blockAt(journal.world(), entry.x(), entry.y(), entry.z());
-            if (now.equals(entry.after())) {
-                canvas.set(journal.world(), entry.x(), entry.y(), entry.z(), entry.before());
-                changed++;
-            } else if (!now.equals(entry.before())) {
-                leftAlone++;
-            }
-        }
-        return new Result(changed, leftAlone, 0);
     }
 }

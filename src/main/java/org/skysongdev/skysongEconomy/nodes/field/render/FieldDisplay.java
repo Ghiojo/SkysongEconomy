@@ -1,6 +1,8 @@
 package org.skysongdev.skysongEconomy.nodes.field.render;
 
+import org.skysongdev.skysongEconomy.business.BlockPosition;
 import org.skysongdev.skysongEconomy.nodes.field.Field;
+import org.skysongdev.skysongEconomy.nodes.field.FieldCell;
 import org.skysongdev.skysongEconomy.nodes.field.FieldException;
 import org.skysongdev.skysongEconomy.nodes.field.FieldGrid;
 import org.skysongdev.skysongEconomy.nodes.field.FieldService;
@@ -28,9 +30,13 @@ import java.util.function.Supplier;
  * planted resource is left as it is, also after its look file changed; {@link #redraw} draws it
  * anew.
  * <p>
+ * Fields fill and empty at the pace of {@code nodes/fields/settings.yml}'s {@code animation}, as a
+ * ripple from the node's block or a sweep. When something new must be drawn while the old drawing
+ * is still emptying, the emptying is finished at once first.
+ * <p>
  * Run it on the server thread.
  */
-public final class FieldDisplay {
+public final class FieldDisplay implements FieldRenderer.Listener {
     private final FieldService fields;
     private final FieldRenderer renderer;
     private final Supplier<FieldSettings> settings;
@@ -44,10 +50,13 @@ public final class FieldDisplay {
      * @param plantedResource the id of the farm resource planted in a node, by node id; empty when nothing is
      * @param lookOf          the id of the look a farm resource names, by resource id; empty when it names none
      * @param look            a loaded look, by its id; empty when there is no such look file
+     * @param nodeBlock       where a node's block is, by node id, which a ripple starts from; empty
+     *                        when the node has no block
      */
     public record Sources(Function<String, Optional<String>> plantedResource,
                           Function<String, Optional<String>> lookOf,
-                          Function<String, Optional<FieldLook>> look) {
+                          Function<String, Optional<FieldLook>> look,
+                          Function<String, Optional<BlockPosition>> nodeBlock) {
     }
 
     /**
@@ -63,6 +72,7 @@ public final class FieldDisplay {
         this.sources = sources;
         this.seeds = seeds;
         this.log = log;
+        renderer.addListener(this);
     }
 
     /** What should be drawn in a field. */
@@ -76,19 +86,25 @@ public final class FieldDisplay {
     public void sync(String nodeId) {
         Optional<Wanted> wanted = wanted(nodeId);
         Optional<PlantedField> drawn = renderer.find(nodeId);
-        if (drawn.isPresent()
-                && (wanted.isEmpty() || !wanted.get().resourceId().equals(drawn.get().resourceId()))) {
-            clear(nodeId);
-            drawn = Optional.empty();
+        boolean belongs = drawn.isPresent() && drawn.get().state() != PlantedField.State.CLEARING
+                && wanted.isPresent() && wanted.get().resourceId().equals(drawn.get().resourceId());
+        if (belongs) {
+            return;
         }
-        if (wanted.isPresent() && drawn.isEmpty()) {
-            draw(wanted.get());
+        if (drawn.isPresent()) {
+            if (wanted.isPresent()) {
+                // Something new goes in: the old drawing can't take its time leaving.
+                renderer.clear(nodeId);
+            } else if (drawn.get().state() != PlantedField.State.CLEARING) {
+                renderer.clear(nodeId, pace(drawn.get().journal().world(), nodeId));
+            }
         }
+        wanted.ifPresent(this::draw);
     }
 
-    /** Clears the node's field and draws it anew, for example after its region or its look changed. */
+    /** Clears the node's field at once and draws it anew, for example after its region or its look changed. */
     public void redraw(String nodeId) {
-        clear(nodeId);
+        renderer.clear(nodeId);
         sync(nodeId);
     }
 
@@ -140,7 +156,8 @@ public final class FieldDisplay {
             long seed = seeds.getAsLong();
             FieldPlan plan = new FieldPlanner(now.maxHeight(), now.maxAnimals())
                     .plan(grid, wanted.look(), fields.survey(field), seed);
-            result = renderer.populate(field.nodeId(), wanted.resourceId(), wanted.look().id(), seed, field.world(), plan);
+            result = renderer.populate(field.nodeId(), wanted.resourceId(), wanted.look().id(), seed, field.world(),
+                    plan, pace(field.world(), field.nodeId()));
         } catch (FieldException unusable) {
             log.accept("The field of node " + field.nodeId() + " can't be drawn (" + unusable.messageKey() + " "
                     + unusable.placeholders() + ")");
@@ -151,16 +168,33 @@ public final class FieldDisplay {
             log.accept("The field of node " + field.nodeId() + " was not drawn, or not completely: " + failed);
             return;
         }
-        if (result.skipped() > 0 || result.leftAlone() > 0) {
-            log.accept("The field of node " + field.nodeId() + " was drawn without " + result.skipped()
-                    + " piece(s) and " + result.leftAlone() + " block(s) whose space was taken");
+        if (result.skipped() > 0) {
+            log.accept("The field of node " + field.nodeId() + " is drawn without " + result.skipped()
+                    + " piece(s) whose space was taken");
         }
     }
 
-    private void clear(String nodeId) {
-        FieldRenderer.Result result = renderer.clear(nodeId);
+    /** @return the pace of the settings in use, with a ripple starting at the node's block when it is in that world */
+    private Pace pace(String world, String nodeId) {
+        FieldSettings.Animation animation = settings.get().animation();
+        Optional<FieldCell> origin = sources.nodeBlock().apply(nodeId)
+                .filter(block -> block.world().equals(world))
+                .map(block -> new FieldCell(block.x(), block.y(), block.z()));
+        return new Pace(animation.style(), animation.piecesPerTick(), origin);
+    }
+
+    @Override
+    public void populated(PlantedField field, FieldRenderer.Result result) {
         if (result.leftAlone() > 0) {
-            log.accept("Clearing the field of node " + nodeId + " left " + result.leftAlone()
+            log.accept("The field of node " + field.nodeId() + " was drawn without " + result.leftAlone()
+                    + " block(s) whose space was taken while it filled");
+        }
+    }
+
+    @Override
+    public void cleared(PlantedField field, FieldRenderer.Result result) {
+        if (result.leftAlone() > 0) {
+            log.accept("Clearing the field of node " + field.nodeId() + " left " + result.leftAlone()
                     + " block(s) as they are: someone changed them after they were placed");
         }
     }
