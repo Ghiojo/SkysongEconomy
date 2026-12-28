@@ -3,16 +3,20 @@ package org.skysongdev.skysongEconomy.nodes.field.render;
 import org.junit.jupiter.api.Test;
 import org.skysongdev.skysongEconomy.nodes.field.DrawnWorld;
 import org.skysongdev.skysongEconomy.nodes.field.FieldCell;
+import org.skysongdev.skysongEconomy.nodes.field.FieldSettings;
 import org.skysongdev.skysongEconomy.nodes.field.block.BlockText;
 import org.skysongdev.skysongEconomy.nodes.field.look.PieceShape;
 import org.skysongdev.skysongEconomy.nodes.field.plan.FieldPlan;
 import org.skysongdev.skysongEconomy.nodes.field.plan.Placement;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -262,6 +266,70 @@ class FieldRendererTest {
         assertEquals("dirt", world.at(1, 64, 0));
         assertEquals("air", world.at(1, 65, 0));
         assertEquals("air", world.at(1, 66, 0));
+    }
+
+    @Test
+    void atAPaceTheFieldFillsOneStepPerTickAndTellsItsListenersAtTheEnd() {
+        List<String> told = new ArrayList<>();
+        List<String> effects = new ArrayList<>();
+        FieldRenderer paced = new FieldRenderer(world, AIR::covers, repository,
+                (worldName, pieces, appeared) -> effects.add((appeared ? "+" : "-") + pieces.size()));
+        paced.addListener(new FieldRenderer.Listener() {
+            @Override
+            public void populated(PlantedField field, FieldRenderer.Result result) {
+                told.add("populated " + field.state() + " " + result.changed());
+            }
+
+            @Override
+            public void cleared(PlantedField field, FieldRenderer.Result result) {
+                told.add("cleared " + result.changed());
+            }
+        });
+        Pace sweep = new Pace(FieldSettings.Style.SWEEP, 1, Optional.empty());
+
+        paced.populate("north", "wheat", "wheat_field", 42L, DrawnWorld.WORLD, plan(null, wheat(0), wheat(1), wheat(2)), sweep);
+        assertEquals(0, world.sets());
+        assertTrue(paced.isWorking("north"));
+
+        paced.tick();
+        assertEquals(1, world.sets());
+        assertEquals(PlantedField.State.POPULATING, paced.find("north").orElseThrow().state());
+        paced.tick();
+        paced.tick();
+
+        assertEquals(List.of("populated PLANTED 3"), told);
+        assertEquals(List.of("+1", "+1", "+1"), effects);
+        assertEquals(PlantedField.State.PLANTED, repository.saved().get("north").state());
+        assertFalse(paced.isWorking("north"));
+
+        paced.clear("north", sweep);
+        paced.tick();
+        // The wave passes over the field the same way it came.
+        assertEquals("air", world.at(0, 65, 0));
+        assertEquals("wheat[age=7]", world.at(2, 65, 0));
+        paced.finish("north");
+
+        assertEquals(List.of("populated PLANTED 3", "cleared 3"), told);
+        assertTrue(repository.saved().isEmpty());
+    }
+
+    @Test
+    void aStepThatFailsStopsThatFieldsWorkUntilTheNextStart() {
+        Pace sweep = new Pace(FieldSettings.Style.SWEEP, 1, Optional.empty());
+        renderer.populate("north", "wheat", "wheat_field", 42L, DrawnWorld.WORLD, plan(null, wheat(0), wheat(1)), sweep);
+        renderer.tick();
+        world.crashAfter(0);
+
+        assertThrows(IllegalStateException.class, renderer::tick);
+        assertFalse(renderer.isWorking("north"));
+        world.crashAfter(-1);
+        renderer.tick();
+        assertEquals("air", world.at(1, 65, 0));
+
+        FieldRenderer restarted = newRenderer();
+        restarted.loadAll();
+        restarted.recover();
+        assertEquals("wheat[age=7]", world.at(1, 65, 0));
     }
 
     @Test
