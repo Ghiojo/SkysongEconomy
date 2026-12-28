@@ -5,7 +5,7 @@
 | Plugin | Required? | What SkysongEconomy uses it for | Code that touches it |
 | --- | --- | --- | --- |
 | Gringotts 3.0.1 | Yes (`depend`) | Money: balances, paying, charging, formatting amounts. The Architite coins are registered as its denominations. | `integration/gringotts/GringottsWallet`, `currency/ArchititeCurrency` |
-| Skysong_Items (1.8.0 on the server) | Yes (`depend`) | Building its saved items by material id, reading the `material_id` tag and other item tags, registering the `node_primer` tag. Only the public API in `org.skysongdev.skysongitems.api` is used. | `items/*`, `listeners/NodeItemTags` |
+| Skysong_Items (1.8.0 on the server) | Yes (`depend`) | Loading its saved items by their load id, reading the `material_id` tag and other item tags, registering the `node_primer` tag. Only the public API in `org.skysongdev.skysongitems.api` is used. | `items/*`, `listeners/NodeItemTags` |
 | SkysongStats | Yes (`depend`) | Characters (profiles), skills and skill levels, XP, proficiency training, downtime. | `integration/skysongstats/SkysongStatsAdapter` (the only class that calls its API) |
 | SkysongNPCs (API 0.23.0 or newer; 0.24.0 for the upkeep sheet line) | Optional (`softdepend`) | Business NPCs, NPC upkeep, and letting NPC access name business groups as `economy:<business>/<group>`. Without it the console says "SkysongNPCs is not installed: business NPCs are off" and everything else works. An older SkysongNPCs is refused with a console error that names the API it has. | `integration/skysongnpcs/SkysongNpcsAdapter` (the only class that calls its API), `integration/skysongnpcs/BusinessGroupProvider` |
 | Citizens 2.0.43 | Optional (`softdepend`) | NPC upkeep only: finding the NPC a player looks at, where an NPC stands, and its body for the Unmaintained line under its name. SkysongNPCs needs it anyway. | `integration/citizens/CitizensNpcs`, `integration/citizens/UpkeepNameLines` |
@@ -76,15 +76,20 @@ plugins/SkysongEconomy/
         └── types/<id>.yml          yours    farm types (which resources a farm node takes)
 ```
 
-- **Items come from Skysong_Items.** Imports, exports, loot, primers and upkeep name items by **material id**, and
-  the plugin asks Skysong_Items for the item saved (`/si saveitem`) with that `material_id` tag
-  (`items/SavedSkysongItemFactory`). Nothing is copied into this plugin's folder. When several saved items share a
-  material id, the first in alphabetical order is used. Ids in this plugin's files are read in lower case, so
-  material ids must be lower case. The plugin checks each id when it reads ledgers and node files, and skips
-  entries that name an unknown one, with a console warning. This needs a Skysong_Items with API 1.27.0 or newer
-  (git tag 1.5.4 and up); with an older one the console says so at startup and only `items/` is read.
+- **Items come from Skysong_Items.** Every `item:` in a ledger, loot, primer or upkeep file is written the way
+  Skysong_Items loads an item: the id `/si loaditem` takes, which is the saved item's file under `GeneratedItems/`
+  without `.yml`, folder included, such as `charcoal` or `material/charcoal`. The plugin loads it with
+  `ItemTemplates.create(id)` of the public API (`items/SavedSkysongItemFactory`). Nothing is copied into this
+  plugin's folder.
+  - Prices, good types, public events and the check of what a player holds (a primer, an export, upkeep stock) go
+    by the item's `material_id` tag, so the plugin reads that tag from the saved item when it reads the file
+    (`items/SavedItemIds`). An item without the tag is known by its load id and can be handed out, but has no price
+    and cannot be recognised in a player's hands.
+  - Two saved items with the same material id count as the same item: the first one a file names is the one
+    handed out, and the console says so.
+  - An unknown id is refused when the file is read: the entry is skipped with a console warning.
 - **`items/`** is an optional fallback and can stay empty: a `<material_id>.yml` template here (Skysong_Items
-  template format) is used only for a material id that Skysong_Items has no saved item for. The folder is
+  template format) is used only for an id that Skysong_Items has no saved item for. The folder is
   `PluginPaths.items()`.
 - The node folders have no bundled examples. Until you create files there, no random table or farm type exists
   and `/skyeco node create` has nothing to use. See [Nodes](07-nodes.md) for each file's format.

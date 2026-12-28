@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.loot;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -18,7 +19,7 @@ class LootGroupLoaderTest {
     Path folder;
 
     private final List<String> warnings = new ArrayList<>();
-    private final LootGroupLoader loader = new LootGroupLoader(new LootParser(Set.of("coal", "ruby")::contains), warnings::add);
+    private final LootGroupLoader loader = new LootGroupLoader(new LootParser(ItemIdResolver.keeping(Set.of("coal", "ruby")::contains)), warnings::add);
 
     @Test
     void eachFileIsOneGroupNamedAfterIt() throws IOException {

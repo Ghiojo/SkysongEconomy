@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.loot;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.junit.jupiter.api.Test;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.ConfigSection;
@@ -22,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LootParserTest {
     private static final Set<String> ITEMS = Set.of("copper", "tin", "coal", "ruby", "wheat", "golden_seed");
 
-    private final LootParser parser = new LootParser(ITEMS::contains);
+    private final LootParser parser = new LootParser(ItemIdResolver.keeping(ITEMS::contains));
     private final List<String> warnings = new ArrayList<>();
 
     private static ConfigSection yaml(String text) {

@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.upkeep;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.junit.jupiter.api.Test;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.YamlFiles;
@@ -23,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class UpkeepSettingsParserTest {
     private final List<String> warnings = new ArrayList<>();
     private final UpkeepSettingsParser parser = new UpkeepSettingsParser(
-            Set.of("water_flask", "architite_coin")::contains, Set.of("food")::contains, warnings::add);
+            ItemIdResolver.keeping(Set.of("water_flask", "architite_coin")::contains), Set.of("food")::contains, warnings::add);
 
     private UpkeepSettings parse(String yaml) {
         return parser.parse(YamlFiles.parse(UpkeepSettingsParser.FILE, new StringReader(yaml)));

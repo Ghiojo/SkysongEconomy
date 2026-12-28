@@ -123,7 +123,7 @@ public final class NodeFeature implements AutoCloseable {
         BackgroundWriter writer = new BackgroundWriter(logger);
         resources.add(writer);
 
-        NodeFiles files = new NodeFiles(plugin.getDataFolder().toPath(), trade.items()::exists, skysongStats::exists,
+        NodeFiles files = new NodeFiles(plugin.getDataFolder().toPath(), trade.items(), skysongStats::exists,
                 calendar.names(), logger::warning);
         NodeFiles.Loaded loaded = files.load();
         logLoaded(logger, loaded);

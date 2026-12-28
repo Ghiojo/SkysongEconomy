@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.trade;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -15,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LedgerLoaderTest {
     private final List<String> warnings = new ArrayList<>();
     private final LedgerLoader loader = new LedgerLoader(
-            new LedgerParser(Set.of("slow"), id -> true, warnings::add), warnings::add);
+            new LedgerParser(Set.of("slow"), ItemIdResolver.keeping(id -> true), warnings::add), warnings::add);
 
     @Test
     void loadsEveryYmlFileSortedByName(@TempDir Path folder) throws Exception {

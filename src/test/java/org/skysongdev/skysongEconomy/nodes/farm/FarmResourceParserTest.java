@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.nodes.farm;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.junit.jupiter.api.Test;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.ConfigSection;
@@ -20,11 +21,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FarmResourceParserTest {
     private static final Set<String> ITEMS = Set.of("sheep_token", "wool", "mutton", "fleece");
-    private final LootParser loot = new LootParser(ITEMS::contains);
+    private final LootParser loot = new LootParser(ItemIdResolver.keeping(ITEMS::contains));
     private final LootGroupLibrary groups = loot.parseGroups(Map.of(
             "rare-animal-drops", yaml("entries:\n  - {item: fleece}")), message -> {
     });
-    private final FarmResourceParser parser = new FarmResourceParser(loot, ITEMS::contains);
+    private final FarmResourceParser parser = new FarmResourceParser(loot, ItemIdResolver.keeping(ITEMS::contains));
 
     private static ConfigSection yaml(String text) {
         return YamlFiles.parse("nodes/farm/resources/sheep.yml", new StringReader(text));
@@ -79,6 +80,19 @@ class FarmResourceParserTest {
         assertEquals(Optional.of("sheep_pasture"), shown.field());
         assertThrows(ConfigException.class, () -> parse("field: \"\"\nprimer: {item: sheep_token}\n"
                 + "tiers:\n  1: {cost: 0, guaranteed: [{item: wool}]}"));
+    }
+
+    @Test
+    void anItemWrittenAsSkysongItemsLoadsItIsKnownByItsMaterialId() {
+        Map<String, String> saved = Map.of("material/charcoal", "material_charcoal", "farming/flax_seeds", "flax_seeds");
+        ItemIdResolver items = written -> Optional.ofNullable(saved.get(written));
+        FarmResourceParser loading = new FarmResourceParser(new LootParser(items), items);
+
+        FarmResource flax = loading.parse("flax", yaml(
+                "primer: {item: farming/flax_seeds}\ntiers:\n  1: {cost: 1, guaranteed: [{item: material/charcoal}]}"),
+                groups);
+
+        assertEquals(new ItemAmount("flax_seeds", 1), flax.primer());
     }
 
     @Test

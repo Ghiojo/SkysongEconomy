@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.loot;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.skysongdev.skysongEconomy.config.ConfigException;
 import org.skysongdev.skysongEconomy.config.ConfigSection;
 import org.skysongdev.skysongEconomy.trade.IntRange;
@@ -12,7 +13,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 
 /**
  * Reads loot group files and outputs.
@@ -46,11 +46,11 @@ import java.util.function.Predicate;
  * A group that points back to itself, directly or through other groups, is refused.
  */
 public final class LootParser {
-    private final Predicate<String> itemExists;
+    private final ItemIdResolver items;
 
-    /** @param itemExists whether Skysong_Items has an item saved with that material id */
-    public LootParser(Predicate<String> itemExists) {
-        this.itemExists = itemExists;
+    /** @param items finds the Skysong_Items item an {@code item:} key names */
+    public LootParser(ItemIdResolver items) {
+        this.items = items;
     }
 
     /**
@@ -101,10 +101,8 @@ public final class LootParser {
     }
 
     private LootEntry.Item item(ConfigSection section) {
-        String id = section.requireString("item").strip().toLowerCase(Locale.ROOT);
-        if (!itemExists.test(id)) {
-            throw section.error("item", "'" + id + "' is not the material id of any item saved in Skysong_Items");
-        }
+        String written = section.requireString("item").strip().toLowerCase(Locale.ROOT);
+        String id = items.resolve(written).orElseThrow(() -> section.error("item", "'" + written + "' is not an item saved in Skysong_Items; write the id /si loaditem takes, such as material/charcoal"));
         return new LootEntry.Item(id, IntRange.parse(section, "amount", IntRange.exactly(1)));
     }
 

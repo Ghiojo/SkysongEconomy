@@ -79,7 +79,7 @@ Add its template to `src/main/resources/architite_coins/`, add a `Denomination` 
 
 ### Add a farm node
 
-1. Make sure the primer items are saved in Skysong_Items with their material id (and, if you want, the `node_primer` tag).
+1. Make sure the primer items are saved in Skysong_Items with a `material_id` tag (and, if you want, the `node_primer` tag).
 2. Write each resource in `nodes/farm/resources/` and the type in `nodes/farm/types/`.
 3. `/skyeco node reload`, then `/skyeco node create <node id> farm <type>` and `/skyeco node setowner <node id> <business>`.
 

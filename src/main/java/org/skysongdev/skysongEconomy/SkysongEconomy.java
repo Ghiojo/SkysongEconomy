@@ -41,6 +41,7 @@ import org.skysongdev.skysongEconomy.integration.skysongstats.SkysongStatsAdapte
 import org.skysongdev.skysongEconomy.items.FallbackItemFactory;
 import org.skysongdev.skysongEconomy.items.FileSkysongItemFactory;
 import org.skysongdev.skysongEconomy.items.MaterialIdResolver;
+import org.skysongdev.skysongEconomy.items.SavedItemIds;
 import org.skysongdev.skysongEconomy.items.SavedSkysongItemFactory;
 import org.skysongdev.skysongEconomy.items.SkysongItemFactory;
 import org.skysongdev.skysongEconomy.messaging.MessageCatalog;
@@ -287,18 +288,15 @@ public final class SkysongEconomy extends JavaPlugin {
     }
 
     /**
-     * Items come from Skysong_Items' own saved items. The plugin's {@code items} folder is only a
-     * fallback: for a material id Skysong_Items has no saved item for, and for a Skysong_Items too
-     * old to look items up by material id.
+     * Items come from Skysong_Items' own saved items, loaded by the id {@code /si loaditem} takes.
+     * The plugin's {@code items} folder is only a fallback, for an id Skysong_Items has no saved
+     * item for.
      */
     private SkysongItemFactory itemsOf(SkysongItemsApi skysongItems, PluginPaths paths) {
         SkysongItemFactory folder = new FileSkysongItemFactory(skysongItems.templates(), paths.items());
-        if (!SavedSkysongItemFactory.supportedBy(skysongItems.templates())) {
-            getLogger().warning("This Skysong_Items version cannot look items up by material id, so items are"
-                    + " only read from " + paths.items() + ". Update Skysong_Items to use its saved items.");
-            return folder;
-        }
-        return new FallbackItemFactory(new SavedSkysongItemFactory(skysongItems.templates()), folder);
+        SavedItemIds ids = new SavedItemIds(SavedSkysongItemFactory.savedIn(skysongItems.templates(),
+                new MaterialIdResolver(skysongItems.tags())), getLogger()::warning);
+        return new FallbackItemFactory(new SavedSkysongItemFactory(skysongItems.templates(), ids), folder);
     }
 
     /** Every item's good types, kept in memory. */
@@ -308,7 +306,7 @@ public final class SkysongEconomy extends JavaPlugin {
 
     /**
      * Builds every item the plugin hands out or names in its files (imports, exports, loot,
-     * primers, upkeep) from the items saved in Skysong_Items, found by material id.
+     * primers, upkeep) from the items saved in Skysong_Items.
      */
     public SkysongItemFactory getImportItems() {
         return importItems;

@@ -1,5 +1,6 @@
 package org.skysongdev.skysongEconomy.nodes;
 
+import org.skysongdev.skysongEconomy.items.ItemIdResolver;
 import org.skysongdev.skysongEconomy.calendar.CalendarNames;
 import org.skysongdev.skysongEconomy.config.FileRegistry;
 import org.skysongdev.skysongEconomy.config.YamlFolder;
@@ -34,28 +35,28 @@ import java.util.function.Predicate;
  */
 public final class NodeFiles {
     private final Path dataFolder;
-    private final Predicate<String> itemExists;
+    private final ItemIdResolver items;
     private final Predicate<String> skillExists;
     private final Optional<CalendarNames> calendar;
     private final Consumer<String> warnings;
 
     /** Same as {@link #NodeFiles(Path, Predicate, Predicate, Optional, Consumer)} without a calendar. */
-    public NodeFiles(Path dataFolder, Predicate<String> itemExists, Predicate<String> skillExists, Consumer<String> warnings) {
-        this(dataFolder, itemExists, skillExists, Optional.empty(), warnings);
+    public NodeFiles(Path dataFolder, ItemIdResolver items, Predicate<String> skillExists, Consumer<String> warnings) {
+        this(dataFolder, items, skillExists, Optional.empty(), warnings);
     }
 
     /**
      * @param dataFolder  the plugin's data folder
-     * @param itemExists  whether Skysong_Items has an item saved with that material id
+     * @param items       finds the Skysong_Items item an {@code item:} key names
      * @param skillExists whether a skill id exists in SkysongStats
      * @param calendar    SkysongCalendar's seasons and months; empty without SkysongCalendar, and
      *                    then no calendar modifier is read
      * @param warnings    told about every file or entry that is skipped
      */
-    public NodeFiles(Path dataFolder, Predicate<String> itemExists, Predicate<String> skillExists,
+    public NodeFiles(Path dataFolder, ItemIdResolver items, Predicate<String> skillExists,
                      Optional<CalendarNames> calendar, Consumer<String> warnings) {
         this.dataFolder = Objects.requireNonNull(dataFolder, "dataFolder");
-        this.itemExists = itemExists;
+        this.items = items;
         this.skillExists = skillExists;
         this.calendar = Objects.requireNonNull(calendar, "calendar");
         this.warnings = warnings;
@@ -83,14 +84,14 @@ public final class NodeFiles {
             count.incrementAndGet();
             warnings.accept(warning);
         };
-        LootParser loot = new LootParser(itemExists);
+        LootParser loot = new LootParser(items);
         LootGroupLibrary groups = new LootGroupLoader(loot, counted).load(dataFolder.resolve(LootGroupLoader.FOLDER));
 
         RandomTableParser randomParser = new RandomTableParser(loot, skillExists);
         FileRegistry<RandomTable> random = new YamlFolder(RandomTableParser.FOLDER, "random table", counted)
                 .parseEach(dataFolder.resolve(RandomTableParser.FOLDER), (id, root) -> randomParser.parse(id, root, groups));
 
-        FarmResourceParser resourceParser = new FarmResourceParser(loot, itemExists);
+        FarmResourceParser resourceParser = new FarmResourceParser(loot, items);
         FileRegistry<FarmResource> resources = new YamlFolder(FarmResourceParser.FOLDER, "farm resource", counted)
                 .parseEach(dataFolder.resolve(FarmResourceParser.FOLDER), (id, root) -> resourceParser.parse(id, root, groups));
 

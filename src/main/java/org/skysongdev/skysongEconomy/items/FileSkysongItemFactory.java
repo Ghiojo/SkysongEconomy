@@ -4,6 +4,7 @@ import org.bukkit.inventory.ItemStack;
 import org.skysongdev.skysongitems.api.ItemTemplates;
 
 import java.nio.file.Path;
+import java.util.Optional;
 
 /**
  * Builds Skysong items from the {@code <materialId>.yml} template files in one folder of this
@@ -21,6 +22,12 @@ public final class FileSkysongItemFactory implements SkysongItemFactory {
     public FileSkysongItemFactory(ItemTemplates templates, Path folder) {
         this.templates = templates;
         this.folder = folder;
+    }
+
+    /** A template file is named after the item's material id, so the written id is kept as it is. */
+    @Override
+    public Optional<String> resolve(String written) {
+        return exists(written) ? Optional.of(written) : Optional.empty();
     }
 
     @Override

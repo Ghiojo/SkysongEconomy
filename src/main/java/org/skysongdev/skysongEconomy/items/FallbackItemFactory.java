@@ -2,7 +2,9 @@ package org.skysongdev.skysongEconomy.items;
 
 import org.bukkit.inventory.ItemStack;
 
-/** Asks one item source first and a second one only for the material IDs the first does not have. */
+import java.util.Optional;
+
+/** Asks one item source first and a second one only for the items the first does not have. */
 public final class FallbackItemFactory implements SkysongItemFactory {
     private final SkysongItemFactory first;
     private final SkysongItemFactory second;
@@ -14,6 +16,11 @@ public final class FallbackItemFactory implements SkysongItemFactory {
     public FallbackItemFactory(SkysongItemFactory first, SkysongItemFactory second) {
         this.first = first;
         this.second = second;
+    }
+
+    @Override
+    public Optional<String> resolve(String written) {
+        return first.resolve(written).or(() -> second.resolve(written));
     }
 
     @Override
