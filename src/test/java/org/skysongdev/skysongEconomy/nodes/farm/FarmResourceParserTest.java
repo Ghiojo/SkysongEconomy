@@ -11,6 +11,7 @@ import org.skysongdev.skysongEconomy.trade.ItemAmount;
 import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -66,6 +67,18 @@ class FarmResourceParserTest {
         assertEquals("sheep", sheep.name());
         assertEquals(new ItemAmount("sheep_token", 1), sheep.primer());
         assertEquals(0, sheep.tier(1).orElseThrow().cost(), "a free tier is allowed");
+    }
+
+    @Test
+    void aResourceMayNameTheLookItsFieldShows() {
+        FarmResource plain = parse("primer: {item: sheep_token}\ntiers:\n  1: {cost: 0, guaranteed: [{item: wool}]}");
+        FarmResource shown = parse("field: Sheep_Pasture\nprimer: {item: sheep_token}\n"
+                + "tiers:\n  1: {cost: 0, guaranteed: [{item: wool}]}");
+
+        assertEquals(Optional.empty(), plain.field());
+        assertEquals(Optional.of("sheep_pasture"), shown.field());
+        assertThrows(ConfigException.class, () -> parse("field: \"\"\nprimer: {item: sheep_token}\n"
+                + "tiers:\n  1: {cost: 0, guaranteed: [{item: wool}]}"));
     }
 
     @Test

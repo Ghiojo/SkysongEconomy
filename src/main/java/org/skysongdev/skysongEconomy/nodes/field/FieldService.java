@@ -5,6 +5,7 @@ import org.skysongdev.skysongEconomy.nodes.NodeChangeListener;
 import org.skysongdev.skysongEconomy.nodes.NodeKind;
 import org.skysongdev.skysongEconomy.nodes.field.block.BlockChecker;
 import org.skysongdev.skysongEconomy.nodes.field.block.BlockText;
+import org.skysongdev.skysongEconomy.nodes.field.plan.FieldSurvey;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -13,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -32,6 +34,7 @@ public final class FieldService implements NodeChangeListener {
     private final BlockChecker blocks;
     private final FieldRepository repository;
     private final Map<String, Field> fields = new TreeMap<>();
+    private final List<Consumer<String>> listeners = new ArrayList<>();
 
     /**
      * @param regions  the regions fields are declared in
@@ -46,6 +49,15 @@ public final class FieldService implements NodeChangeListener {
         this.settings = settings;
         this.blocks = blocks;
         this.repository = repository;
+    }
+
+    /** Tells {@code listener} the node id whenever that node's field is declared, replaced or taken away. */
+    public void addListener(Consumer<String> listener) {
+        listeners.add(listener);
+    }
+
+    private void notifyListeners(String nodeId) {
+        listeners.forEach(listener -> listener.accept(nodeId));
     }
 
     /**
@@ -145,6 +157,7 @@ public final class FieldService implements NodeChangeListener {
         refuseOverlap(field, found, grid);
         fields.put(field.nodeId(), field);
         repository.save(field);
+        notifyListeners(field.nodeId());
         return new Declared(field, grid);
     }
 
@@ -161,6 +174,7 @@ public final class FieldService implements NodeChangeListener {
         Field removed = fields.remove(nodeId);
         if (removed != null) {
             repository.delete(nodeId);
+            notifyListeners(nodeId);
         }
         return Optional.ofNullable(removed);
     }
@@ -172,6 +186,17 @@ public final class FieldService implements NodeChangeListener {
      */
     public FieldGrid scan(Field field) {
         return scan(field, requireRegion(field.world(), field.region()));
+    }
+
+    /**
+     * The space pieces may be placed in: inside the field's region, and empty by the settings in
+     * use. Run it on the server thread.
+     *
+     * @throws FieldException when the region is gone
+     */
+    public FieldSurvey survey(Field field) {
+        FieldRegions.Region region = requireRegion(field.world(), field.region());
+        return (x, y, z) -> region.contains(x, y, z) && settings.get().isEmpty(world.blockAt(field.world(), x, y, z));
     }
 
     /** @return the blocks as one text for messages: {@code farmland, dirt} */
@@ -223,6 +248,8 @@ public final class FieldService implements NodeChangeListener {
     /** The database deletes a deleted node's field with it; this forgets it in memory too. */
     @Override
     public void deleted(Node node) {
-        fields.remove(node.id());
+        if (fields.remove(node.id()) != null) {
+            notifyListeners(node.id());
+        }
     }
 }

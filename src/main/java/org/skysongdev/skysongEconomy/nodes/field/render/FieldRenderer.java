@@ -1,12 +1,14 @@
 package org.skysongdev.skysongEconomy.nodes.field.render;
 
 import org.skysongdev.skysongEconomy.nodes.field.FieldCell;
+import org.skysongdev.skysongEconomy.nodes.field.FieldWorld;
 import org.skysongdev.skysongEconomy.nodes.field.block.BlockText;
 import org.skysongdev.skysongEconomy.nodes.field.plan.FieldPlan;
 import org.skysongdev.skysongEconomy.nodes.field.plan.Placement;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -36,6 +38,12 @@ public final class FieldRenderer {
     private final Predicate<BlockText> isEmpty;
     private final PlantedFieldRepository repository;
     private final Map<String, PlantedField> planted = new TreeMap<>();
+    /** Every journaled block of every planted field, by where it is, for {@link #entryAt}. */
+    private final Map<Spot, FieldJournal.Entry> spots = new HashMap<>();
+
+    /** A block position in a named world. */
+    private record Spot(String world, int x, int y, int z) {
+    }
 
     /**
      * @param canvas  the world to draw in
@@ -66,10 +74,48 @@ public final class FieldRenderer {
      */
     public int loadAll() {
         planted.clear();
+        spots.clear();
         for (PlantedField field : repository.loadAll()) {
-            planted.put(field.nodeId(), field);
+            remember(field);
         }
         return planted.size();
+    }
+
+    private void remember(PlantedField field) {
+        planted.put(field.nodeId(), field);
+        FieldJournal journal = field.journal();
+        for (FieldJournal.Entry entry : journal.entries()) {
+            spots.put(new Spot(journal.world(), entry.x(), entry.y(), entry.z()), entry);
+        }
+    }
+
+    private void forget(PlantedField field) {
+        planted.remove(field.nodeId());
+        FieldJournal journal = field.journal();
+        for (FieldJournal.Entry entry : journal.entries()) {
+            spots.remove(new Spot(journal.world(), entry.x(), entry.y(), entry.z()));
+        }
+    }
+
+    /**
+     * @param world the world's name
+     * @return the journal entry of the block there, empty when no planted field changed that block
+     */
+    public Optional<FieldJournal.Entry> entryAt(String world, int x, int y, int z) {
+        return Optional.ofNullable(spots.get(new Spot(world, x, y, z)));
+    }
+
+    /**
+     * The world with every planted field thought away: where a block the plugin placed still
+     * stands, the block that was there before is read. Fields are scanned through this, so a
+     * field has the same cells whether or not something is drawn in it.
+     */
+    public FieldWorld underneath() {
+        return (world, x, y, z) -> {
+            BlockText now = canvas.blockAt(world, x, y, z);
+            FieldJournal.Entry entry = spots.get(new Spot(world, x, y, z));
+            return entry != null && now.equals(entry.after()) ? entry.before() : now;
+        };
     }
 
     /** @return what is drawn in that node's field, empty when nothing is */
@@ -117,7 +163,7 @@ public final class FieldRenderer {
         PlantedField field = new PlantedField(nodeId, resourceId, lookId, seed, PlantedField.State.POPULATING,
                 new FieldJournal(world, entries));
         repository.save(field);
-        planted.put(nodeId, field);
+        remember(field);
         Result placed = place(field.journal());
         reached(field, PlantedField.State.PLANTED);
         return new Result(placed.changed(), placed.leftAlone(), skipped);
@@ -151,7 +197,7 @@ public final class FieldRenderer {
             field = reached(field, PlantedField.State.CLEARING);
         }
         Result result = putBack(field.journal());
-        planted.remove(nodeId);
+        forget(field);
         repository.delete(nodeId);
         return result;
     }

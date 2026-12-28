@@ -7,17 +7,24 @@ import org.skysongdev.skysongEconomy.nodes.field.Field;
 import org.skysongdev.skysongEconomy.nodes.field.FieldException;
 import org.skysongdev.skysongEconomy.nodes.field.FieldGrid;
 import org.skysongdev.skysongEconomy.nodes.field.FieldService;
+import org.skysongdev.skysongEconomy.nodes.field.render.PlantedField;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 
 /**
- * /skyeco node field info &lt;node&gt;: the field's region and base blocks, and how many cells it
- * has right now. When the cells can't be read, for example because the region was deleted in
- * WorldGuard, the reason is shown in their place.
+ * /skyeco node field info &lt;node&gt;: the field's region and base blocks, how many cells it has
+ * right now, and what is drawn in it. When the cells can't be read, for example because the
+ * region was deleted in WorldGuard, the reason is shown in their place.
  */
 final class FieldInfo extends FieldSubCommand {
-    FieldInfo(NodeCommandSupport support, FieldService fields) {
+    private final Function<String, Optional<PlantedField>> drawn;
+
+    /** @param drawn what is drawn in a node's field, by node id */
+    FieldInfo(NodeCommandSupport support, FieldService fields, Function<String, Optional<PlantedField>> drawn) {
         super(support, fields, "info", "<node>", 1);
+        this.drawn = drawn;
     }
 
     @Override
@@ -37,6 +44,15 @@ final class FieldInfo extends FieldSubCommand {
         } catch (FieldException unusable) {
             support.messenger.send(sender, "node.field.info-unusable");
             support.messenger.send(sender, unusable);
+        }
+        Optional<PlantedField> planted = drawn.apply(node.id());
+        if (planted.isPresent()) {
+            support.messenger.send(sender, "node.field.info-drawn",
+                    Placeholder.unparsed("look", planted.get().lookId()),
+                    Placeholder.unparsed("resource", planted.get().resourceId()),
+                    Placeholder.unparsed("blocks", Integer.toString(planted.get().journal().size())));
+        } else {
+            support.messenger.send(sender, "node.field.info-not-drawn");
         }
     }
 

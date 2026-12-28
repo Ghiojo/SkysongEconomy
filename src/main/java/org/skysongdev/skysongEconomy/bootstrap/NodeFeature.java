@@ -185,18 +185,20 @@ public final class NodeFeature implements AutoCloseable {
 
         OddsSources odds = new OddsSources(tables, settings, skysongStats, skysongStats, trade.prices(),
                 trade.priceSettings(), wallet);
+        // Farm node fields, when WorldGuard is installed: what is planted shows in the node's field.
+        Optional<FieldFeature.Running> fields = FieldFeature.start(new FieldFeature.Inputs(plugin, configFiles,
+                connections, writer, nodes, system.businesses(), messenger, plots, tables));
         Supplier<NodeFiles.Loaded> reload = () -> {
             NodeFiles.Loaded reloaded = files.load();
             logLoaded(logger, reloaded);
             tables.replace(reloaded);
             nodes.refresh();
+            fields.ifPresent(running -> running.reload().run());
             return reloaded;
         };
         NodeCommand command = new NodeCommand(nodes, system.businesses(), messenger, odds,
                 new ModifierSources(modifiers, calendar, node -> modifiersOnNode(node, harvester, farmHarvester)), reload);
-        // Farm node fields, when WorldGuard is installed: /skyeco node field.
-        FieldFeature.start(new FieldFeature.Inputs(plugin, configFiles, connections, writer, nodes, system.businesses(),
-                messenger)).ifPresent(command::register);
+        fields.ifPresent(running -> command.register(running.command()));
         return new NodeFeature(Optional.of(nodes), List.of(command), resources, logger);
     }
 
